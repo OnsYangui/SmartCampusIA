@@ -447,7 +447,7 @@ function DocumentsContent({ user }: { user: User }) {
           <div className="flex size-9 items-center justify-center rounded-xl bg-[#ffc83d] text-sm font-bold text-[#0e1a3d]">
             SC
           </div>
-          <span className="text-lg font-bold">SmartCampus AI</span>
+          <span className="text-lg font-bold">Groupe NAU</span>
         </div>
         <nav className="flex flex-col gap-1.5 text-sm font-medium">
           <Link href="/dashboard" className="rounded-xl px-3.5 py-3 text-[#b9c3e6] hover:bg-[#16255a]">

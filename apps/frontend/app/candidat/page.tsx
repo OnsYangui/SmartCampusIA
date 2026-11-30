@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { ComingSoon } from "@/components/coming-soon"
 import { RequireRole } from "@/components/require-role"
 
-export const metadata: Metadata = { title: "Espace candidat — SmartCampus AI" }
+export const metadata: Metadata = { title: "Espace candidat" }
 
 export default function CandidatPage() {
   return (
