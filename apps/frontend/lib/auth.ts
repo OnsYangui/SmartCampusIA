@@ -1,11 +1,7 @@
 import { API_BASE } from "@/lib/config"
 
 export type Role =
-  | "candidate"
-  | "academic_manager"
-  | "interview_manager"
-  | "management"
-  | "admin"
+  "candidate" | "academic_manager" | "interview_manager" | "admin"
 
 export type User = {
   id: string
@@ -18,7 +14,6 @@ export const ROLE_LABELS: Record<Role, string> = {
   candidate: "Candidat",
   academic_manager: "Responsable académique",
   interview_manager: "Responsable entretien",
-  management: "Direction",
   admin: "Administrateur",
 }
 
@@ -27,7 +22,6 @@ export const HOME_BY_ROLE: Record<Role, string> = {
   candidate: "/candidat",
   academic_manager: "/documents",
   interview_manager: "/entretiens",
-  management: "/dashboard",
   admin: "/dashboard",
 }
 
@@ -52,7 +46,7 @@ function readCsrfToken(): string {
 function send(path: string, init: RequestInit = {}): Promise<Response> {
   const method = (init.method ?? "GET").toUpperCase()
   const headers = new Headers(init.headers)
-   if (
+  if (
     init.body &&
     !(init.body instanceof FormData) &&
     !headers.has("Content-Type")

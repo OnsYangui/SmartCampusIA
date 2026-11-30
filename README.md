@@ -12,7 +12,7 @@ The repository currently contains the **technical foundation**; the product feat
 | Implemented | Planned |
 | --- | --- |
 | FastAPI backend: health check, catalogue API: public reads of published, valid data (programs, specialties, subjects, fees, admission requirements, eligibility) and management routes reserved to academic managers and administrators | Conversation, orientation and pre-registration services |
-| Authentication and role-based access (SA-28): login, JWT in HttpOnly cookies, refresh, logout, CSRF protection, five roles | LangGraph agents with human validation |
+| Authentication and role-based access (SA-28): login, JWT in HttpOnly cookies, refresh, logout, CSRF protection, four roles | LangGraph agents with human validation |
 | Next.js frontend: home page, login page for every actor, role-protected pages and public Qwen-backed chat | RAG over official IIT/ISB documents |
 | Same-origin proxy from the frontend to the API | Speech-to-text, LoRA language adaptation |
 | PostgreSQL + pgvector: 27-table data model, least-privilege roles, migrations | Production deployment |

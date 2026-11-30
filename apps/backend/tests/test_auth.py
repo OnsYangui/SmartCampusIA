@@ -174,13 +174,13 @@ def test_me_requires_a_session(api: TestClient) -> None:
 
 
 def test_me_describes_the_signed_in_account(api: TestClient, conn: Connection) -> None:
-    make_user(conn, role="management")
+    make_user(conn, role="admin")
     sign_in(api)
 
     body = api.get(ME).json()
 
     assert body["email"] == "resp@example.com"
-    assert body["role"] == "management"
+    assert body["role"] == "admin"
 
 
 def test_me_rejects_an_account_disabled_after_login(api: TestClient, conn: Connection) -> None:
@@ -319,7 +319,6 @@ def test_the_csrf_token_of_another_session_is_refused(api: TestClient, conn: Con
     [
         ("candidate", 403),
         ("interview_manager", 403),
-        ("management", 403),
         ("academic_manager", 200),
         ("admin", 200),
     ],
@@ -355,20 +354,20 @@ def test_require_roles_lets_only_the_listed_roles_through(
     from app.api.security import require_roles
     from app.main import app
 
-    @app.get("/_test/management-only", dependencies=[Depends(require_roles("management"))])
-    def management_only() -> dict[str, bool]:
+    @app.get("/_test/admin-only", dependencies=[Depends(require_roles("admin"))])
+    def admin_only() -> dict[str, bool]:
         return {"ok": True}
 
     try:
-        make_user(conn, role="management", email="dir@example.com")
+        make_user(conn, role="admin", email="admin@example.com")
         make_user(conn, role="candidate", email="cand@example.com")
         sign_in(api, "cand@example.com")
-        assert api.get("/_test/management-only").status_code == 403
-        sign_in(api, "dir@example.com")
-        assert api.get("/_test/management-only").status_code == 200
+        assert api.get("/_test/admin-only").status_code == 403
+        sign_in(api, "admin@example.com")
+        assert api.get("/_test/admin-only").status_code == 200
     finally:
         app.router.routes[:] = [
-            r for r in app.router.routes if getattr(r, "path", "") != "/_test/management-only"
+            r for r in app.router.routes if getattr(r, "path", "") != "/_test/admin-only"
         ]
 
 
@@ -400,11 +399,11 @@ def test_refresh_needs_the_csrf_header(api: TestClient, conn: Connection) -> Non
 def test_refresh_picks_up_a_role_change(api: TestClient, conn: Connection) -> None:
     make_user(conn, role="admin")
     sign_in(api)
-    conn.execute(text("UPDATE users SET role = 'management'"))
+    conn.execute(text("UPDATE users SET role = 'candidate'"))
 
     api.post(REFRESH, headers=csrf(api))
 
-    assert decode_token(settings(), api.cookies[ACCESS_COOKIE], "access").role == "management"
+    assert decode_token(settings(), api.cookies[ACCESS_COOKIE], "access").role == "candidate"
 
 
 def test_refresh_refuses_an_account_disabled_since_login(api: TestClient, conn: Connection) -> None:

@@ -6,9 +6,9 @@ import { RequireRole } from "@/components/require-role"
 export const metadata: Metadata = { title: "Tableau de bord — SmartCampus AI" }
 
 export default function DashboardPage() {
-  // SA-5 §3: statistics are for the management, the academic managers and the administrators.
+  // Statistics are for the academic managers and the administrators.
   return (
-    <RequireRole roles={["academic_manager", "management", "admin"]}>
+    <RequireRole roles={["academic_manager", "admin"]}>
       <ComingSoon
         title="Tableau de bord"
         description="Indicateurs d'orientation et de conversion pour les équipes IIT et ISB. Bientôt disponible."

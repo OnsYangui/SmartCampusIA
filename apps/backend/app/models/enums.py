@@ -14,9 +14,7 @@ campaign_status = _enum("campaign_status", "draft", "open", "closed")
 publication_status = _enum("publication_status", "draft", "published", "archived")
 
 # SA-13 — states keep the SA-3 names
-user_role = _enum(
-    "user_role", "candidate", "academic_manager", "interview_manager", "management", "admin"
-)
+user_role = _enum("user_role", "candidate", "academic_manager", "interview_manager", "admin")
 candidate_status = _enum("candidate_status", "VISITEUR", "EN_PROFILAGE", "ORIENTE", "ABANDONNE")
 application_status = _enum(
     "application_status",

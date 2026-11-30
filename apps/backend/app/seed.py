@@ -363,7 +363,6 @@ STAFF = [
     # role, email, institution
     ("academic_manager", "resp.academique.iit@example.com", "IIT"),
     ("interview_manager", "resp.entretien.iit@example.com", "IIT"),
-    ("management", "direction@example.com", None),
     ("admin", "admin@example.com", None),
 ]
 

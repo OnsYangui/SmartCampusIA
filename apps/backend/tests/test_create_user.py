@@ -27,7 +27,6 @@ def test_create_user_hashes_the_password_and_normalises_the_email(conn, catalog)
         ("academic_manager", False),
         ("interview_manager", False),
         ("admin", True),
-        ("management", True),
         ("candidate", True),
         ("root", False),
     ],

@@ -31,10 +31,10 @@ Le jeton CSRF est un HMAC de l'identifiant de session (`sid`) : il ne peut pas �
 ```python
 from fastapi import Depends
 from app.api.security import PrincipalDep, require_roles
-from app.core.security import ADMIN, MANAGEMENT
+from app.core.security import ADMIN
 
-@router.get("/stats/pending", dependencies=[Depends(require_roles(MANAGEMENT))])
-def pending(): ...
+@router.get("/users", dependencies=[Depends(require_roles(ADMIN))])
+def users(): ...
 
 @router.get("/applications/{id}")
 def application(id: uuid.UUID, principal: PrincipalDep): ...   # principal.role, .institution_id
@@ -55,7 +55,7 @@ Sans cookie valide : 401. Mauvais rôle ou CSRF absent sur une écriture : 403. 
 ## Comptes
 
 - Démonstration : renseigner `DEMO_PASSWORD`, puis `uv run python -m app.seed`. Comptes :
-  `admin@example.com`, `direction@example.com`, `resp.academique.iit@example.com`,
+  `admin@example.com`, `resp.academique.iit@example.com`,
   `resp.entretien.iit@example.com`, `candidat.c04@example.com` (et c05 à c13).
 - Réels : `uv run python -m app.create_user --email admin@iit.tn --role admin`
   (ajouter `--institution IIT` pour un responsable académique ou entretien). Le mot de passe est
@@ -81,8 +81,8 @@ Les cookies passent par le proxy Next.js (même origine), aucun `credentials` sp
 
 ## Frontend (page de connexion)
 
-- `/login` : formulaire e-mail + mot de passe, valable pour les cinq rôles. Après connexion, chaque
-  acteur arrive dans son espace : candidat → `/candidat`, responsable académique, direction et
+- `/login` : formulaire e-mail + mot de passe, valable pour les quatre rôles. Après connexion, chaque
+  acteur arrive dans son espace : candidat → `/candidat`, responsable académique → `/documents`,
   administrateur → `/dashboard`, responsable entretien → `/entretiens`. Le paramètre `?next=` ramène
   à la page demandée (chemins du site uniquement, pas de redirection externe).
 - En développement, la page propose des boutons qui pré-remplissent l'e-mail des comptes de démo.

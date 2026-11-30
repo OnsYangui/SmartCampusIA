@@ -73,7 +73,7 @@ def test_management_requires_authentication(api: TestClient, method: str, path: 
     assert response.json()["code"] == "unauthenticated"
 
 
-@pytest.mark.parametrize("role", ["candidate", "interview_manager", "management"])
+@pytest.mark.parametrize("role", ["candidate", "interview_manager"])
 @pytest.mark.parametrize(("method", "path"), MANAGEMENT_CALLS[:3])
 def test_management_is_reserved_to_catalogue_managers(
     api: TestClient, login, catalog, role: str, method: str, path: str

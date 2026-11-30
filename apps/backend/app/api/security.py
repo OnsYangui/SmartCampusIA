@@ -6,7 +6,7 @@ must also repeat the CSRF token in the X-CSRF-Token header.
 
 Protect a route with `PrincipalDep` (any signed-in account) or with `require_roles(...)`:
 
-    @router.get("/stats/pending", dependencies=[Depends(require_roles(MANAGEMENT))])
+    @router.get("/users", dependencies=[Depends(require_roles(ADMIN))])
 """
 
 from collections.abc import Callable

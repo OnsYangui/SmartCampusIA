@@ -130,7 +130,7 @@ def test_documents_require_authentication(api: TestClient, method: str, path: st
     assert response.json()["code"] == "unauthenticated"
 
 
-@pytest.mark.parametrize("role", ["candidate", "interview_manager", "management"])
+@pytest.mark.parametrize("role", ["candidate", "interview_manager"])
 def test_documents_are_reserved_to_catalogue_managers(
     api: TestClient, login, catalog, role: str
 ) -> None:
