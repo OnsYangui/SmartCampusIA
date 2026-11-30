@@ -85,7 +85,10 @@ Les cookies passent par le proxy Next.js (même origine), aucun `credentials` sp
   acteur arrive dans son espace : candidat → `/candidat`, responsable académique → `/documents`,
   administrateur → `/dashboard`, responsable entretien → `/entretiens`. Le paramètre `?next=` ramène
   à la page demandée (chemins du site uniquement, pas de redirection externe).
-- En développement, la page propose des boutons qui pré-remplissent l'e-mail des comptes de démo.
+- Pas d'inscription publique (pas de page `/register`) : le compte candidat est créé avec le dossier
+  de préinscription, après consentement (`POST /applications`, SA-5, BF-05) ; les comptes du
+  personnel sont créés par un administrateur (`app.create_user`). La page de connexion renvoie donc
+  les visiteurs sans compte vers l'orientation (`/chat`) et la vérification d'admissibilité.
 - `lib/auth.ts` : `login`, `logout`, `fetchCurrentUser` et `apiFetch`, qui ajoute l'en-tête
   `X-CSRF-Token` aux écritures et renouvelle la session une fois si l'API répond 401.
   **Toute future requête vers l'API doit passer par `apiFetch`.**
