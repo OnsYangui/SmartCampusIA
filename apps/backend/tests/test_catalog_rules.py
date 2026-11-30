@@ -212,28 +212,32 @@ def test_reference_seed_keeps_a_source_recorded_since(api: TestClient, conn: Con
     )
 
 
+# No school publishes a minimum average: a matching section is never enough to conclude.
 @pytest.mark.parametrize(
-    ("code", "section", "status"),
+    ("code", "section", "average", "status"),
     [
-        ("IIT-PREPA", "Sciences expérimentales", "eligible"),
-        ("IIT-PREPA", "Économie et gestion", "not_eligible"),
-        ("IIT-LIC-INFO", "Economie et gestion", "eligible"),
-        ("IIT-LIC-INFO", "Lettres", "not_eligible"),
-        ("IIT-ING-GL", "Mathématiques", "undetermined"),
-        ("ISB-LIC-GEST", "Économie et gestion", "undetermined"),
+        ("IIT-PREPA", "Sciences expérimentales", 14, "undetermined"),
+        ("IIT-PREPA", "Mathématiques", 9, "undetermined"),
+        ("IIT-PREPA", "Mathématiques", 20, "undetermined"),
+        ("IIT-PREPA", "Économie et gestion", 14, "not_eligible"),
+        ("IIT-LIC-INFO", "Economie et gestion", 14, "undetermined"),
+        ("IIT-LIC-INFO", "Lettres", 18, "not_eligible"),
+        ("IIT-ING-GL", "Mathématiques", 14, "undetermined"),
+        ("ISB-LIC-GEST", "Économie et gestion", 9, "undetermined"),
     ],
 )
 def test_eligibility_against_the_official_conditions(
-    api: TestClient, conn: Connection, code: str, section: str, status: str
+    api: TestClient, conn: Connection, code: str, section: str, average: int, status: str
 ) -> None:
     seed.seed_reference(conn)
 
     response = api.get(
         f"/api/v1/programs/{seed.uid('program', code)}/eligibility",
-        params={"bac_section": section, "bac_average": 14},
+        params={"bac_section": section, "bac_average": average},
     )
 
     assert response.json()["status"] == status
+    assert "min_bac_average" in response.json()["unverified_criteria"]
 
 
 def test_demonstration_fees_are_labelled_and_unverified(conn: Connection) -> None:
@@ -255,23 +259,68 @@ def published(**values: Any) -> Requirements:
     )
 
 
+SECTIONS = ["Mathématiques", "Sciences expérimentales"]
+MINIMUM = Decimal("12.00")
+BOTH = {"bac_sections": SECTIONS, "min_bac_average": MINIMUM}
+
+
 @pytest.mark.parametrize(
-    ("requirements", "section", "average", "status"),
+    ("requirements", "section", "average", "status", "unverified"),
     [
+        # Section published, no minimum: 9/20 is not "eligible" (a valid range is no threshold).
+        (published(bac_sections=SECTIONS), "Mathématiques", 9, "undetermined", ["min_bac_average"]),
         (
-            published(bac_sections=["Sciences expérimentales"]),
-            " SCIENCES EXPERIMENTALES ",
-            10,
-            "eligible",
+            published(bac_sections=SECTIONS),
+            "Mathématiques",
+            20,
+            "undetermined",
+            ["min_bac_average"],
         ),
-        (published(min_bac_average=Decimal("12.00")), "Lettres", Decimal("12.00"), "eligible"),
-        (published(min_bac_average=Decimal("12.00")), "Lettres", Decimal("11.99"), "not_eligible"),
-        (published(prerequisites="Entretien et test"), "Lettres", 15, "undetermined"),
-        (None, "Lettres", 15, "undetermined"),
+        (published(bac_sections=SECTIONS), "Lettres", 18, "not_eligible", ["min_bac_average"]),
+        # Minimum published, no section list: the section cannot be checked.
+        (published(min_bac_average=MINIMUM), "Lettres", 12, "undetermined", ["bac_section"]),
+        (published(min_bac_average=MINIMUM), "Lettres", "11.99", "not_eligible", ["bac_section"]),
+        # Both published and nothing else: the only case that concludes positively.
+        (published(**BOTH), " MATHEMATIQUES ", "12.00", "eligible", []),
+        (published(**BOTH), "Mathématiques", "11.99", "not_eligible", []),
+        (published(**BOTH), "Lettres", 19, "not_eligible", []),
+        (
+            published(bac_sections=SECTIONS, min_bac_average=Decimal(0)),
+            "Mathématiques",
+            0,
+            "eligible",
+            [],
+        ),
+        # Unknown, free-text criteria keep the result open even when everything else is met.
+        (
+            published(**BOTH, prerequisites="Entretien"),
+            "Mathématiques",
+            19,
+            "undetermined",
+            ["prerequisites"],
+        ),
+        (
+            published(**BOTH, prerequisites="Entretien"),
+            "Mathématiques",
+            9,
+            "not_eligible",
+            ["prerequisites"],
+        ),
+        (published(**BOTH, prerequisites="  "), "Mathématiques", 13, "eligible", []),
+        (
+            published(prerequisites="Entretien et test"),
+            "Lettres",
+            15,
+            "undetermined",
+            ["bac_section", "min_bac_average", "prerequisites"],
+        ),
+        (None, "Lettres", 15, "undetermined", []),
     ],
 )
-def test_assess_eligibility(requirements, section, average, status) -> None:
-    assert assess_eligibility(requirements, section, Decimal(average)).status == status
+def test_assess_eligibility(requirements, section, average, status, unverified) -> None:
+    result = assess_eligibility(requirements, section, Decimal(average))
+
+    assert (result.status, result.unverified) == (status, unverified)
 
 
 def test_program_type_filter_matches_the_database_enum() -> None:

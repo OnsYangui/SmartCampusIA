@@ -5,7 +5,7 @@ Candidates and agents only ever receive published fees and conditions that are v
 
 import unicodedata
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from typing import Literal
@@ -16,6 +16,9 @@ from sqlalchemy.orm import Session, joinedload
 from app.models import Institution, Program, ProgramFee, ProgramPathway, ProgramSpecialty, Subject
 
 EligibilityStatus = Literal["eligible", "not_eligible", "undetermined"]
+# Published conditions that a baccalaureate alone cannot settle: no section list, no minimum
+# average, or free-text prerequisites (interview, file review, other diplomas…).
+UnverifiedCriterion = Literal["bac_section", "min_bac_average", "prerequisites"]
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,7 @@ class EligibilityCheck:
 class Eligibility:
     status: EligibilityStatus
     checks: list[EligibilityCheck]
+    unverified: list[UnverifiedCriterion] = field(default_factory=list)
 
 
 def paginate[T](
@@ -222,18 +226,28 @@ def assess_eligibility(
 ) -> Eligibility:
     """Compares a baccalaureate with published conditions; the admission decision stays human.
 
-    Without published, measurable conditions the result is undetermined.
+    - `not_eligible`: a published, measurable condition is not met.
+    - `eligible`: the section list and the minimum average are both published and met, and no
+      other condition is published. A valid average (0 to 20) is never treated as a threshold.
+    - `undetermined` otherwise, with the conditions that could not be checked in `unverified`.
     """
     if requirements is None:
         return Eligibility("undetermined", [])
-    checks = []
+    checks: list[EligibilityCheck] = []
+    unverified: list[UnverifiedCriterion] = []
     if requirements.bac_sections:
         accepted = {_normalized(section) for section in requirements.bac_sections}
         checks.append(EligibilityCheck("bac_section", _normalized(bac_section) in accepted))
+    else:
+        unverified.append("bac_section")
     if requirements.min_bac_average is not None:
         checks.append(
             EligibilityCheck("min_bac_average", bac_average >= requirements.min_bac_average)
         )
-    if not checks:
-        return Eligibility("undetermined", checks)
-    return Eligibility("eligible" if all(c.met for c in checks) else "not_eligible", checks)
+    else:
+        unverified.append("min_bac_average")
+    if requirements.prerequisites and requirements.prerequisites.strip():
+        unverified.append("prerequisites")
+    if any(not check.met for check in checks):
+        return Eligibility("not_eligible", checks, unverified)
+    return Eligibility("undetermined" if unverified else "eligible", checks, unverified)

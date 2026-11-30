@@ -435,7 +435,7 @@ def eligibility(api: TestClient, program: uuid.UUID, section: str, average: floa
     )
 
 
-def test_meeting_published_conditions_is_eligible(
+def test_meeting_measurable_conditions_with_other_prerequisites_is_to_be_checked(
     api: TestClient, conn: Connection, catalog
 ) -> None:
     publish_requirements(conn, catalog["info"])
@@ -444,14 +444,30 @@ def test_meeting_published_conditions_is_eligible(
 
     assert response.status_code == 200
     assert response.json() == {
-        "status": "eligible",
+        "status": "undetermined",
         "data_status": "verified",
         "checks": [
             {"criterion": "bac_section", "met": True},
             {"criterion": "min_bac_average", "met": True},
         ],
+        "unverified_criteria": ["prerequisites"],
         "prerequisites": "Admission sur dossier",
+        "source_url": "https://iit.example/admission",
+        "verified_on": "2026-09-01",
     }
+
+
+def test_meeting_every_published_condition_is_eligible(
+    api: TestClient, conn: Connection, catalog
+) -> None:
+    conn.execute(
+        text("UPDATE programs SET prerequisites = NULL WHERE id = :id"), {"id": catalog["info"]}
+    )
+    publish_requirements(conn, catalog["info"])
+
+    body = eligibility(api, catalog["info"], "mathématiques", 12).json()
+
+    assert (body["status"], body["unverified_criteria"]) == ("eligible", [])
 
 
 @pytest.mark.parametrize(
@@ -481,7 +497,10 @@ def test_unpublished_conditions_never_conclude(api: TestClient, catalog) -> None
             "status": "undetermined",
             "data_status": "unavailable",
             "checks": [],
+            "unverified_criteria": [],
             "prerequisites": None,
+            "source_url": None,
+            "verified_on": None,
         }
 
 
@@ -510,7 +529,9 @@ def test_bac_sections_match_regardless_of_accents_and_case(
 
     body = eligibility(api, catalog["gestion"], "  economie ET gestion", 10).json()
 
-    assert body["status"] == "eligible"
+    assert body["checks"] == [{"criterion": "bac_section", "met": True}]
+    # No minimum average is published, so a matching section alone does not conclude.
+    assert body["status"] == "undetermined"
 
 
 @pytest.mark.parametrize(
