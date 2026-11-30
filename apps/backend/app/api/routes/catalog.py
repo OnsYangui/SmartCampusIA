@@ -142,7 +142,8 @@ def check_eligibility(
 ) -> EligibilityOut:
     """Compares a baccalaureate with the published conditions; it is not an admission decision.
 
-    `undetermined` whenever no published condition applies or none can be measured.
+    `eligible` only when every published condition is measurable and met; `undetermined`, with
+    `unverified_criteria`, when a condition is missing or cannot be checked from the bac alone.
     """
     program = _active_program(session, program_id)
     requirements = catalog.published_requirements(program, date.today())

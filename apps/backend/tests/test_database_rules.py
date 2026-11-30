@@ -696,3 +696,16 @@ def test_sync_outcome_requires_count_or_error(conn, db) -> None:
     doc = new_document(conn, db)
     rejects(conn, sql, "ck_document_syncs_fragments_count", d=doc, s="succeeded")
     rejects(conn, sql, "ck_document_syncs_error_message", d=doc, s="failed")
+
+
+def test_user_roles_exclude_the_removed_management_role(conn) -> None:
+    roles = conn.execute(text("SELECT unnest(enum_range(NULL::user_role))::text")).scalars().all()
+
+    assert roles == ["candidate", "academic_manager", "interview_manager", "admin"]
+    with pytest.raises(DBAPIError, match="invalid input value for enum"), conn.begin_nested():
+        conn.execute(
+            text(
+                "INSERT INTO users (email, password_hash, role) "
+                "VALUES ('d@x.tn', 'x', 'management')"
+            )
+        )

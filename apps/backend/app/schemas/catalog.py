@@ -10,7 +10,12 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
 from app.models.enums import program_type
-from app.services.catalog import Eligibility, EligibilityStatus, Requirements
+from app.services.catalog import (
+    Eligibility,
+    EligibilityStatus,
+    Requirements,
+    UnverifiedCriterion,
+)
 
 ProgramType = StrEnum("ProgramType", {value: value for value in program_type.enums})
 DataStatus = Literal["verified", "unavailable"]
@@ -128,7 +133,11 @@ class EligibilityOut(BaseModel):
     status: EligibilityStatus
     data_status: DataStatus
     checks: list[EligibilityCheckOut]
+    # Published conditions a baccalaureate cannot settle: the result is then `undetermined`.
+    unverified_criteria: list[UnverifiedCriterion]
     prerequisites: str | None
+    source_url: str | None
+    verified_on: date | None
 
     @classmethod
     def from_assessment(
@@ -138,5 +147,8 @@ class EligibilityOut(BaseModel):
             status=eligibility.status,
             data_status="unavailable" if requirements is None else "verified",
             checks=[EligibilityCheckOut.model_validate(check) for check in eligibility.checks],
+            unverified_criteria=eligibility.unverified,
             prerequisites=requirements.prerequisites if requirements else None,
+            source_url=requirements.source_url if requirements else None,
+            verified_on=requirements.verified_on if requirements else None,
         )
