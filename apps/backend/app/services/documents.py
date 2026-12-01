@@ -253,6 +253,12 @@ def archive_document(session: Session, document: Document) -> Document:
         .where(DocumentFragment.document_id == document.id)
         .values(is_current=False)
     )
+    # A running indexing notices the archive when it publishes and gives up (SA-46).
+    session.execute(
+        update(DocumentSync)
+        .where(DocumentSync.document_id == document.id, DocumentSync.status == "pending")
+        .values(status="failed", error_message="Document archivé", finished_at=func.now())
+    )
     session.commit()
     session.refresh(document)
     return document

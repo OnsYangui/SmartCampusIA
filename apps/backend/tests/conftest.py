@@ -26,6 +26,7 @@ _runtime = Settings()
 _migration = MigrationSettings()
 os.environ["DATABASE_URL"] = _test_url(_runtime.database_url)
 os.environ["MIGRATION_DATABASE_URL"] = _test_url(_migration.migration_database_url)
+os.environ["INDEXING_INTERVAL_SECONDS"] = "0"  # tests run the indexing explicitly
 get_settings.cache_clear()
 get_migration_settings.cache_clear()
 

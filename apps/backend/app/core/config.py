@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     cors_origins: str = "http://localhost:3000"
     database_url: str
-    ollama_base_url: str = "http://localhost:11434"
+    ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3.5:4b"
     ollama_timeout_seconds: float = Field(default=90, gt=0)
     ollama_temperature: float = Field(default=0.3, ge=0, le=2)
@@ -44,6 +44,15 @@ class Settings(BaseSettings):
     document_max_bytes: int = Field(default=20 * 1024 * 1024, gt=0)  # 20 Mo par fichier
     embedding_model: str = "bge-m3"  # modèle noté dans la synchronisation (SA-14)
 
+    # SA-43 à SA-46 : indexation (extraction, découpage, embeddings via Ollama, pgvector)
+    document_max_pages: int = Field(default=500, gt=0)
+    chunk_max_chars: int = Field(default=1200, ge=200)
+    chunk_overlap_chars: int = Field(default=150, ge=0)
+    embedding_batch_size: int = Field(default=16, ge=1, le=128)
+    embedding_timeout_seconds: float = Field(default=120, gt=0)
+    indexing_interval_seconds: int = Field(default=60, ge=0)  # 0 : pas d'indexation dans l'API
+    indexing_stale_minutes: int = Field(default=30, gt=0)  # « running » abandonnée → relancée
+
     # Authentication (SA-28, SA-5): short-lived JWT in an HttpOnly cookie plus a refresh token.
     # Mandatory outside development; in development a random per-process secret is used when
     # the variable is missing (sessions then end whenever the API restarts).
@@ -54,6 +63,12 @@ class Settings(BaseSettings):
     cookie_secure: bool | None = None
     # Development only: password given to the demonstration accounts by `python -m app.seed`.
     demo_password: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def _check_chunking(self) -> Self:
+        if self.chunk_overlap_chars * 2 > self.chunk_max_chars:
+            raise ValueError("CHUNK_OVERLAP_CHARS must not exceed half of CHUNK_MAX_CHARS")
+        return self
 
     @model_validator(mode="after")
     def _check_authentication(self) -> Self:
