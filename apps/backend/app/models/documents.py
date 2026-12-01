@@ -64,6 +64,14 @@ class DocumentFragment(Timestamped, Base):
         Index("ix_document_fragments_content_tsv", "content_tsv", postgresql_using="gin"),
         Index("ix_document_fragments_institution_id_program_id", "institution_id", "program_id"),
         CheckConstraint("page_number > 0", name="page_number"),
+        # One version visible to search: a single current fragment per position (SA-50).
+        Index(
+            "uq_document_fragments_current_position",
+            "document_id",
+            "position",
+            unique=True,
+            postgresql_where=text("is_current"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()

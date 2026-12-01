@@ -1,4 +1,4 @@
-"""SA-43 / SA-46 — Indexing pipeline: queue, atomic publication, versions, failures, recovery."""
+"""SA-43 to SA-50 — Indexing: queue, detection, atomic publication, failures, concurrency."""
 
 import uuid
 from datetime import timedelta
@@ -421,3 +421,105 @@ def test_an_archived_document_is_never_requeued(conn, config, guide) -> None:
 
     assert run(conn, config, upgraded)["queued"] == 0
     assert fragments(conn, guide) == []
+
+
+# SA-50 — safe concurrency and consistency
+def reclaim(conn: Connection, document: uuid.UUID) -> None:
+    """What a second worker does after declaring the first one's run stale."""
+    conn.execute(
+        text(
+            "UPDATE document_syncs SET started_at = now() + interval '1 second'"
+            " WHERE document_id = :d AND status = 'running'"
+        ),
+        {"d": document},
+    )
+
+
+def test_a_run_claimed_again_by_another_worker_publishes_nothing(conn, config, guide) -> None:
+    outcomes = run(conn, config, FakeEmbedder(before=lambda: reclaim(conn, guide)))
+
+    assert outcomes["superseded"] == 1
+    assert fragments(conn, guide) == []
+    assert version(conn, guide) == 0
+    assert syncs(conn, guide)[0][1] == "running"  # left to the worker that owns it now
+
+
+def test_a_failure_after_being_claimed_again_does_not_overwrite_the_owner(
+    conn, config, guide
+) -> None:
+    def broken(texts):
+        reclaim(conn, guide)
+        raise EmbeddingError("Réponse du service d'embeddings invalide")
+
+    broken.model = "bge-m3"
+    run(conn, config, broken)
+
+    assert syncs(conn, guide)[0][1:4] == ("running", None, None)
+
+
+def test_stale_current_fragments_are_taken_out_of_the_search(conn, config, guide) -> None:
+    run(conn, config)
+    # Rows an older code version could have left: an old version still current.
+    conn.execute(
+        text(
+            "UPDATE document_fragments SET document_version = 0 WHERE document_id = :d"
+            " AND position = 1"
+        ),
+        {"d": guide},
+    )
+
+    assert run(conn, config)["repaired"] == 1
+    assert [row[1] for row in fragments(conn, guide)] == [0]
+
+
+def test_two_current_fragments_at_one_position_are_refused(conn, config, guide) -> None:
+    run(conn, config)
+    duplicate = (
+        "INSERT INTO document_fragments (document_id, institution_id, document_version, position,"
+        " content, embedding, is_current) SELECT document_id, institution_id, 99, position,"
+        " content, embedding, true FROM document_fragments WHERE document_id = :d AND position = 0"
+    )
+    unique = "uq_document_fragments_current_position"
+    with pytest.raises(IntegrityError, match=unique), conn.begin_nested():
+        conn.execute(text(duplicate), {"d": guide})
+
+
+def test_a_version_racing_a_worker_claim_is_refused_without_side_effects(
+    api, conn, catalog, uploader, config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.api.security import Principal, get_principal
+    from app.core.config import get_settings
+    from app.main import app
+    from app.services import documents as service
+
+    monkeypatch.setattr(get_settings(), "documents_dir", config.documents_dir)
+    principal = Principal(user_id=uploader, role="academic_manager", institution_id=catalog["iit"])
+    app.dependency_overrides[get_principal] = lambda: principal
+    try:
+        created = api.post(
+            "/api/v1/documents",
+            files={"file": ("guide.pdf", GUIDE, "application/pdf")},
+            data={"title": "Guide"},
+        )
+        document = created.json()["id"]
+        files_before = sorted(config.documents_dir.rglob("*.pdf"))
+        refuse = service._refuse_duplicate
+
+        def worker_claims_meanwhile(session, *args) -> None:
+            refuse(session, *args)
+            session.execute(
+                text("UPDATE document_syncs SET status = 'running' WHERE document_id = :d"),
+                {"d": document},
+            )
+
+        monkeypatch.setattr(service, "_refuse_duplicate", worker_claims_meanwhile)
+        response = api.post(
+            f"/api/v1/documents/{document}/versions",
+            files={"file": ("guide.pdf", GUIDE_V2, "application/pdf")},
+        )
+    finally:
+        app.dependency_overrides.pop(get_principal, None)
+
+    assert response.status_code == 409
+    assert sorted(config.documents_dir.rglob("*.pdf")) == files_before  # new file removed
+    assert syncs(conn, uuid.UUID(document))[0][:2] == (1, "pending")

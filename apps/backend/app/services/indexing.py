@@ -11,7 +11,11 @@ half-indexed document, and a failure leaves the previous version in use.
 - Worker stopped in the middle → `running` older than the stale delay goes back to `pending`.
 
 Each pass also catches up on what the queue missed (SA-48): an active document never queued, or
-last indexed with another embedding model, gets a synchronisation.
+last indexed with another embedding model, gets a synchronisation. And it repairs (SA-50) current
+fragments left on an archived document or an old version, which search must never return.
+
+A claim is identified by its `started_at`: if a slow run was declared stale and claimed again, the
+first worker no longer owns it and drops its result instead of publishing over the second one.
 """
 
 import logging
@@ -19,7 +23,7 @@ import uuid
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -33,7 +37,7 @@ from app.services.text_extraction import ExtractionError, extract_pages
 
 logger = logging.getLogger(__name__)
 
-Outcome = Literal["succeeded", "failed", "retry"]
+Outcome = Literal["succeeded", "failed", "retry", "superseded"]
 Requeue = Literal["all", "failed", "outdated"]
 MAX_ERROR_CHARS = 1000
 
@@ -51,6 +55,10 @@ class IndexingConfig:
     chunk_max_chars: int
     chunk_overlap_chars: int
     stale_after: timedelta
+
+
+class SyncSuperseded(Exception):
+    """Another worker claimed this synchronisation again; this run must not write anything."""
 
 
 class SyncAbandoned(Exception):
@@ -88,7 +96,7 @@ def claim_next(session: Session) -> DocumentSync | None:
         session.rollback()
         return None
     sync.status = "running"
-    sync.started_at = func.now()
+    sync.started_at = datetime.now(UTC)  # also the claim token
     session.commit()
     return sync
 
@@ -131,7 +139,20 @@ def _embed(chunks: list[Chunk], known: dict[str, list[float]], embed: Embedder) 
     return [known.get(text) or computed[text] for text in texts]
 
 
-def _publish(session: Session, sync: DocumentSync, chunks: list[Chunk], vectors: list) -> None:
+def _claimed(sync_id: uuid.UUID, token: datetime) -> tuple:
+    return (
+        DocumentSync.id == sync_id,
+        DocumentSync.status == "running",
+        DocumentSync.started_at == token,
+    )
+
+
+def _publish(
+    session: Session, sync: DocumentSync, token: datetime, chunks: list[Chunk], vectors: list
+) -> None:
+    owned = select(DocumentSync.id).where(*_claimed(sync.id, token)).with_for_update()
+    if session.scalar(owned) is None:
+        raise SyncSuperseded
     document = session.scalar(
         select(Document).where(Document.id == sync.document_id).with_for_update()
     )
@@ -168,11 +189,14 @@ def _publish(session: Session, sync: DocumentSync, chunks: list[Chunk], vectors:
     session.commit()
 
 
-def _finish(session: Session, sync_id: uuid.UUID, status: str, message: str) -> None:
+def _finish(
+    session: Session, sync_id: uuid.UUID, token: datetime, status: str, message: str
+) -> None:
+    """Records the outcome, unless another worker has claimed the synchronisation since."""
     session.rollback()
     values: dict = {"status": status, "error_message": message[:MAX_ERROR_CHARS]}
     values |= {"finished_at": func.now()} if status == "failed" else {"started_at": None}
-    session.execute(update(DocumentSync).where(DocumentSync.id == sync_id).values(**values))
+    session.execute(update(DocumentSync).where(*_claimed(sync_id, token)).values(**values))
     session.commit()
 
 
@@ -180,7 +204,7 @@ def index_sync(
     session: Session, sync: DocumentSync, config: IndexingConfig, embed: Embedder
 ) -> Outcome:
     """Processes one claimed synchronisation; never raises for a document problem."""
-    sync_id, version = sync.id, sync.document_version
+    sync_id, version, token = sync.id, sync.document_version, sync.started_at
     document = session.get(Document, sync.document_id)
     assert document is not None  # foreign key
     path = config.documents_dir / document.source_uri
@@ -194,18 +218,22 @@ def index_sync(
         if not chunks:
             raise ExtractionError("Le PDF ne contient aucun texte exploitable")
         vectors = _embed(chunks, known, embed)
-        _publish(session, sync, chunks, vectors)
+        _publish(session, sync, token, chunks, vectors)
+    except SyncSuperseded:
+        session.rollback()
+        logger.warning("Sync %s was claimed again by another worker; result dropped", sync_id)
+        return "superseded"
     except EmbeddingUnavailableError as exc:
         logger.warning("Indexing of sync %s postponed: %s", sync_id, exc)
-        _finish(session, sync_id, "pending", str(exc))
+        _finish(session, sync_id, token, "pending", str(exc))
         return "retry"
     except (ExtractionError, EmbeddingError, SyncAbandoned) as exc:
         logger.info("Indexing of sync %s (version %s) failed: %s", sync_id, version, exc)
-        _finish(session, sync_id, "failed", str(exc))
+        _finish(session, sync_id, token, "failed", str(exc))
         return "failed"
     except Exception as exc:
         logger.exception("Unexpected error while indexing sync %s", sync_id)
-        _finish(session, sync_id, "failed", f"Erreur interne pendant l'indexation ({exc!r})")
+        _finish(session, sync_id, token, "failed", f"Erreur interne pendant l'indexation ({exc!r})")
         return "failed"
     logger.info("Sync %s indexed: version %s, %s fragments", sync_id, version, len(chunks))
     return "succeeded"
@@ -221,6 +249,7 @@ def run_pending(
     outcomes: Counter[str] = Counter()
     with session_factory() as session:
         outcomes["recovered"] = recover_stale(session, config.stale_after)
+        outcomes["repaired"] = reconcile(session)
         outcomes["queued"] = queue_reindex(session, embed.model, "outdated")
         for _ in range(limit):
             sync = claim_next(session)
@@ -231,6 +260,28 @@ def run_pending(
             if outcome == "retry":
                 break
     return outcomes
+
+
+# Consistency
+def reconcile(session: Session) -> int:
+    """Takes out of the search the current fragments of an archived document or an old version.
+
+    Publication and archiving never leave any; this repairs rows written by hand or by an older
+    version of the code, so search can never return a stale vector.
+    """
+    result = session.execute(
+        update(DocumentFragment)
+        .where(
+            DocumentFragment.is_current,
+            DocumentFragment.document_id == Document.id,
+            (Document.status != "active") | (DocumentFragment.document_version != Document.version),
+        )
+        .values(is_current=False)
+    )
+    session.commit()
+    if result.rowcount:
+        logger.warning("%s stale current fragments taken out of the search", result.rowcount)
+    return result.rowcount
 
 
 # Requeuing

@@ -22,8 +22,12 @@ cycle de SA-14 §3.
 | Fichier inutilisable, réponse du modèle invalide | `failed` + message ; la version précédente reste celle de la recherche |
 | Ollama injoignable ou modèle absent | retour à `pending` avec la raison ; repris au passage suivant |
 | Worker arrêté au milieu | `running` depuis plus de `INDEXING_STALE_MINUTES` → `pending` |
+| Run lent repris par un autre worker (SA-50) | le premier ne possède plus la réservation (`started_at`) : il n'écrit rien, ni fragments ni statut |
 | Document archivé | synchronisation en attente annulée ; une indexation en cours n'est pas publiée |
-| Changement de modèle | `--reindex` : nouvelle synchronisation `model_change` pour chaque document actif |
+| Nouvelle version pendant une réservation (SA-50) | 409, nouveau fichier supprimé, rien ne change |
+| `EMBEDDING_MODEL` changé (SA-48) | détecté au passage suivant : `model_change` pour chaque document actif, une seule fois |
+| Document actif jamais mis en file (SA-48) | synchronisation `upload` créée au passage suivant |
+| Fragments courants périmés (SA-50) | retirés de la recherche à chaque passage ; l'index unique `(document_id, position) WHERE is_current` interdit deux versions visibles |
 
 ## Exploitation
 
@@ -36,7 +40,9 @@ uv run python -m app.indexing_worker --reindex       # tout réindexer (changeme
 ```
 
 Dans l'API, un passage a lieu toutes les `INDEXING_INTERVAL_SECONDS` (60 par défaut, 0 pour le
-désactiver) sur un thread en arrière-plan.
+désactiver) sur un thread en arrière-plan. Un dépôt ou une nouvelle version avance le passage
+suivant à tout de suite (SA-49) : le document est indexé en quelques secondes, sans que la requête
+attende. Les tests `tests/test_bge_m3_live.py` vérifient le vrai bge-m3 quand Ollama l'a.
 
 ## Sécurité
 
