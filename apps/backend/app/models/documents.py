@@ -86,9 +86,15 @@ class DocumentFragment(Timestamped, Base):
     page_number: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSION))
-    # 'simple': the corpus mixes French, Arabic and Arabizi.
+    # 'simple' (French, Arabic and Arabizi mixed), folded by sc_fold, section title weighted A
+    # (migration 0011).
     content_tsv: Mapped[str] = mapped_column(
-        TSVECTOR, Computed("to_tsvector('simple'::regconfig, content)", persisted=True)
+        TSVECTOR,
+        Computed(
+            "setweight(to_tsvector('simple'::regconfig, sc_fold(coalesce(section_title, ''))),"
+            " 'A') || setweight(to_tsvector('simple'::regconfig, sc_fold(content)), 'D')",
+            persisted=True,
+        ),
     )
     is_current: Mapped[bool] = mapped_column(server_default=text("false"))
 

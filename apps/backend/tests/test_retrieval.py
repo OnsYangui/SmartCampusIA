@@ -168,3 +168,75 @@ def test_search_stays_fast_on_a_few_thousand_fragments(conn, catalog, uploader) 
 
     assert len(passages) == 5
     assert elapsed < 1.0, f"search took {elapsed:.3f}s"
+
+
+# SA-53 — multilingual keyword search
+@pytest.fixture
+def keyword_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The keyword ranking decides alone: no tie with the (unrelated) vector ranking."""
+    from app.services import retrieval
+
+    monkeypatch.setattr(retrieval, "KEYWORD_WEIGHT", 100.0)
+
+
+def keyword_first(conn, query: str, expected: uuid.UUID) -> bool:
+    with Session(bind=conn, join_transaction_mode="create_savepoint") as session:
+        passages = search(session, query, fake_vector("zzz sans rapport"), limit=3)
+    return passages[0].fragment_id == expected
+
+
+def titled(conn, doc, title: str, content: str, position: int) -> uuid.UUID:
+    fragment_id = fragment(conn, doc, content, position=position)
+    conn.execute(
+        text("UPDATE document_fragments SET section_title = :t WHERE id = :f"),
+        {"t": title, "f": fragment_id},
+    )
+    return fragment_id
+
+
+def test_a_natural_question_matches_without_containing_every_word(
+    conn, catalog, uploader, keyword_only
+):
+    doc = document(conn, catalog["iit"], uploader)
+    wanted = fragment(
+        conn, doc, "Documents à présenter : copies certifiées des diplômes.", position=0
+    )
+    fragment(conn, doc, "Le campus dispose d'une bibliothèque.", position=1)
+
+    assert keyword_first(conn, "Quels documents faut-il apporter à l'entretien ?", wanted)
+
+
+def test_accents_prefixes_and_arabic_spellings_are_folded(
+    conn, catalog, uploader, keyword_only
+) -> None:
+    doc = document(conn, catalog["iit"], uploader)
+    prepa = fragment(conn, doc, "Admission au cycle préparatoire intégré.", position=0)
+    licence = fragment(conn, doc, "التسجيل في الإجازة في الإعلامية.", position=1)
+    fragment(conn, doc, "Horaires de la bibliothèque.", position=2)
+
+    assert keyword_first(conn, "chnowa el bac lel prepa ?", prepa)  # Arabizi, no accent
+    assert keyword_first(conn, "شروط الاجازة", licence)  # إ written ا
+
+
+def test_a_title_match_outranks_a_passing_mention(conn, catalog, uploader, keyword_only) -> None:
+    doc = document(conn, catalog["iit"], uploader)
+    titled(conn, doc, "3. Cycle ingénieur", "Diplôme du cycle préparatoire exigé.", 0)
+    prepa = titled(conn, doc, "1. Cycle préparatoire", "Baccalauréat scientifique exigé.", 1)
+
+    assert keyword_first(conn, "cycle préparatoire", prepa)
+
+
+def test_passages_expose_a_url_only_for_web_pages(conn, catalog, uploader) -> None:
+    pdf = document(conn, catalog["iit"], uploader)
+    page = document(conn, catalog["iit"], uploader, "Page officielle")
+    conn.execute(
+        text("UPDATE documents SET source_type = 'web_page', source_uri = :u WHERE id = :d"),
+        {"u": "https://iit.tn/admission/", "d": page},
+    )
+    fragment(conn, pdf, "inscription en ligne", position=0)
+    fragment(conn, page, "inscription en ligne", position=0)
+
+    urls = {p.document_title: p.source_url for p in find(conn, "inscription en ligne")}
+
+    assert urls == {"Guide": None, "Page officielle": "https://iit.tn/admission/"}
+    assert all(p.similarity is not None for p in find(conn, "inscription en ligne"))
