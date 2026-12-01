@@ -90,7 +90,8 @@ def main() -> None:
         from app.core.db import SessionLocal
 
         with SessionLocal() as session:
-            queued = queue_reindex(session, settings.embedding_model, only_failed=args.retry_failed)
+            mode = "failed" if args.retry_failed else "all"
+            queued = queue_reindex(session, settings.embedding_model, mode)
         print(f"{queued} synchronisation(s) ajoutée(s) à la file")
     embed = embedder(settings)
     try:

@@ -9,6 +9,9 @@ half-indexed document, and a failure leaves the previous version in use.
 - Unusable file or answer → `failed` with its message (permanent, a new version is needed).
 - Embedding service down → back to `pending` with the reason, retried at the next run.
 - Worker stopped in the middle → `running` older than the stale delay goes back to `pending`.
+
+Each pass also catches up on what the queue missed (SA-48): an active document never queued, or
+last indexed with another embedding model, gets a synchronisation.
 """
 
 import logging
@@ -31,6 +34,7 @@ from app.services.text_extraction import ExtractionError, extract_pages
 logger = logging.getLogger(__name__)
 
 Outcome = Literal["succeeded", "failed", "retry"]
+Requeue = Literal["all", "failed", "outdated"]
 MAX_ERROR_CHARS = 1000
 
 
@@ -217,6 +221,7 @@ def run_pending(
     outcomes: Counter[str] = Counter()
     with session_factory() as session:
         outcomes["recovered"] = recover_stale(session, config.stale_after)
+        outcomes["queued"] = queue_reindex(session, embed.model, "outdated")
         for _ in range(limit):
             sync = claim_next(session)
             if sync is None:
@@ -229,8 +234,13 @@ def run_pending(
 
 
 # Requeuing
-def queue_reindex(session: Session, embedding_model: str, *, only_failed: bool = False) -> int:
-    """Queues every active document (model change), or those whose last indexing failed."""
+def queue_reindex(session: Session, embedding_model: str, mode: Requeue = "all") -> int:
+    """Queues active documents that have no synchronisation in progress.
+
+    all: every one (model changed by hand); failed: those whose last attempt failed;
+    outdated (each pass, SA-48): never queued, or last attempted with another model. A document
+    already attempted with the current model is left alone, so a failure is not retried forever.
+    """
     in_progress = select(DocumentSync.document_id).where(
         DocumentSync.status.in_(("pending", "running"))
     )
@@ -243,18 +253,22 @@ def queue_reindex(session: Session, embedding_model: str, *, only_failed: bool =
     queued = 0
     for document in documents:
         last = session.execute(
-            select(DocumentSync.status, DocumentSync.document_version)
+            select(DocumentSync.status, DocumentSync.document_version, DocumentSync.embedding_model)
             .where(DocumentSync.document_id == document.id)
             .order_by(DocumentSync.document_version.desc(), DocumentSync.created_at.desc())
             .limit(1)
         ).first()
-        if only_failed and (last is None or last.status != "failed"):
+        if mode == "failed" and (last is None or last.status != "failed"):
+            continue
+        if mode == "outdated" and last is not None and last.embedding_model == embedding_model:
             continue
         session.add(
             DocumentSync(
                 document_id=document.id,
                 document_version=max(document.version, last.document_version if last else 0) + 1,
-                trigger_type="update" if only_failed else "model_change",
+                trigger_type="update"
+                if mode == "failed"
+                else ("upload" if last is None else "model_change"),
                 status="pending",
                 embedding_model=embedding_model,
             )

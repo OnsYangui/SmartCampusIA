@@ -271,7 +271,7 @@ def test_retry_failed_requeues_only_the_failures(conn, config, guide, catalog, u
     run(conn, config)
     session = session_factory(conn)()
 
-    assert queue_reindex(session, "bge-m3", only_failed=True) == 1
+    assert queue_reindex(session, "bge-m3", "failed") == 1
 
     assert syncs(conn, broken)[-1][:2] == (2, "pending")
     assert len(syncs(conn, guide)) == 1
@@ -361,3 +361,63 @@ def test_upload_then_new_version_through_the_api_end_to_end(
         [best, *_] = search(session, query, fake_vector(query), institution_id=catalog["iit"])
     assert (best.document_id, best.document_version, best.page_number) == (document, 2, 2)
     assert best.document_title == "Guide d'admission"
+
+
+# SA-48 — detection of what the queue missed
+def test_an_active_document_never_queued_is_indexed_by_the_next_pass(
+    conn, config, catalog, uploader
+) -> None:
+    source_uri, digest = store(config.documents_dir, catalog["iit"], GUIDE)
+    document = insert(
+        conn,
+        "documents",
+        institution_id=catalog["iit"],
+        title="Importé sans synchronisation",
+        source_type="pdf",
+        source_uri=source_uri,
+        content_hash=digest,
+        uploaded_by=uploader,
+    )
+
+    outcomes = run(conn, config)
+
+    assert (outcomes["queued"], outcomes["succeeded"]) == (1, 1)
+    assert syncs(conn, document)[0][:2] == (1, "succeeded")
+    assert len(fragments(conn, document)) == 2
+
+
+def test_a_new_embedding_model_reindexes_automatically_once(conn, config, guide) -> None:
+    run(conn, config)
+    upgraded = FakeEmbedder()
+    upgraded.model = "bge-m3-v2"
+
+    first = run(conn, config, upgraded)
+    second = run(conn, config, upgraded)
+
+    assert (first["queued"], first["succeeded"]) == (1, 1)
+    assert (second["queued"], second["succeeded"]) == (0, 0)
+    assert syncs(conn, guide)[-1] == (2, "succeeded", 2, None, "bge-m3-v2")
+    assert [row[0] for row in fragments(conn, guide)] == [2, 2]
+
+
+def test_a_failure_with_the_current_model_is_not_retried_forever(
+    conn, config, catalog, uploader
+) -> None:
+    scanned = queued_document(
+        conn, config.documents_dir, catalog["iit"], uploader, make_pdf([[""]])
+    )
+    run(conn, config)
+
+    assert run(conn, config)["queued"] == 0
+    assert len(syncs(conn, scanned)) == 1
+
+
+def test_an_archived_document_is_never_requeued(conn, config, guide) -> None:
+    run(conn, config)
+    session = session_factory(conn)()
+    archive_document(session, session.get(Document, guide))
+    upgraded = FakeEmbedder()
+    upgraded.model = "bge-m3-v2"
+
+    assert run(conn, config, upgraded)["queued"] == 0
+    assert fragments(conn, guide) == []
