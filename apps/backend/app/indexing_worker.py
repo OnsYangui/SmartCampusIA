@@ -8,11 +8,12 @@ upload request returns at once; or by hand from apps/backend:
     uv run python -m app.indexing_worker --reindex       # requeue everything (model change)
 
 Several processes may run at the same time: a synchronisation is claimed by one only.
+An upload calls `wake()` so its document is indexed now rather than at the next tick (SA-49).
 """
 
 import argparse
 import logging
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -21,6 +22,9 @@ from app.services.embeddings import OllamaEmbedder
 from app.services.indexing import IndexingConfig, queue_reindex, run_pending
 
 logger = logging.getLogger(__name__)
+
+JOB_ID = "document-indexing"
+_scheduler: BackgroundScheduler | None = None
 
 
 def indexing_config(settings: Settings) -> IndexingConfig:
@@ -69,10 +73,22 @@ def start_scheduler(settings: Settings) -> BackgroundScheduler | None:
         args=[settings, embedder(settings)],  # one embedder: its connection stays open
         max_instances=1,
         coalesce=True,
-        id="document-indexing",
+        id=JOB_ID,
     )
     scheduler.start()
+    global _scheduler
+    _scheduler = scheduler
     return scheduler
+
+
+def wake() -> None:
+    """Brings the next pass forward to now; without a scheduler, the queue waits for a worker.
+
+    A pass already running is not doubled (max_instances=1): it picks the new work up only if it
+    has not claimed its last synchronisation yet, otherwise the next tick does.
+    """
+    if _scheduler is not None and _scheduler.running:
+        _scheduler.modify_job(JOB_ID, next_run_time=datetime.now(UTC))
 
 
 def main() -> None:
