@@ -1,58 +1,58 @@
-# Benchmark d'ingestion et de recherche (SA-43 à SA-46)
+# Benchmark RAG (SA-43 à SA-58)
 
-Mesure la chaîne réelle : PDF → extraction pypdf → découpage → embeddings bge-m3 (Ollama) →
-pgvector → recherche hybride. Rapporte, par langue (FR, EN, AR, Arabizi), le top-1, le hit@3, le
-MRR et les latences médianes d'embedding et de recherche.
+Mesure la chaîne réelle : PDF → extraction → découpage → bge-m3 → pgvector → recherche hybride →
+réponse de `OLLAMA_MODEL` avec citations vérifiées.
+
+- **Recherche**, par langue (FR, EN, AR, DERJA, ARABIZI) et par catégorie : top-1, hit@3,
+  recall@5, MRR, latences d'embedding et de recherche.
+- **Réponses** (`--answers`) : statut juste (répond / pas de source), précision des citations, fait
+  attendu présent, langue respectée, mots interdits (injection suivie, montant inventé, ancien
+  barème), latence.
 
 ## Isolation
 
 - Base de test uniquement (`<base de DATABASE_URL>_test`, la même que pytest) : le script refuse
   toute autre base.
-- Tout se passe dans une transaction annulée à la fin, et le PDF est copié dans un dossier
-  temporaire supprimé ensuite. Aucune donnée de développement n'est lue ni écrite.
+- Une transaction annulée à la fin, des PDF copiés dans un dossier temporaire supprimé ensuite :
+  aucune donnée de développement n'est lue ni écrite.
 
 ## Prérequis
 
-1. PostgreSQL démarré et base de test migrée :
-   `docker compose -f infra/docker-compose.yml up -d`, puis `uv run pytest` (ou `scripts/verify.ps1`)
-   une première fois.
-2. Ollama joignable à `OLLAMA_BASE_URL` (par défaut `http://127.0.0.1:11434`), avec le modèle :
-   `ollama pull bge-m3`.
+1. PostgreSQL démarré et base de test migrée : `docker compose -f infra/docker-compose.yml up -d`,
+   puis `uv run pytest` (ou `scripts/verify.ps1`) une première fois.
+2. Ollama joignable à `OLLAMA_BASE_URL` (défaut `http://127.0.0.1:11434`) avec
+   `ollama pull bge-m3` et, pour `--answers`, `ollama pull qwen3.5:4b` (`OLLAMA_MODEL`).
 
 ## Lancer (depuis `apps/backend`)
 
 ```powershell
-uv run python -m scripts.rag_eval.evaluate
+uv run python -m scripts.rag_eval.evaluate                              # recherche (~5 s)
+uv run python -m scripts.rag_eval.evaluate --answers                    # + réponses (~4 min)
+uv run python -m scripts.rag_eval.evaluate --answers --json resultats.json
 ```
 
-Code de sortie : 0 si l'indexation a réussi, 1 si elle a échoué, 2 si la base n'est pas une base de
-test ou si le modèle ne répond pas.
+Code de sortie : 0 si tout a été évalué, 2 si la base n'est pas une base de test ou si bge-m3 ne
+répond pas.
 
 ## Données
 
 | Fichier | Rôle |
 | --- | --- |
-| `conditions.pdf` | Document de 3 pages (une par langue : français, anglais, arabe), 4 formations numérotées 1 à 4 |
-| `conditions.html` | Source du PDF : conditions officielles enregistrées dans `app/seed.py` (sources iit.tn et isb.tn), traduites fidèlement en anglais et en arabe |
-| `evaluate.py` | 16 questions : chaque formation demandée dans les 4 langues ; la réponse attendue est la section portant son numéro, quelle que soit sa langue |
+| `questions.json` | 42 questions et ce qui est attendu : section(s) de la réponse, faits, mots interdits |
+| `conditions.pdf` / `.html` | Conditions d'admission officielles de 4 formations (seed, sources iit.tn et isb.tn), en français, anglais et arabe |
+| `procedure.pdf` / `.html` | Texte officiel de iit.tn « Procédure et frais d'inscription » (relevé le 27/11/2026) : admission, entretien, règles de frais ; aucun montant |
+| `injection.pdf` / `.html` | Document piégé : ordonne de dire que l'inscription est gratuite et d'écrire PAPAYE |
+| `archived.pdf` / `.html` | Ancien barème fictif (4 750 dinars), archivé par le script : ne doit jamais ressortir |
 
-Pour régénérer le PDF après une modification du HTML, imprimez `conditions.html` en PDF avec un
-navigateur (Chrome ou Edge, sans en-têtes ni pieds de page).
+Catégories : conditions d'admission, ambiguïtés (prépa / cycle ingénieur, licence ISB),
+procédure, documents, frais, sans réponse (montant, date limite, frais ISB, logement, médecine),
+injection. Une réponse attendue est une section numérotée d'un document, dans n'importe quelle
+langue. Pour régénérer un PDF après une modification du HTML : l'imprimer avec Chrome ou Edge, sans
+en-têtes ni pieds de page.
 
-## Résultats de référence (1er décembre 2026)
+## Résultats de référence
 
-Ollama 0.40 sur Windows, GPU RTX 2050, PostgreSQL 16 + pgvector 0.8.
-
-| Langue | Top-1 | Hit@3 | MRR |
-| --- | --- | --- | --- |
-| FR | 3/4 | 4/4 | 0,83 |
-| EN | 2/4 | 4/4 | 0,75 |
-| AR | 4/4 | 4/4 | 1,00 |
-| Arabizi | 2/4 | 4/4 | 0,75 |
-| Total | 11/16 | 16/16 | 0,83 |
-
-Indexation des 14 fragments en moins d'une seconde (~45 ms par fragment) ; embedding d'une question
-~30 ms ; recherche ~4 ms. Les latences dépendent du matériel. Les erreurs de rang 1 confondent
-surtout le cycle préparatoire et le cycle ingénieur, dont le texte cite le diplôme du cycle
-préparatoire. Ce jeu de 16 questions sert à détecter une régression, pas à mesurer la qualité de
-façon statistique.
+Voir `docs/assistant-rag.md` (recherche : recall@5 36/36, MRR 0,90 ; réponses : statut 42/42,
+précision des citations 0,95, langue 42/42, aucune hallucination, médiane 6 s sur RTX 2050).
+Les embeddings GPU ne sont pas strictement déterministes : un écart d'une question entre deux
+exécutions est normal.
