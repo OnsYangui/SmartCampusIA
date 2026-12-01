@@ -10,7 +10,8 @@ import {
   useState,
 } from "react"
 
-export type ChatSource = { label: string; href: string }
+/** A cited official source; `href` only when the source is a public web page. */
+export type ChatSource = { label: string; href?: string | null }
 export type ChatMessage = {
   role: "user" | "assistant"
   content: string

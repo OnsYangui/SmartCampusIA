@@ -136,15 +136,21 @@ export function ChatPanel({
                     className="mt-2 grid gap-2 text-start"
                   >
                     {message.sources.map((source) => (
-                      <li key={source.href}>
-                        <a
-                          href={source.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="block rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
-                        >
-                          {source.label}
-                        </a>
+                      <li key={source.label}>
+                        {source.href ? (
+                          <a
+                            href={source.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
+                          >
+                            {source.label}
+                          </a>
+                        ) : (
+                          <span className="block rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground">
+                            {source.label}
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
