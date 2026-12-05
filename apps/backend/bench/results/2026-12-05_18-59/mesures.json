@@ -1,0 +1,46 @@
+[
+ {
+  "reponse": "Le Projet de Fin d'Études (PFE) en génie informatique vaut **24 ECTS**, comme indiqué dans le plan d'études 2026 pour l'année 3 (S6).\n\nCela correspond au dernier semestre (S6) du cursus, où le PFE est inscrit avec 24 ECTS. Les stages (premier et deuxième stage en S6) valent chacun 3 ECTS, mais le PFE lui-même vaut 24 ECTS.\n\nSi vous cherchez des précisions sur les exigences pour réaliser le PFE (thème, encadrement, durée), je vous recommande de consulter le service des études ou le responsable de votre parcours (GLID, SDIA ou ARSI), car le document fourni ne précise pas les détails de mise en œuvre (comme le nombre d'heures ou les critères d'évaluation).",
+  "premier_mot": 3.2542157999705523,
+  "total": 74.61970019992441,
+  "tokens_s": 2.9704415841645195,
+  "chargement": 0.002966363,
+  "qualite": 1.0,
+  "modele": "granite4.2:8b",
+  "question": "pfe-ects",
+  "passage": 1
+ },
+ {
+  "reponse": "Les parcours possibles en 2ᵉ année de génie informatique (année 2) sont :  \n- **GLID** (génie logiciel) : SDLC (3), Qualité logicielle et tests (3), Programmation .NET (3), Machine learning (3), Cloud Computing (3), Deep Learning (3), ERP (2), Programmation mobile (2).  \n- **SDIA** (science des données et IA) : Machine Learning (S3, 3), Deep Learning (S3, 3), Base de données NoSQL (3), Big Data (S4, 2), Time Series Analytics (S4, 3), NLP : Transformers, LLM & RAG (S4, 3), Gouvernance des données et DataOps (S4, 3).  \n- **ARSI** (réseaux et sécurité) : Fondamentaux de la cybersécurité (3), Cryptographie (3), CCNA2 (3), CCNA3 (3), VPN (3), Machine Learning (S3, 3), Apprentissage profond pour la sécurité (S4, 2), Audit de sécurité (3), IDS (2).\n\nCes trois parcours sont les offres officielles pour l'année 2 du plan d'études 2026. Les cours communs (IELTS 1 en S3, IELTS 2 en S4, projet de fin d'année en S4) sont suivis de ces spécialisations.  \n\nSouhaitez-vous des précisions sur l'un de ces parcours (ex. contenus détaillés, modules spécifiques, ou comment choisir entre eux) ?",
+  "premier_mot": 4.0207929000025615,
+  "total": 134.25918359996285,
+  "tokens_s": 2.871462042058811,
+  "chargement": 0.001939773,
+  "qualite": 1.0,
+  "modele": "granite4.2:8b",
+  "question": "parcours-2a",
+  "passage": 1
+ },
+ {
+  "reponse": "Selon le plan d'études fourni pour l'année 6 (S6), le **PFE** (Projet de Fin d'Études) vaut **24 ECTS**.\n\nEst-ce que cela correspond à votre parcours ou cherchez-vous des informations sur une autre année ?",
+  "premier_mot": 103.08371010003611,
+  "total": 119.5053739999421,
+  "tokens_s": 3.7143096702782947,
+  "chargement": 0.001398898,
+  "qualite": 1.0,
+  "modele": "bonsai-2:9b",
+  "question": "pfe-ects",
+  "passage": 1
+ },
+ {
+  "reponse": "Selon le plan d'études fourni pour l'année 2 (S3), il y a **trois parcours au choix** :\n\n1.  **GLID** (Génie Logiciel) : Se concentre sur le développement logiciel, la qualité, le cloud, le mobile et l'apprentissage profond.\n2.  **SDIA** (Science des Données et IA) : Axé sur l'analyse de données, le Big Data, l'IA (NLP, LLM), et la gouvernance des données.\n3.  **ARSI** (Réseaux et Sécurité) : Spécialisé dans la cybersécurité, la cryptographie, les réseaux (CCNA), et la sécurité par l'apprentissage profond.\n\n*Note : Ces informations proviennent du document fourni. Pour confirmer les pré-requis spécifiques ou les horaires exacts de ces parcours, je te recommande de vérifier directement sur le site officiel de l'IIT.*\n\nAs-tu déjà une préférence parmi ces trois domaines ?",
+  "premier_mot": 104.31031239998993,
+  "total": 167.8356893999735,
+  "tokens_s": 3.399984199517873,
+  "chargement": 0.002132248,
+  "qualite": 1.0,
+  "modele": "bonsai-2:9b",
+  "question": "parcours-2a",
+  "passage": 1
+ }
+]
