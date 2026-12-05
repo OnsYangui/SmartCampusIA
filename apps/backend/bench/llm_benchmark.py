@@ -18,7 +18,15 @@ import httpx
 from app.services.chat import SYSTEM_PROMPT  # le même prompt que l'application
 
 DOSSIER = Path(__file__).resolve().parent
-MODELES = ["qwen3.5:4b", "qwen3.5:9b", "gemma4:e4b", "ministral-3:8b", "llama3.1:8b", "aya-expanse:8b", "command-r7b-arabic:7b"]
+MODELES = [
+    "qwen3.5:4b",
+    "qwen3.5:9b",
+    "gemma4:e4b",
+    "ministral-3:8b",
+    "llama3.1:8b",
+    "aya-expanse:8b",
+    "command-r7b-arabic:7b",
+]
 
 
 def normaliser(texte):
