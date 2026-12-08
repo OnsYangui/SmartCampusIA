@@ -1,5 +1,7 @@
 # ADR 0001 : Jais-3-3.7B comme LLM principal provisoire ; routage multi-modèles rejeté
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../artefacts-non-versionnes.md).
+
 > **Remplacé par l'ADR 0005 (2026-12-07), décision du responsable** : `qwen3.5:4b` est le LLM local principal. Conservé pour l'historique et ses mesures ; le rejet du routage multi-modèles n'est pas remis en cause.
 
 - Précision du 2026-12-06 (responsable) : **Qwen3.5:4b reste le LLM approuvé en production** ; Jais est le candidat expérimental provisoire tant que ses barrières de sécurité (injection, cohérence `grounded`) ne sont pas franchies.

@@ -1,5 +1,7 @@
 # Choix du LLM local : benchmark multilingue du 2026-12-06
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../../../docs/artefacts-non-versionnes.md).
+
 Trois candidats, RTX 3050 6 Go, Ollama local uniquement : `qwen3.5:4b` (actuel), `gemma3:4b`, `jais-3-3.7b` (Jais-3-3.7B Q4_K_M, importé sous `jais3:3.7b`). Détails : `resultats-2026-12-06/FINAL.md`, protocole : `README.md`, critères figés : `selection-criteria.md` (amendements 1 et 2).
 
 ## Résultats held-out (114 questions × 3 répétitions ; juge sémantique `qwen3:8b`, une répétition jugée par question)

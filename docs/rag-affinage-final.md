@@ -1,5 +1,7 @@
 # Affinage final du RAG (2026-12-07)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 Point de départ : la 2e série (`qualite-rag.md`). Modèles, base, corpus et interface inchangés.
 
 ## Changements

@@ -1,5 +1,7 @@
 # ADR 0005 : génération de bout en bout, Qwen3.5:4b, Jais3:3.7b et Gemma3:4b
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../artefacts-non-versionnes.md).
+
 Date : 2026-12-07. Statut : **approuvé par le responsable le 2026-12-07, à titre provisoire jusqu'à la validation humaine** (`docs/validation-humaine.md`). Remplace l'ADR 0001. Aucun changement de configuration : `OLLAMA_MODEL` vaut déjà `qwen3.5:4b`.
 
 ## Décision

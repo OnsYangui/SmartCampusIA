@@ -1,5 +1,7 @@
 # Corrections de fiabilité (2026-12-07)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 ## 1. Recherche réellement active
 
 Dense `bge-m3` seule. Le code de fusion avec les mots-clés existe mais `KEYWORD_WEIGHT = 0.0` :

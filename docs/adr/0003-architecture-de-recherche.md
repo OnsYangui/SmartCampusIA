@@ -1,5 +1,7 @@
 # ADR 0003 : architecture de recherche RAG
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../artefacts-non-versionnes.md).
+
 Date : 2026-12-07. Statut : proposé (aucun changement de production).
 
 ## Décision

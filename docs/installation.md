@@ -1,5 +1,7 @@
 # Installation et reproduction
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 Poste de référence : Windows 11, Docker Desktop, 16 Go de RAM, NVIDIA RTX 3050 6 Go. Prérequis :
 Python 3.12 et [uv](https://docs.astral.sh/uv/), Node.js 22 (20 suffit hors tests navigateur), Chrome.
 **La procédure n'a pas été rejouée sur un poste neuf.**

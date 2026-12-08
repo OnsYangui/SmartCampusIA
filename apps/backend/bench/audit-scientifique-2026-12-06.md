@@ -1,5 +1,7 @@
 # Audit scientifique du benchmark LLM (2026-12-06, lecture seule)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../../../docs/artefacts-non-versionnes.md).
+
 Aucune génération ni jugement relancé ; seules les données de `bench/results/` ont été relues.
 
 ## Intégrité (vérifiée par script)

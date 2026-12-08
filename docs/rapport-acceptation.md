@@ -1,5 +1,7 @@
 # Rapport de recette et de sécurité (2026-12-07)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 **Deuxième série** : `docs/qualite-rag.md` (754 tests).
 
 **Mise à jour après votre essai manuel** : il a révélé des défauts de fond que les tests ne voyaient

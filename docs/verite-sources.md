@@ -1,5 +1,7 @@
 # Évaluation par rapport aux pages collectées (2026-12-07)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 Source de vérité : le HTML brut collecté le 2026-12-06. Jeu : `apps/backend/scripts/rag_eval/
 source_truth.json` (12 faits, 6 variantes de langue, extraits vérifiés dans le HTML). Rédigé par
 l'assistant et utilisé pour corriger : c'est un jeu de développement, sans validation humaine.

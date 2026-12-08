@@ -1,5 +1,7 @@
 # Benchmark LLM (PR #9 puis protocole multilingue du 2026-12-06)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../../../docs/artefacts-non-versionnes.md).
+
 | Fichier | Rôle |
 | --- | --- |
 | `llm_benchmark.py`, `questions.json`, `contexte_gi_2026.md`, `resultats-2026-12-05/`, `conclusion-benchmark-llm.md` | PR #9 : 9 modèles, 11 questions, extrait fixe, PC sans GPU, 1 passage. Conservés tels quels (preuve historique). |

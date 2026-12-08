@@ -1,5 +1,7 @@
 # Pages officielles signalées : recommandations de publication
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 12 pages portent un avertissement dans `docs/import-pages-revue.csv` : 11 « nouvelles » et 1 déjà
 écartée par la collecte. Recommandations fondées sur le texte collecté le 2026-12-06 (pas de nouvelle
 collecte). **Aucune page n'est publiée ; la colonne « publier » est restée vide.**

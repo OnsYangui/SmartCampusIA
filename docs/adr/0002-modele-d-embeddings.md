@@ -1,5 +1,7 @@
 # ADR 0002 : modèle d'embeddings, `bge-m3` conservé
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../artefacts-non-versionnes.md).
+
 - Statut : **approuvé comme modèle d'embeddings définitif par le responsable le 2026-12-07** (mesures du 2026-12-06). Aucun changement de production.
 - Preuves : `apps/backend/scripts/rag_eval/resultats-embeddings-2026-12-06/` (`EMBEDDINGS.md`, graphiques, JSON bruts, seuils, critères hachés `embedding-criteria.md` + amendement 1), protocole `docs/rag-evaluation-plan.md`.
 

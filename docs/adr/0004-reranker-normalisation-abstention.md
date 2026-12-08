@@ -1,5 +1,7 @@
 # ADR 0004 : reranker, normalisation derja/arabizi, historique et abstention
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../artefacts-non-versionnes.md).
+
 Date : 2026-12-07. Statut : proposé (aucun changement de production). Complète l'ADR 0003.
 
 ## Décision

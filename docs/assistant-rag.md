@@ -1,5 +1,7 @@
 # Assistant RAG : réponses fondées sur les documents officiels (SA-51 à SA-58)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 Suite de l'indexation (`docs/indexation-documents.md`, SA-43 à SA-50). Le chat existant
 (`POST /api/v1/chat`) répond désormais à partir des documents officiels et cite ses sources ; il
 n'y a pas de seconde API.

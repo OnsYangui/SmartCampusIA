@@ -1,5 +1,7 @@
 # Architecture livrée (2026-12-07)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 Monolithe modulaire conforme à SA-4, avec les écarts notés plus bas.
 
 ```

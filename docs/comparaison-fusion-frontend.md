@@ -1,5 +1,7 @@
 # Fusion frontend avec `origin/develop` (PR n° 8) : comparaison avant décision
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](artefacts-non-versionnes.md).
+
 Aucun fichier modifié. Local = `develop` (9a16d34) ; distant = `origin/develop` (88be66e, d866272), tel que connu au dernier `git fetch`.
 
 ## Conflits (essai `git merge-tree`) : 3 fichiers

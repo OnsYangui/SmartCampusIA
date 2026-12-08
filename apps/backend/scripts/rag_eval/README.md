@@ -1,5 +1,7 @@
 # Benchmark RAG (SA-43 à SA-58)
 
+> Certains fichiers cités ici ne sont pas versionnés : voir [artefacts non versionnés](../../../../docs/artefacts-non-versionnes.md).
+
 Mesure la chaîne réelle : PDF → extraction → découpage → bge-m3 → pgvector → recherche →
 réponse de `OLLAMA_MODEL` avec citations vérifiées.
 
