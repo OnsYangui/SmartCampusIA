@@ -20,6 +20,7 @@ from fastapi import (
     status,
 )
 
+from app import indexing_worker
 from app.api.pagination import Page, PageDep
 from app.api.security import CatalogManagerDep, SettingsDep, require_catalog_manager
 from app.core.db import SessionDep
@@ -90,6 +91,7 @@ def upload_document(
         )
     except InvalidDocumentError as error:
         raise _unprocessable(error) from None
+    indexing_worker.wake()
     return DocumentOut.model_validate(document)
 
 
@@ -138,6 +140,7 @@ def publish_new_version(
         )
     except InvalidDocumentError as error:
         raise _unprocessable(error) from None
+    indexing_worker.wake()
     return DocumentOut.model_validate(updated)
 
 

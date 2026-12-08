@@ -1,95 +1,234 @@
 "use client"
 
 import {
+  CalendarClock,
   FileText,
   Globe,
   LayoutDashboard,
   LogOut,
   MessagesSquare,
+  type LucideIcon,
 } from "lucide-react"
-import NextLink from "next/link"
+import Image from "next/image"
+import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 
 import { useAuth } from "@/components/auth-provider"
-import { Brand } from "@/components/brand"
+import { ThemeMenu } from "@/components/preferences"
 import { ROLE_LABELS, type Role } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
-const LINKS: {
-  href: string
-  label: string
-  icon: typeof FileText
-  roles: Role[]
-}[] = [
-  { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard, roles: ["academic_manager", "admin"] },
-  { href: "/documents", label: "Documents officiels", icon: FileText, roles: ["academic_manager", "admin"] },
-  { href: "/chat", label: "Assistant", icon: MessagesSquare, roles: ["academic_manager", "interview_manager", "admin"] },
-  { href: "/", label: "Site public", icon: Globe, roles: ["academic_manager", "interview_manager", "admin"] },
+type NavItem = { href: string; label: string; icon: LucideIcon; roles: Role[] }
+
+const STAFF: Role[] = ["academic_manager", "interview_manager", "admin"]
+
+const NAV: NavItem[] = [
+  {
+    href: "/dashboard",
+    label: "Tableau de bord",
+    icon: LayoutDashboard,
+    roles: ["academic_manager", "admin"],
+  },
+  {
+    href: "/documents",
+    label: "Documents officiels",
+    icon: FileText,
+    roles: ["academic_manager", "admin"],
+  },
+  {
+    href: "/entretiens",
+    label: "Entretiens",
+    icon: CalendarClock,
+    roles: ["interview_manager"],
+  },
+  { href: "/chat", label: "Assistant", icon: MessagesSquare, roles: STAFF },
+  { href: "/", label: "Site public", icon: Globe, roles: STAFF },
 ]
 
-export function StaffShell({ children }: { children: React.ReactNode }) {
+/** Navy navigation of the staff spaces, the same identity as the public site header. */
+export function StaffShell({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  /** Omit to let the page draw its own header and <main> (the admin dashboard does). */
+  title?: string
+  description?: string
+  actions?: React.ReactNode
+  children: React.ReactNode
+}) {
   const { user, signOut } = useAuth()
-  const router = useRouter()
   const pathname = usePathname()
+  const router = useRouter()
   if (!user) return null
 
-  const links = LINKS.filter((link) => link.roles.includes(user.role))
+  const items = NAV.filter((item) => item.roles.includes(user.role))
+
+  async function leave() {
+    await signOut()
+    router.replace("/login")
+  }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background text-foreground md:flex-row">
-      <aside className="relative flex shrink-0 flex-col gap-6 overflow-hidden bg-deep px-4 py-5 text-deep-foreground md:sticky md:top-0 md:h-svh md:w-72 md:gap-8 md:py-7">
-        <span aria-hidden="true" className="pointer-events-none absolute -top-36 -right-44 size-80 rounded-full border border-ochre/25" />
-        <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-32 size-56 rounded-full border border-ochre/20" />
-        <div className="relative flex flex-col gap-2.5 px-2">
-          <Brand />
-          <span className="text-xs font-semibold tracking-[0.08em] text-ochre uppercase">Espace équipe</span>
-        </div>
+    <div className="flex min-h-svh bg-background text-foreground">
+      <aside className="sticky top-0 hidden h-svh w-68 shrink-0 flex-col overflow-hidden bg-deep text-deep-foreground lg:flex">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-36 -right-44 size-80 rounded-full border border-ochre/25"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-32 size-56 rounded-full border border-ochre/20"
+        />
+        <Link
+          href="/"
+          className="relative mx-5 mt-6 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre"
+        >
+          <Image
+            src="/brand/nau-white.png"
+            alt="North American Private University, Sfax"
+            width={600}
+            height={145}
+            priority
+            className="h-9 w-auto"
+          />
+        </Link>
+        <span className="relative mx-5 mt-2.5 mb-8 text-xs font-semibold tracking-[0.08em] text-ochre uppercase">
+          Espace équipe
+        </span>
 
-        <nav aria-label="Espace équipe" className="relative flex gap-1 overflow-x-auto text-sm font-medium md:flex-col">
-          {links.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href
+        <nav
+          aria-label="Espace personnel"
+          className="relative flex flex-col gap-1 px-3"
+        >
+          {items.map((item) => {
+            const active = pathname === item.href
             return (
-              <NextLink
-                key={href}
-                href={href}
+              <Link
+                key={item.href}
+                href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3.5 transition-all duration-200",
-                  active
-                    ? "bg-white/10 font-semibold text-white shadow-[inset_3px_0_0_var(--ochre)]"
-                    : "text-deep-foreground/75 hover:bg-white/5 hover:text-white md:hover:pl-5"
+                  "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition-all hover:bg-white/8 hover:pl-5 hover:text-white focus-visible:outline-2 focus-visible:outline-ochre",
+                  active && "bg-white/10 text-white"
                 )}
               >
-                <Icon aria-hidden="true" className="size-[18px]" />
-                {label}
-              </NextLink>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-2 left-0 w-0.75 rounded-full bg-ochre"
+                  />
+                )}
+                <item.icon className="size-4.5" aria-hidden="true" />
+                {item.label}
+              </Link>
             )
           })}
         </nav>
 
-        <div className="relative mt-auto hidden items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 md:flex">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ochre text-xs font-semibold text-deep">
-            {user.email.slice(0, 2).toUpperCase()}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-[13px] font-semibold">{ROLE_LABELS[user.role]}</span>
-            <span className="truncate text-xs text-deep-foreground/70">{user.email}</span>
-          </span>
-          <button
-            type="button"
-            aria-label="Se déconnecter"
-            title="Se déconnecter"
-            onClick={async () => {
-              await signOut()
-              router.replace("/login")
-            }}
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-deep-foreground/75 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <LogOut aria-hidden="true" className="size-[18px]" />
-          </button>
+        <div className="relative mt-auto flex flex-col gap-3 border-t border-white/10 p-4">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ochre text-xs font-bold text-deep"
+            >
+              {user.email.slice(0, 2).toUpperCase()}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm font-semibold">
+                {ROLE_LABELS[user.role]}
+              </span>
+              <span className="truncate text-xs text-white/60">
+                {user.email}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={leave}
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-ochre"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Se déconnecter
+            </button>
+            <ThemeMenu />
+          </div>
         </div>
       </aside>
-      {children}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Small screens: the same navigation as a top bar. */}
+        <header className="sticky top-0 z-20 bg-deep text-deep-foreground lg:hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <Link href="/" className="rounded-md">
+              <Image
+                src="/brand/nau-white.png"
+                alt="North American Private University, Sfax"
+                width={600}
+                height={145}
+                className="h-7 w-auto"
+              />
+            </Link>
+            <div className="flex items-center gap-1">
+              <ThemeMenu />
+              <button
+                type="button"
+                onClick={leave}
+                aria-label="Se déconnecter"
+                className="flex size-9 items-center justify-center rounded-md text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-ochre"
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <nav
+            aria-label="Espace personnel"
+            className="flex gap-1 overflow-x-auto px-3 pb-2"
+          >
+            {items.map((item) => {
+              const active = pathname === item.href
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-sm text-white/70",
+                    active &&
+                      "bg-white/10 font-medium text-white shadow-[inset_0_-2px_0_var(--ochre)]"
+                  )}
+                >
+                  <item.icon className="size-4" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              )
+            })}
+          </nav>
+        </header>
+
+        {title === undefined ? (
+          children
+        ) : (
+          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col gap-1.5">
+                <h1 className="font-heading text-3xl font-semibold tracking-tight text-primary dark:text-foreground">
+                  {title}
+                </h1>
+                {description && (
+                  <p className="max-w-2xl text-[15px] text-muted-foreground">
+                    {description}
+                  </p>
+                )}
+              </div>
+              {actions && <div className="flex gap-2">{actions}</div>}
+            </div>
+            {children}
+          </main>
+        )}
+      </div>
     </div>
   )
 }

@@ -63,6 +63,15 @@ class DocumentFragment(Timestamped, Base):
         ),
         Index("ix_document_fragments_content_tsv", "content_tsv", postgresql_using="gin"),
         Index("ix_document_fragments_institution_id_program_id", "institution_id", "program_id"),
+        CheckConstraint("page_number > 0", name="page_number"),
+        # One version visible to search: a single current fragment per position (SA-50).
+        Index(
+            "uq_document_fragments_current_position",
+            "document_id",
+            "position",
+            unique=True,
+            postgresql_where=text("is_current"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -73,11 +82,19 @@ class DocumentFragment(Timestamped, Base):
     document_version: Mapped[int] = mapped_column(Integer)
     position: Mapped[int] = mapped_column(Integer)
     section_title: Mapped[str | None] = mapped_column(String(255))
+    # Page of the source PDF (SA-44); empty for sources without pages.
+    page_number: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSION))
-    # 'simple': the corpus mixes French, Arabic and Arabizi.
+    # 'simple' (French, Arabic and Arabizi mixed), folded by sc_fold, section title weighted A
+    # (migration 0011).
     content_tsv: Mapped[str] = mapped_column(
-        TSVECTOR, Computed("to_tsvector('simple'::regconfig, content)", persisted=True)
+        TSVECTOR,
+        Computed(
+            "setweight(to_tsvector('simple'::regconfig, sc_fold(coalesce(section_title, ''))),"
+            " 'A') || setweight(to_tsvector('simple'::regconfig, sc_fold(content)), 'D')",
+            persisted=True,
+        ),
     )
     is_current: Mapped[bool] = mapped_column(server_default=text("false"))
 

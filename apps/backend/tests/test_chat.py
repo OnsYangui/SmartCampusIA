@@ -1,4 +1,4 @@
-"""SA-36/37 — Ollama API and session memory, without the external model."""
+"""SA-36/37/55 — Ollama API, grounded chat endpoint and session memory, without the models."""
 
 import asyncio
 from types import SimpleNamespace
@@ -10,6 +10,7 @@ import pytest
 from app.core.config import Settings
 from app.schemas.chat import ChatTurn
 from app.services import chat as chat_service
+from tests.indexing_support import FakeEmbedder
 
 
 class StubResponse:
@@ -51,9 +52,21 @@ class StubClient:
 
 
 def chat_route_module():
-    from app.api.routes import chat
+    """The module whose `reply` the endpoint calls (through the grounded answering service)."""
+    from app.services import answering
 
-    return chat
+    return answering
+
+
+@pytest.fixture(autouse=True)
+def fake_query_embedder():
+    """No bge-m3 in these tests: questions are embedded by the deterministic fake."""
+    from app.api.routes.chat import get_query_embedder
+    from app.main import app
+
+    app.dependency_overrides[get_query_embedder] = FakeEmbedder
+    yield
+    app.dependency_overrides.pop(get_query_embedder, None)
 
 
 def mock_ollama(
@@ -112,7 +125,9 @@ def test_reply_sends_configured_ollama_request(monkeypatch: pytest.MonkeyPatch) 
     assert body["model"] == "qwen3.5:4b"
     assert body["stream"] is False
     assert body["options"]["temperature"] == 0.2
-    assert "Never present admissions rules" in body["messages"][0]["content"]
+    assert "Never present admission rules" in body["messages"][0]["content"]
+    assert body["format"] == chat_service.ANSWER_SCHEMA
+    assert body["messages"][-1] == {"role": "user", "content": "Bonjour"}
     assert [message["role"] for message in body["messages"]] == [
         "system",
         "user",
@@ -178,6 +193,10 @@ def test_chat_api_returns_generated_answer(api, monkeypatch: pytest.MonkeyPatch)
     assert response.json() == {
         "message": "Bonjour, comment puis-je vous aider ?",
         "model": "qwen3.5:4b",
+        "status": "no_evidence",
+        "sources": [],
+        "citations": [],
+        "passages": [],
     }
 
 
@@ -190,6 +209,7 @@ def test_chat_api_sends_recent_session_context(api, monkeypatch: pytest.MonkeyPa
         message: str,
         history: list[ChatTurn],
         summary: str | None,
+        context: str | None = None,
     ) -> str:
         received.append((message, history, summary))
         return (
@@ -240,10 +260,10 @@ def test_chat_api_handles_an_ambiguous_question_in_french(
     assert response.status_code == 200
     assert "À quel établissement" in response.json()["message"]
     assert client.request is not None
-    assert client.request["json"]["messages"][-1] == {
-        "role": "user",
-        "content": "C'est combien ?",
-    }
+    last = client.request["json"]["messages"][-1]
+    assert last["role"] == "user"
+    assert "Aucun extrait de document officiel" in last["content"]  # empty corpus
+    assert last["content"].endswith("Question de l'étudiant : C'est combien ?")
 
 
 def test_chat_api_returns_uncertainty_for_unverified_administrative_facts(
@@ -270,7 +290,7 @@ def test_chat_api_returns_uncertainty_for_unverified_administrative_facts(
     assert "Je ne peux pas vérifier" in response.json()["message"]
     assert client.request is not None
     system_prompt = client.request["json"]["messages"][0]["content"]
-    assert "Never present admissions rules" in system_prompt
+    assert "Never present admission rules" in system_prompt
     assert "do not guess" in system_prompt
 
 
@@ -355,3 +375,89 @@ def test_chat_api_returns_provider_errors(
 
     assert response.status_code == status_code
     assert response.json()["message"]
+
+
+def test_chat_api_returns_checked_citations_and_records_them(
+    api, conn, catalog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+    import uuid
+
+    from sqlalchemy import text
+
+    from tests.factories import insert
+    from tests.indexing_support import fake_vector
+
+    user = insert(conn, "users", email="citation@test.tn", password_hash="x", role="admin")
+    document = insert(
+        conn,
+        "documents",
+        institution_id=catalog["iit"],
+        title="Procédure d'admission",
+        source_type="web_page",
+        source_uri="https://iit.tn/test/procedure-et-frais-dinscription/",
+        content_hash="c" * 64,
+        uploaded_by=user,
+        version=2,
+    )
+    content = "L'admission se fait par concours sur dossier suivi d'un entretien."
+    fragment = insert(
+        conn,
+        "document_fragments",
+        document_id=document,
+        institution_id=catalog["iit"],
+        document_version=2,
+        position=0,
+        page_number=1,
+        section_title="1. Procédure d'admission",
+        content=content,
+        embedding=str(fake_vector("procédure admission concours dossier entretien " + content)),
+        is_current=True,
+    )
+
+    async def grounded(*_: Any) -> str:
+        answer = "Par concours sur dossier puis entretien [1] [4]."
+        return json.dumps({"answer": answer, "citations": [1, 4], "grounded": True})
+
+    monkeypatch.setattr(chat_route_module(), "reply", grounded)
+    conversation_id = api.post("/api/v1/sessions").json()["id"]
+    response = api.post(
+        "/api/v1/chat",
+        json={"conversation_id": conversation_id, "message": "Procédure d'admission ?"},
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["status"] == "answered"
+    assert body["message"] == "Par concours sur dossier puis entretien [1]."
+    assert body["citations"] == [
+        {
+            "number": 1,
+            "document_id": str(document),
+            "document_title": "Procédure d'admission",
+            "document_version": 2,
+            "page_number": 1,
+            "section_title": "1. Procédure d'admission",
+            "source_url": "https://iit.tn/test/procedure-et-frais-dinscription/",
+        }
+    ]
+    assert body["sources"] == [
+        {
+            "label": "Procédure d'admission, v2, p. 1",
+            "href": "https://iit.tn/test/procedure-et-frais-dinscription/",
+        }
+    ]
+    assert body["passages"][0]["excerpt"] == content
+    stored = (
+        conn.execute(
+            text(
+                "SELECT c.fragment_id FROM message_citations c"
+                " JOIN messages m ON m.id = c.message_id"
+                " WHERE m.conversation_id = :c AND m.sender = 'assistant'"
+            ),
+            {"c": uuid.UUID(conversation_id)},
+        )
+        .scalars()
+        .all()
+    )
+    assert stored == [fragment]
