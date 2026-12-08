@@ -56,6 +56,9 @@ services:
     environment:
       # llama-server otherwise keeps ~100 MiB of host RAM per prompt until memory runs out.
       LLAMA_ARG_CACHE_RAM: "0"
+      # No image is ever sent: without this cap the vision part of qwen3.5 reserves ~4.6 GB
+      # of compute buffer, which spills from a 6 GB GPU into system RAM.
+      LLAMA_ARG_IMAGE_MAX_TOKENS: "64"
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_MAX_LOADED_MODELS: "2" # the LLM and the embedding model
       OLLAMA_KEEP_ALIVE: 30m
