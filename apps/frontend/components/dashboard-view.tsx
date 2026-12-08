@@ -30,6 +30,7 @@ export type DocumentItem = {
 export type DashboardData = {
   documents: DocumentItem[]
   activeTotal: number
+  availableTotal: number
   archivedTotal: number
   programsTotal: number
   institutionsCount: number
@@ -127,8 +128,8 @@ export function DashboardView({
   const { documents } = data
   const indexed = documents.filter((d) => d.version > 0).length
   const pending = documents.length - indexed
-  const percent = documents.length
-    ? Math.round((indexed / documents.length) * 100)
+  const percent = data.activeTotal
+    ? Math.round((data.availableTotal / data.activeTotal) * 100)
     : 0
   const shownPercent = useCountUp(percent, 1400)
 
@@ -196,7 +197,7 @@ export function DashboardView({
           <div className="flex items-center gap-6 rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-md">
             <div
               role="img"
-              aria-label={`${percent} % des documents indexés`}
+              aria-label={`${percent} % des documents disponibles pour l'assistant`}
               className="relative flex size-28 shrink-0 items-center justify-center rounded-full"
               style={{
                 background: `conic-gradient(var(--ochre) ${shownPercent * 3.6}deg, rgb(255 255 255 / 15%) 0)`,
@@ -206,7 +207,9 @@ export function DashboardView({
                 <span className="font-heading text-2xl leading-none font-semibold text-white">
                   {shownPercent} %
                 </span>
-                <span className="mt-1 text-[11px] text-white/75">indexés</span>
+                <span className="mt-1 text-[11px] text-white/75">
+                  disponibles
+                </span>
               </span>
             </div>
             <div className="flex flex-col gap-2.5 text-sm">
@@ -214,7 +217,9 @@ export function DashboardView({
                 Base de l&apos;assistant
               </span>
               <span className="text-white">
-                <strong className="font-heading text-xl">{indexed}</strong>{" "}
+                <strong className="font-heading text-xl">
+                  {data.availableTotal}
+                </strong>{" "}
                 documents utilisables
               </span>
               <span className="text-deep-foreground/75">
@@ -223,10 +228,10 @@ export function DashboardView({
                 </strong>{" "}
                 en attente d&apos;indexation
               </span>
-              {documents.length === 0 && (
+              {data.availableTotal === 0 && (
                 <span className="max-w-52 text-xs text-ochre">
-                  Aucun document actif : l&apos;assistant ne peut citer aucune
-                  source officielle.
+                  Aucun document disponible : l&apos;assistant ne peut citer
+                  aucune source officielle.
                 </span>
               )}
             </div>
@@ -247,9 +252,9 @@ export function DashboardView({
               icon: FileText,
             },
             {
-              label: "Documents indexés",
-              value: indexed,
-              note: "Utilisables par l'assistant",
+              label: "Disponibles pour l'assistant",
+              value: data.availableTotal,
+              note: "Publiés et en cours de validité",
               icon: FileText,
             },
             {

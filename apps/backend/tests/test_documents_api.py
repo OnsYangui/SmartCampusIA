@@ -3,6 +3,7 @@
 import hashlib
 import uuid
 from collections.abc import Callable, Iterator
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -452,3 +453,34 @@ def test_archiving_twice_is_a_conflict(
 
     assert response.status_code == 409
     assert response.json()["code"] == "conflict"
+
+
+def test_available_lists_only_what_the_assistant_may_use(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    login("admin")
+    today = date.today()
+    shown = make_document(conn, catalog["iit"], uploader, "Publié", published_version=1)
+    make_document(conn, catalog["iit"], uploader, "En attente", published_version=None)
+    make_document(
+        conn,
+        catalog["iit"],
+        uploader,
+        "Expiré",
+        published_version=1,
+        valid_until=today - timedelta(days=1),
+    )
+    make_document(
+        conn,
+        catalog["iit"],
+        uploader,
+        "Pas encore en vigueur",
+        published_version=1,
+        valid_from=today + timedelta(days=1),
+    )
+    make_document(conn, catalog["iit"], uploader, "Retiré", status="archived", published_version=1)
+
+    found = api.get(DOCUMENTS, params={"available": "true"}).json()
+
+    assert [item["id"] for item in found["items"]] == [str(shown)]
+    assert found["total"] == 1

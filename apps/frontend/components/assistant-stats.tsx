@@ -43,6 +43,11 @@ const GUARDS: Record<string, string> = {
   prompt_leak: "Recopie des règles internes",
   unsupported_value: "Chiffre ou lien absent des sources",
   unsupported_term: "Pièce ou formation absente des sources",
+  unsupported_claim: "Affirmation non confirmée par la source",
+  claims_removed: "Phrases non confirmées retirées",
+  no_amount: "Montant demandé absent des sources",
+  off_topic: "Question hors sujet",
+  off_question: "Réponse à côté de la question",
 }
 const ISSUES: Record<string, string> = {
   placeholder_text: "Texte de remplissage",
@@ -250,7 +255,7 @@ function Breakdown({
             {rows.map(([key, count]) => (
               <li key={key} className="text-sm">
                 <p className="flex justify-between gap-3">
-                  <span>{labels[key] ?? key}</span>
+                  <span>{labels[key] ?? "Autre"}</span>
                   <span className="tabular-nums">{count}</span>
                 </p>
                 <span

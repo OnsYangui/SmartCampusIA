@@ -177,7 +177,7 @@ function Buttons({
       <button
         type="submit"
         disabled={busy}
-        className="h-11 rounded-xl bg-primary px-6 text-sm font-semibold text-white hover:bg-primary/85 disabled:opacity-60"
+        className="h-11 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:opacity-60"
       >
         {busy ? busyLabel : label}
       </button>
@@ -614,7 +614,7 @@ function DocumentsContent({ user }: { user: User }) {
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:bg-primary/85"
+          className="h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
         >
           + Ajouter un document
         </button>

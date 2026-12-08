@@ -104,8 +104,9 @@ def list_documents(
     institution_id: Annotated[uuid.UUID | None, Query()] = None,
     program_id: Annotated[uuid.UUID | None, Query()] = None,
     document_status: Annotated[DocumentStatus | None, Query(alias="status")] = None,
+    available: Annotated[bool, Query()] = False,
 ) -> Page[DocumentOut]:
-    filters = DocumentFilters(institution_id, program_id, document_status)
+    filters = DocumentFilters(institution_id, program_id, document_status, available)
     items, total = service.list_documents(session, principal, filters, page.offset, page.size)
     return Page.of(DocumentOut, items, total, page)
 

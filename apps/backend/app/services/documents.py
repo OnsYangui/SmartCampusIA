@@ -43,6 +43,7 @@ class DocumentFilters:
     institution_id: uuid.UUID | None = None
     program_id: uuid.UUID | None = None
     status: str | None = None
+    available: bool = False  # only what the assistant may use today
 
 
 # Reading
@@ -56,6 +57,8 @@ def _documents_query(principal: Principal, filters: DocumentFilters) -> Select[t
         query = query.where(Document.program_id == filters.program_id)
     if filters.status is not None:
         query = query.where(Document.status == filters.status)
+    if filters.available:
+        query = query.where(*student_visible())
     return query
 
 
