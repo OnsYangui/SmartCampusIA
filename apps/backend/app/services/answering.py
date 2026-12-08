@@ -107,20 +107,28 @@ _ARABIZI = re.compile(r"\b\w*[a-z][379]\w*\b|\b[379][a-z]\w*\b", re.IGNORECASE)
 _ARABIZI_WORDS = frozenset(
     "famma fama chnouwa chnoua chnowa chnia kifech kifeh bech besh lazem lezem yelzem nheb "  # noqa: SIM905
     "najem nejem andkom andi andhom chkoun chkon barcha barsha waktech winou mouch moch fel mel "
-    "lel kima aslema aaslema 3aslema inti chnouma chnowma eli elli mawjoudin".split()
+    "lel kima aslema aaslema 3aslema inti chnouma chnowma eli elli mawjoudin "
+    "el w win winou jey ken khedma".split()
 )
 _DERJA_WORDS = frozenset(
     "قداش وقداش شنوة شنية فما فمة وفما باش متاع متاعكم متاعها كيفاش وقتاش نحب عندكم يلزم "  # noqa: SIM905
-    "يلزمني شكون علاش برشا توا موش تقريو نجم ننجم تنجم الباك زادة".split()
+    "يلزمني شكون علاش برشا توا موش تقريو نجم ننجم تنجم ينجم الباك زادة اللي وين بقداه "
+    "بقداش قداه وقتاه كيفاه علاه فماش الوراق نقرا يقرا القراية قراية نخدمو نترشح نترسم "
+    "باهي".split()
 )
 _ENGLISH_WORDS = frozenset(
     "the what which how is are can do does i my you where when who why there any tell about me "  # noqa: SIM905
-    "of and with have has should would much many need".split()
+    "of and with have has should would much many need fees fee tuition cost pricing "
+    "scholarship scholarships internship internships duration length available degree "
+    "degrees opportunities requirements criteria apply after career careers job jobs "
+    "study teach entry engineering".split()
 )
 _FRENCH_WORDS = frozenset(
     "le la les de des du un une est il elle et ou pas que qui pour dans sur aux au comment "  # noqa: SIM905
     "quel quelle quels quelles combien je vous mon mes".split()
 )
+
+_SWITCHED = re.compile(r"الـ\s*[A-Za-z]")
 
 # Repeated at the end of the turn: facing French excerpts, a small model drifts to French.
 REPLY_IN = {
@@ -179,8 +187,17 @@ def language_of(text: str) -> str:
     """Reply language: Arabic (MSA or Tunisian Derja), Arabizi, English, else French."""
     words = re.findall(r"\w+", text.lower())
     letters = [c for c in text if c.isalpha()]
-    if letters and sum(bool(_ARABIC.match(c)) for c in letters) / len(letters) > 0.3:
-        return "derja" if _DERJA_WORDS.intersection(words) else "ar"
+    arabic = sum(bool(_ARABIC.match(c)) for c in letters)
+    if arabic:
+        # "and" and "for" are written onto the next word: وشنوة, لشنوة.
+        stems = {*words, *(w[1:] for w in words if w[0] in "ول")}
+        # A Tunisian word, or an article glued to a French one (الـ stage), decides even
+        # when most letters are Latin. فيه is also standard Arabic, which asks with هل.
+        spoken = stems & _DERJA_WORDS or _SWITCHED.search(text)
+        if spoken or (stems & {"فيه", "فيها"} and "هل" not in words):
+            return "derja"
+        if arabic / len(letters) > 0.3:
+            return "ar"
     if _ARABIZI.search(text) or _ARABIZI_WORDS.intersection(words):
         return "arabizi"
     english = sum(w in _ENGLISH_WORDS for w in words)
@@ -348,7 +365,8 @@ def previous_question(question: str, history: Sequence[ChatTurn]) -> str | None:
     asked = [turn.content for turn in history if turn.role == "user"]
     if not asked or not _is_follow_up(question):
         return None
-    return next((q for q in reversed(asked) if not _is_follow_up(q)), asked[-1])
+    # "Et pour l'architecture ?" leans back but names its own field: it is the new subject.
+    return next((q for q in reversed(asked) if subject_of(q) or not _is_follow_up(q)), asked[-1])
 
 
 def _is_follow_up(question: str) -> bool:

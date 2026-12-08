@@ -28,7 +28,7 @@ _INTENTS: list[tuple[str, str]] = [
     ),
     (
         "fees",
-        r"droits? d.inscription|\bfrais\b|\btarif|\bprix\b|\bcout|scolarite.{0,15}(?:combien|coute)|combien.{0,20}(?:coute|paye)|\bfees?\b|tuition|how much|9a?dd?ech.{0,25}(?:frais|soum|nkhall|nkhal)|\bsoum\b|قداش.{0,25}(?:نخلص|تكلف|الخلاص|السوم|القراية)|رسوم|معلوم|معاليم|مصاريف|كم تكلف|بكم|9a?dd?e(?:ch|h).{0,20}(?:tswa|9raya)|(?:tswa|سوم).{0,12}(?:9raya|القراية)",
+        r"droits? d.inscription|\bfrais\b|\btarif|\bprix\b|\bcout|scolarite.{0,15}(?:combien|coute)|combien.{0,20}(?:coute|paye)|\bfees?\b|tuition|how much|9a?dd?ech.{0,25}(?:frais|soum|nkhall|nkhal)|\bsoum\b|قداش.{0,25}(?:نخلص|تكلف|الخلاص|السوم|القراية)|رسوم|معلوم(?!ة|ات)|معاليم|ب\s?قدا[هش]|\bb ?9a?dd?[ae](?:ch|h)\b|مصاريف|كم تكلف|بكم|9a?dd?e(?:ch|h).{0,20}(?:tswa|9raya)|(?:tswa|سوم).{0,12}(?:9raya|القراية)",
     ),
     (
         "contact",
@@ -36,7 +36,7 @@ _INTENTS: list[tuple[str, str]] = [
     ),
     (
         "documents",
-        r"documents?\b|\bpapiers?\b|\bpieces?\b|\bdossier (?:de |d.)?(?:candidature|inscription)|(?:quel|constituer).{0,12}dossier|\bpapers\b|paperwork|\bwra9\b|\bwar9a\b|carte d.identite|\bcin\b|passe?port|الوثائق|وثيقة|الأوراق|الاوراق|ملف التسجيل|بطاقة التعريف|جواز",
+        r"documents?\b|\bpapiers?\b|\bpieces?\b|\bdossier (?:de |d.)?(?:candidature|inscription)|(?:quel|constituer).{0,12}dossier|\bpapers\b|paperwork|\bwra9\b|\bwar9a\b|carte d.identite|\bcin\b|passe?port|الوثائق|وثيقة|الأوراق|الاوراق|الوراق|ملف التسجيل|بطاقة التعريف|جواز",
     ),
     # "How do I join?": asked without the word admission.
     (
@@ -46,11 +46,11 @@ _INTENTS: list[tuple[str, str]] = [
     ),
     (
         "careers",
-        r"debouche|\bmetiers?\b|\bcarriere|\bcareer|\bjobs?\b|travailler apres|nekhdem|نخدم|مجالات العمل|آفاق|الشغل",
+        r"debouche|\bmetiers?\b|\bcarriere|\bcareer|\bjobs?\b|travailler apres|nekhdem|ye?khd[ae]m|\bkhedma\b|employment|prospects|نخدم|يخدم|الخدمة|مجالات العمل|آفاق|الشغل",
     ),
     (
         "admission",
-        r"admission|conditions? d.acces|conditions? d.entree|\bacceder\b|\bintegrer\b|requirements?|eligib|\bconditions?\b(?! de travail)|\bchourou?t\b|9boul|الشروط|accepted|\bbac(?:calaureat)? (?:tracks?|sections?)|شعب البكالوريا|\bchourout\b|\bchrout\b|شروط|القبول|الالتحاق",
+        r"admission|conditions? d.acces|conditions? d.entree|\bacceder\b|\bintegrer\b|requirements?|eligib|\bconditions?\b(?! de travail)|\bchourou?t\b|9boul|الشروط|accepted|\bbac(?:calaureat)? (?:tracks?|sections?)|شعب البكالوريا|\bchourout\b|\bchrout\b|شروط|القبول|الالتحاق|entry criteria|prerequi|candidater|get in\b|نترشح|نترسم|netrach",
     ),
     (
         "programmes",
@@ -293,6 +293,17 @@ _PERSON_ASKED = re.compile(
 )
 
 
+# One programme's length or content is asked, not which programmes exist.
+_ABOUT_ONE = re.compile(
+    r"\blength\b|\bduration\b|how long|\bduree\b|programme des|contenu|syllabus|مدة|\bmodd?a"
+)
+# "And how much?", "w 9addeh el 3am ?": nothing but the price is being asked.
+_BARE_HOW_MUCH = re.compile(
+    r"(?:(?:w|et|and|so|و)\s*)?(?:9a?dd?[ae](?:ch|h)|kadd?[ae]ch|قداش|قداه|combien|how much)"
+    r"(?:\s+(?:el |l |le |the )?(?:3am|العام|annee|year))?"
+)
+
+
 def intent_of(question: str) -> str:
     text = _plain(question)
     if kind := _small_talk(text):
@@ -313,6 +324,8 @@ def intent_of(question: str) -> str:
                 return "other"
             if intent == "fees" and _NOT_MONEY.search(text):
                 continue
+            if intent == "programmes" and _ABOUT_ONE.search(text):
+                continue
             if intent == "programmes" and _PERSON_ASKED.search(text):
                 return "other"  # a person is asked for, not a list of programmes
             if intent in ("careers", "programmes") and _PROGRESSION.search(text):
@@ -320,6 +333,8 @@ def intent_of(question: str) -> str:
             return "orientation" if intent == "programmes" and _PROFILE.search(text) else intent
     if _PROFILE.search(text) or _PROGRESSION.search(text):
         return "orientation"
+    if _BARE_HOW_MUCH.fullmatch(text.strip(" ?؟!.")):
+        return "fees"
     # "9adech el licence ...": how much, about a programme, and not how long.
     priced = _HOW_MUCH.search(text) and _PROGRAMME_LEVEL.search(text)
     if priced and not _DURATION.search(text) and not _NOT_MONEY.search(text):
@@ -331,24 +346,33 @@ def intent_of(question: str) -> str:
 
 
 # Phrasings no keyword list foresees are compared with example questions (bge-m3, multilingual).
-# Calibrated on development questions only: at 0.68 the 4 matches among 68 were all right.
+# "other" holds look-alikes that must not be routed. Threshold set on development questions only.
 _EXAMPLES = {
     "documents": [
         "Quels papiers dois-je fournir pour m'inscrire ?",
         "What paperwork is needed to register?",
         "ما هي الأوراق المطلوبة للتسجيل؟",
+        "chnowa lazem njib m3aya bech nsajjel ?",
     ],
     "admission": [
         "Comment être admis dans cette formation ?",
         "How can I get into this school?",
         "كيف يمكنني الالتحاق بالمعهد؟",
         "kifech nod5el lel jam3a ?",
+        "Who is eligible to apply for this programme?",
+        "Quel niveau faut-il pour postuler ?",
+        "شكون عندو الحق يترشح؟",
+        "bac mte3i ye9belni walla le ?",
     ],
     "fees": [
         "Combien coûtent les études ?",
         "What is the price of studying here?",
         "كم تكلف الدراسة؟",
         "9addech lazem nkhalles ?",
+        "Is it expensive to study here?",
+        "C'est cher ? Il faut payer combien par an ?",
+        "قداه لازمني فلوس باش نقرا؟",
+        "el 9raya ghalya 3andkom ?",
     ],
     "programmes": [
         "Quelles études peut-on faire chez vous ?",
@@ -360,6 +384,20 @@ _EXAMPLES = {
         "Quel métier après ce diplôme ?",
         "Where do graduates work?",
         "ماذا أشتغل بعد التخرج؟",
+        "chnowa najem nwalli ki nkammel ?",
+        "Quel avenir professionnel avec cette formation ?",
+        "What does this degree lead to?",
+    ],
+    "other": [
+        "Où se trouve la bibliothèque ?",
+        "Is there a sports club for students?",
+        "هل يوجد سكن للطلبة؟",
+        "waktech tabda el 9raya ?",
+        "Combien de temps dure la formation ?",
+        "Which language are the classes taught in?",
+        "Y a-t-il des bourses ou des stages ?",
+        "فين العنوان متاع المعهد؟",
+        "chnowa les matières elli na9rawhom ?",
     ],
 }
 SEMANTIC_THRESHOLD = 0.68
