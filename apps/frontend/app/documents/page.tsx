@@ -564,7 +564,7 @@ function DocumentsContent({ user }: { user: User }) {
       setError(await readError(response))
       return
     }
-    await reload()
+    reload()
   }
 
   async function review(doc: DocumentItem, action: string) {
@@ -603,7 +603,7 @@ function DocumentsContent({ user }: { user: User }) {
       return
     }
     setError(null)
-    await reload()
+    reload()
   }
 
   return (
@@ -616,7 +616,7 @@ function DocumentsContent({ user }: { user: User }) {
           onClick={() => setAdding(true)}
           className="h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:bg-primary/85"
         >
-          Ajouter un document
+          + Ajouter un document
         </button>
       }
     >
@@ -852,7 +852,7 @@ function DocumentsContent({ user }: { user: User }) {
           onClose={() => setAdding(false)}
           onDone={() => {
             setAdding(false)
-            void reload()
+            reload()
           }}
         />
       )}
@@ -863,7 +863,7 @@ function DocumentsContent({ user }: { user: User }) {
           onClose={() => setEditing(null)}
           onDone={() => {
             setEditing(null)
-            void reload()
+            reload()
           }}
         />
       )}

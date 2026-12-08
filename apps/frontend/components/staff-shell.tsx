@@ -59,7 +59,8 @@ export function StaffShell({
   actions,
   children,
 }: {
-  title: string
+  /** Omit to let the page draw its own header and <main> (the admin dashboard does). */
+  title?: string
   description?: string
   actions?: React.ReactNode
   children: React.ReactNode
@@ -78,10 +79,18 @@ export function StaffShell({
 
   return (
     <div className="flex min-h-svh bg-background text-foreground">
-      <aside className="sticky top-0 hidden h-svh w-68 shrink-0 flex-col bg-deep text-deep-foreground lg:flex">
+      <aside className="sticky top-0 hidden h-svh w-68 shrink-0 flex-col overflow-hidden bg-deep text-deep-foreground lg:flex">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-36 -right-44 size-80 rounded-full border border-ochre/25"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-32 size-56 rounded-full border border-ochre/20"
+        />
         <Link
           href="/"
-          className="mx-5 mt-6 mb-8 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre"
+          className="relative mx-5 mt-6 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ochre"
         >
           <Image
             src="/brand/nau-white.png"
@@ -92,8 +101,14 @@ export function StaffShell({
             className="h-9 w-auto"
           />
         </Link>
+        <span className="relative mx-5 mt-2.5 mb-8 text-xs font-semibold tracking-[0.08em] text-ochre uppercase">
+          Espace équipe
+        </span>
 
-        <nav aria-label="Espace personnel" className="flex flex-col gap-1 px-3">
+        <nav
+          aria-label="Espace personnel"
+          className="relative flex flex-col gap-1 px-3"
+        >
           {items.map((item) => {
             const active = pathname === item.href
             return (
@@ -102,7 +117,7 @@ export function StaffShell({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-ochre",
+                  "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition-all hover:bg-white/8 hover:pl-5 hover:text-white focus-visible:outline-2 focus-visible:outline-ochre",
                   active && "bg-white/10 text-white"
                 )}
               >
@@ -119,7 +134,7 @@ export function StaffShell({
           })}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-3 border-t border-white/10 p-4">
+        <div className="relative mt-auto flex flex-col gap-3 border-t border-white/10 p-4">
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
@@ -200,22 +215,26 @@ export function StaffShell({
           </nav>
         </header>
 
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <h1 className="font-heading text-3xl font-semibold tracking-tight text-primary dark:text-foreground">
-                {title}
-              </h1>
-              {description && (
-                <p className="max-w-2xl text-[15px] text-muted-foreground">
-                  {description}
-                </p>
-              )}
+        {title === undefined ? (
+          children
+        ) : (
+          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col gap-1.5">
+                <h1 className="font-heading text-3xl font-semibold tracking-tight text-primary dark:text-foreground">
+                  {title}
+                </h1>
+                {description && (
+                  <p className="max-w-2xl text-[15px] text-muted-foreground">
+                    {description}
+                  </p>
+                )}
+              </div>
+              {actions && <div className="flex gap-2">{actions}</div>}
             </div>
-            {actions && <div className="flex gap-2">{actions}</div>}
-          </div>
-          {children}
-        </main>
+            {children}
+          </main>
+        )}
       </div>
     </div>
   )
