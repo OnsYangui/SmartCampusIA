@@ -28,7 +28,7 @@ _INTENTS: list[tuple[str, str]] = [
     ),
     (
         "fees",
-        r"droits? d.inscription|\bfrais\b|\btarif|\bprix\b|\bcout|scolarite.{0,15}(?:combien|coute)|combien.{0,20}(?:coute|paye)|\bfees?\b|tuition|how much|9a?dd?ech.{0,25}(?:frais|soum|nkhall|nkhal)|\bsoum\b|قداش.{0,25}(?:نخلص|تكلف|الخلاص|السوم|القراية)|رسوم|معلوم|معاليم|مصاريف|كم تكلف|بكم|9a?dd?e(?:ch|h).{0,20}(?:tswa|9raya)|(?:tswa|سوم).{0,12}(?:9raya|القراية)",
+        r"droits? d.inscription|\bfrais\b|\btarif|\bprix\b|\bcout|scolarite.{0,15}(?:combien|coute)|combien.{0,20}(?:coute|paye)|\bfees?\b|tuition|how much|9a?dd?ech.{0,25}(?:frais|soum|nkhall|nkhal)|\bsoum\b|قداش.{0,25}(?:نخلص|تكلف|الخلاص|السوم|القراية)|رسوم|معلوم(?!ة|ات)|معاليم|ب\s?قدا[هش]|\bb ?9a?dd?[ae](?:ch|h)\b|مصاريف|كم تكلف|بكم|9a?dd?e(?:ch|h).{0,20}(?:tswa|9raya)|(?:tswa|سوم).{0,12}(?:9raya|القراية)",
     ),
     (
         "contact",
@@ -36,7 +36,7 @@ _INTENTS: list[tuple[str, str]] = [
     ),
     (
         "documents",
-        r"documents?\b|\bpapiers?\b|\bpieces?\b|\bdossier (?:de |d.)?(?:candidature|inscription)|(?:quel|constituer).{0,12}dossier|\bpapers\b|paperwork|\bwra9\b|\bwar9a\b|carte d.identite|\bcin\b|passe?port|الوثائق|وثيقة|الأوراق|الاوراق|ملف التسجيل|بطاقة التعريف|جواز",
+        r"documents?\b|\bpapiers?\b|\bpieces?\b|\bdossier (?:de |d.)?(?:candidature|inscription)|(?:quel|constituer).{0,12}dossier|\bpapers\b|paperwork|\bwra9\b|\bwar9a\b|carte d.identite|\bcin\b|passe?port|الوثائق|وثيقة|الأوراق|الاوراق|الوراق|ملف التسجيل|بطاقة التعريف|جواز",
     ),
     # "How do I join?": asked without the word admission.
     (
@@ -46,11 +46,11 @@ _INTENTS: list[tuple[str, str]] = [
     ),
     (
         "careers",
-        r"debouche|\bmetiers?\b|\bcarriere|\bcareer|\bjobs?\b|travailler apres|nekhdem|نخدم|مجالات العمل|آفاق|الشغل",
+        r"debouche|\bmetiers?\b|\bcarriere|\bcareer|\bjobs?\b|travailler apres|nekhdem|ye?khd[ae]m|\bkhedma\b|employment|prospects|نخدم|يخدم|الخدمة|مجالات العمل|آفاق|الشغل",
     ),
     (
         "admission",
-        r"admission|conditions? d.acces|conditions? d.entree|\bacceder\b|\bintegrer\b|requirements?|eligib|\bconditions?\b(?! de travail)|\bchourou?t\b|9boul|الشروط|accepted|\bbac(?:calaureat)? (?:tracks?|sections?)|شعب البكالوريا|\bchourout\b|\bchrout\b|شروط|القبول|الالتحاق",
+        r"admission|conditions? d.acces|conditions? d.entree|\bacceder\b|\bintegrer\b|requirements?|eligib|\bconditions?\b(?! de travail)|\bchourou?t\b|9boul|الشروط|accepted|\bbac(?:calaureat)? (?:tracks?|sections?)|شعب البكالوريا|\bchourout\b|\bchrout\b|شروط|القبول|الالتحاق|entry criteria|prerequi|candidater|get in\b|نترشح|نترسم|netrach",
     ),
     (
         "programmes",
@@ -219,20 +219,22 @@ _SUBJECTS = {
     "logistics": "logistique",
 }
 _EXTRA_SUBJECTS = {
-    "informatique": r"software|computer engineer|i3lamiya|اعلامية|إعلامية",
-    "gestion": r"\bgestion\b|management|تصرف",
-    "droit": r"\bdroit\b(?! d.inscription)|\bavocat|\blawyer|\bm7ami\b|محامي|القانون|الحقوق",
+    "informatique": r"software|computer engineer|i3lami(?:ya|a)\b|informatik|اعلامي[ةه]|إعلامي[ةه]",
+    "gestion": r"\bgestion\b|management|تصرف|\btasarr?[ou]f\b",
+    "droit": r"\bdroit\b(?! d.inscription)|\bavocat|\blawyer|\bm7ami\b|محامي|القانون(?!ي)|قانون\s+(?:ال)?[أا]عمال|الحقوق",
     "finance": r"المالية",
     "génie des procédés": r"procedes",
     "marketing": r"ماركتينغ|التسويق",
-    "génie civil": r"civil engineer|ingenieurs? civils?|مهندس مدني",
-    "architecture": r"architect",
+    "génie civil": r"civil engineer|ingenieurs? civils?|مهندس مدني|genie mdani",
+    "architecture": r"architect|معمار|\bm[ie]3mar",
+    "génie mécanique": r"\bm[ei]kanik",
+    "audiovisuel": r"سمعي\s*(?:و\s*)?(?:ال)?بصري",
     "audit": r"\baudit\b|التدقيق",
     "industrie 4.0": r"industr(?:ie|y) 4",
     "big data": r"big data|بيانات ضخمة|البيانات الضخمة",
     "médecine": r"medic|medecine|الطب(?!خ)",
     "pharmacie": r"pharmac|صيدلة",
-    "cycle préparatoire": r"preparatoire|preparatory|\bprepa\b|التحضيري",
+    "cycle préparatoire": r"preparatoire|preparatory|\bprepa\b|التحضيري|بريبا",
     "cybersécurité et réseaux": r"cyber|\breseaux?\b|سيبراني|شبكات",
     "mécatronique": r"mecatro|ميكاترون",
     "systèmes embarqués et IoT": r"embarque|\biot\b|المضمنة",
@@ -291,6 +293,17 @@ _PERSON_ASKED = re.compile(
 )
 
 
+# One programme's length or content is asked, not which programmes exist.
+_ABOUT_ONE = re.compile(
+    r"\blength\b|\bduration\b|how long|\bduree\b|programme des|contenu|syllabus|مدة|\bmodd?a"
+)
+# "And how much?", "w 9addeh el 3am ?": nothing but the price is being asked.
+_BARE_HOW_MUCH = re.compile(
+    r"(?:(?:w|et|and|so|و)\s*)?(?:9a?dd?[ae](?:ch|h)|kadd?[ae]ch|قداش|قداه|combien|how much)"
+    r"(?:\s+(?:el |l |le |the )?(?:3am|العام|annee|year))?"
+)
+
+
 def intent_of(question: str) -> str:
     text = _plain(question)
     if kind := _small_talk(text):
@@ -311,6 +324,8 @@ def intent_of(question: str) -> str:
                 return "other"
             if intent == "fees" and _NOT_MONEY.search(text):
                 continue
+            if intent == "programmes" and _ABOUT_ONE.search(text):
+                continue
             if intent == "programmes" and _PERSON_ASKED.search(text):
                 return "other"  # a person is asked for, not a list of programmes
             if intent in ("careers", "programmes") and _PROGRESSION.search(text):
@@ -318,6 +333,8 @@ def intent_of(question: str) -> str:
             return "orientation" if intent == "programmes" and _PROFILE.search(text) else intent
     if _PROFILE.search(text) or _PROGRESSION.search(text):
         return "orientation"
+    if _BARE_HOW_MUCH.fullmatch(text.strip(" ?؟!.")):
+        return "fees"
     # "9adech el licence ...": how much, about a programme, and not how long.
     priced = _HOW_MUCH.search(text) and _PROGRAMME_LEVEL.search(text)
     if priced and not _DURATION.search(text) and not _NOT_MONEY.search(text):
@@ -329,24 +346,33 @@ def intent_of(question: str) -> str:
 
 
 # Phrasings no keyword list foresees are compared with example questions (bge-m3, multilingual).
-# Calibrated on development questions only: at 0.68 the 4 matches among 68 were all right.
+# "other" holds look-alikes that must not be routed. Threshold set on development questions only.
 _EXAMPLES = {
     "documents": [
         "Quels papiers dois-je fournir pour m'inscrire ?",
         "What paperwork is needed to register?",
         "ما هي الأوراق المطلوبة للتسجيل؟",
+        "chnowa lazem njib m3aya bech nsajjel ?",
     ],
     "admission": [
         "Comment être admis dans cette formation ?",
         "How can I get into this school?",
         "كيف يمكنني الالتحاق بالمعهد؟",
         "kifech nod5el lel jam3a ?",
+        "Who is eligible to apply for this programme?",
+        "Quel niveau faut-il pour postuler ?",
+        "شكون عندو الحق يترشح؟",
+        "bac mte3i ye9belni walla le ?",
     ],
     "fees": [
         "Combien coûtent les études ?",
         "What is the price of studying here?",
         "كم تكلف الدراسة؟",
         "9addech lazem nkhalles ?",
+        "Is it expensive to study here?",
+        "C'est cher ? Il faut payer combien par an ?",
+        "قداه لازمني فلوس باش نقرا؟",
+        "el 9raya ghalya 3andkom ?",
     ],
     "programmes": [
         "Quelles études peut-on faire chez vous ?",
@@ -358,22 +384,45 @@ _EXAMPLES = {
         "Quel métier après ce diplôme ?",
         "Where do graduates work?",
         "ماذا أشتغل بعد التخرج؟",
+        "chnowa najem nwalli ki nkammel ?",
+        "Quel avenir professionnel avec cette formation ?",
+        "What does this degree lead to?",
+    ],
+    "other": [
+        "Où se trouve la bibliothèque ?",
+        "Is there a sports club for students?",
+        "هل يوجد سكن للطلبة؟",
+        "waktech tabda el 9raya ?",
+        "Combien de temps dure la formation ?",
+        "Which language are the classes taught in?",
+        "Y a-t-il des bourses ou des stages ?",
+        "فين العنوان متاع المعهد؟",
+        "chnowa les matières elli na9rawhom ?",
     ],
 }
 SEMANTIC_THRESHOLD = 0.68
+# The examples do not change: embedded once for each model of each server.
+_VECTORS: dict[tuple, list[list[float]]] = {}
 
 
 def nearest_intent(question: str, embed: Embedder) -> str:
     labels = [intent for intent, texts in _EXAMPLES.items() for _ in texts]
-    vectors = embed([question, *[t for texts in _EXAMPLES.values() for t in texts]])
+    examples = [t for texts in _EXAMPLES.values() for t in texts]
+    key = getattr(embed, "cache_key", None)  # a stand-in embedder is never cached
+    if key is not None and key in _VECTORS:
+        vector, known = embed([question])[0], _VECTORS[key]
+    else:
+        vector, *known = embed([question, *examples])
+        if key is not None:
+            _VECTORS[key] = known
 
     def cosine(a: list[float], b: list[float]) -> float:
         norm = math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
         return sum(x * y for x, y in zip(a, b, strict=True)) / (norm or 1.0)
 
     best: dict[str, float] = {}
-    for vector, label in zip(vectors[1:], labels, strict=True):
-        best[label] = max(best.get(label, -1.0), cosine(vectors[0], vector))
+    for example, label in zip(known, labels, strict=True):
+        best[label] = max(best.get(label, -1.0), cosine(vector, example))
     (score, intent), (runner_up, _) = sorted(((v, k) for k, v in best.items()), reverse=True)[:2]
     # Two intents equally close say nothing.
     return intent if score >= SEMANTIC_THRESHOLD and score - runner_up >= 0.01 else "other"
@@ -411,11 +460,69 @@ GLOSSARY: list[dict] = json.loads(
 )
 
 
+# One Arabic name per field. Its consonants are the same however a student spells it in Latin
+# letters (mo7asba, mohasaba) or with or without the article. True marks an adjective ("civil",
+# مدني): the word must end like one, so that مدينة (city) is not it.
+_SOUNDS = {
+    "إعلامية": ("informatique", True),
+    "قانون": ("droit", False),
+    "محاسبة": ("comptabilité", False),
+    "صناعية": ("génie industriel", True),
+    "كهرباء": ("génie électrique et électronique", False),
+    "مدني": ("génie civil", True),
+    "ميكانيك": ("génie mécanique", False),
+    "معمارية": ("architecture", True),
+    "لوجستيك": ("logistique", False),
+    "ماركتينغ": ("marketing", False),
+    "مالية": ("finance", True),
+}
+# The same sounds are everyday words (قانون: a rule): only where studying is what is talked about.
+_STUDY = re.compile(
+    r"na9ra|ye?9ra|9raya|handsa|mohend|mohandes|ikhtisas|licence|master|mastere|ijaza|genie|"
+    r"ingenieur|sho?u?3ba|nod5el|nodkh[ae]l|\biit\b|\bisb\b|"
+    r"نقرا|يقرا|تقرا|قراية|هندسة|مهندس|اختصاص|إجازة|اجازة|ماجستير|ماستر|ندخل|شعبة"
+)
+_CONSONANTS = dict(zip("بتثجحخدذرزسشصضطظعغفقكلمنه", "bttjhhddrzsxsdtd3gfkklmnh", strict=True))
+
+
+def _consonants(word: str) -> str:
+    if re.search("[\u0600-\u06ff]", word):
+        word = re.sub(r"^[وفب]?(?:ال|لل)(?=.{3})", "", word)
+        return "".join(_CONSONANTS.get(c, "") for c in word)
+    for written, sound in (("kh", "5"), ("gh", "g"), ("q", "9"), ("c", "k")):
+        word = word.replace(written, sound)
+    word = re.sub(r"[aeiouy']", "", _squeeze(word))
+    return word.translate(str.maketrans("975", "khh"))
+
+
+def _by_sound(text: str) -> str | None:
+    """The one field a word of the question sounds like; None when none or several do."""
+    if not _STUDY.search(text):
+        return None
+    names = {_consonants(name): entry for name, entry in _SOUNDS.items()}
+    found = set()
+    for word in re.findall(r"[\w']+", text):
+        sound = _consonants(word)
+        if sound not in names:
+            continue
+        field, adjective = names[sound]
+        # Two consonants say very little: the full feminine ending is required (maliya).
+        ending = r"(?:iya|ia|ya|ية)$" if len(sound) == 2 else r"(?:iya|ia|ya|i|y|ي|ية)$"
+        if not adjective or re.search(ending, word):
+            found.add(field)
+    return found.pop() if len(found) == 1 else None
+
+
 def subject_of(question: str) -> str | None:
     """French name of the field of study the question mentions."""
     text = _plain(question)
     for key, french in _SUBJECTS.items():
-        if _TERMS[key].search(question) or _TERMS[key].search(text):
+        # The last form matches French typed without accents: "mecanique".
+        if (
+            _TERMS[key].search(question)
+            or _TERMS[key].search(text)
+            or re.search(_plain(_TERMS[key].pattern), text)
+        ):
             return french
     if found := next((s for s, p in _EXTRA_SUBJECTS.items() if re.search(p, text)), None):
         return found
@@ -430,7 +537,7 @@ def subject_of(question: str) -> str | None:
             )
         ),
         None,
-    )
+    ) or _by_sound(text)
 
 
 def wants_international(question: str) -> bool:

@@ -69,8 +69,9 @@ export function StaffDashboard() {
       getPage<Program>("/programs?size=100"),
       getPage<DocumentItem>("/documents?status=active&size=100"),
       getPage<DocumentItem>("/documents?status=archived&size=1"),
+      getPage<DocumentItem>("/documents?available=true&size=1"),
     ])
-      .then(([programs, active, archived]) => {
+      .then(([programs, active, archived, available]) => {
         if (!cancelled)
           setData({
             programs: programs.items,
@@ -81,6 +82,7 @@ export function StaffDashboard() {
             documents: active.items,
             activeTotal: active.total,
             archivedTotal: archived.total,
+            availableTotal: available.total,
           })
       })
       .catch(() => !cancelled && setFailed(true))

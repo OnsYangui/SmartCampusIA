@@ -69,6 +69,7 @@ from app.services.replies import (
     LAUGHTER,
     NO_AMOUNT,
     PENDING_PAGE_NOTE,
+    PERIOD_NOTE,
     SOURCE_NOTE,
     THANKS,
     UNCLEAR,
@@ -106,20 +107,28 @@ _ARABIZI = re.compile(r"\b\w*[a-z][379]\w*\b|\b[379][a-z]\w*\b", re.IGNORECASE)
 _ARABIZI_WORDS = frozenset(
     "famma fama chnouwa chnoua chnowa chnia kifech kifeh bech besh lazem lezem yelzem nheb "  # noqa: SIM905
     "najem nejem andkom andi andhom chkoun chkon barcha barsha waktech winou mouch moch fel mel "
-    "lel kima aslema aaslema 3aslema inti chnouma chnowma eli elli mawjoudin".split()
+    "lel kima aslema aaslema 3aslema inti chnouma chnowma eli elli mawjoudin "
+    "el w win winou jey ken khedma".split()
 )
 _DERJA_WORDS = frozenset(
     "قداش وقداش شنوة شنية فما فمة وفما باش متاع متاعكم متاعها كيفاش وقتاش نحب عندكم يلزم "  # noqa: SIM905
-    "يلزمني شكون علاش برشا توا موش تقريو نجم ننجم تنجم الباك زادة".split()
+    "يلزمني شكون علاش برشا توا موش تقريو نجم ننجم تنجم ينجم الباك زادة اللي وين بقداه "
+    "بقداش قداه وقتاه كيفاه علاه فماش الوراق نقرا يقرا القراية قراية نخدمو نترشح نترسم "
+    "باهي".split()
 )
 _ENGLISH_WORDS = frozenset(
     "the what which how is are can do does i my you where when who why there any tell about me "  # noqa: SIM905
-    "of and with have has should would much many need".split()
+    "of and with have has should would much many need fees fee tuition cost pricing "
+    "scholarship scholarships internship internships duration length available degree "
+    "degrees opportunities requirements criteria apply after career careers job jobs "
+    "study teach entry engineering".split()
 )
 _FRENCH_WORDS = frozenset(
     "le la les de des du un une est il elle et ou pas que qui pour dans sur aux au comment "  # noqa: SIM905
     "quel quelle quels quelles combien je vous mon mes".split()
 )
+
+_SWITCHED = re.compile(r"الـ\s*[A-Za-z]")
 
 # Repeated at the end of the turn: facing French excerpts, a small model drifts to French.
 REPLY_IN = {
@@ -178,8 +187,17 @@ def language_of(text: str) -> str:
     """Reply language: Arabic (MSA or Tunisian Derja), Arabizi, English, else French."""
     words = re.findall(r"\w+", text.lower())
     letters = [c for c in text if c.isalpha()]
-    if letters and sum(bool(_ARABIC.match(c)) for c in letters) / len(letters) > 0.3:
-        return "derja" if _DERJA_WORDS.intersection(words) else "ar"
+    arabic = sum(bool(_ARABIC.match(c)) for c in letters)
+    if arabic:
+        # "and" and "for" are written onto the next word: وشنوة, لشنوة.
+        stems = {*words, *(w[1:] for w in words if w[0] in "ول")}
+        # A Tunisian word, or an article glued to a French one (الـ stage), decides even
+        # when most letters are Latin. فيه is also standard Arabic, which asks with هل.
+        spoken = stems & _DERJA_WORDS or _SWITCHED.search(text)
+        if spoken or (stems & {"فيه", "فيها"} and "هل" not in words):
+            return "derja"
+        if arabic / len(letters) > 0.3:
+            return "ar"
     if _ARABIZI.search(text) or _ARABIZI_WORDS.intersection(words):
         return "arabizi"
     english = sum(w in _ENGLISH_WORDS for w in words)
@@ -347,7 +365,8 @@ def previous_question(question: str, history: Sequence[ChatTurn]) -> str | None:
     asked = [turn.content for turn in history if turn.role == "user"]
     if not asked or not _is_follow_up(question):
         return None
-    return next((q for q in reversed(asked) if not _is_follow_up(q)), asked[-1])
+    # "Et pour l'architecture ?" leans back but names its own field: it is the new subject.
+    return next((q for q in reversed(asked) if subject_of(q) or not _is_follow_up(q)), asked[-1])
 
 
 def _is_follow_up(question: str) -> bool:
@@ -415,6 +434,70 @@ _MONEY_ASKED = re.compile(
     r"scholarship|discount|pay\b|nkhall|flous|معاليم|رسوم|منحة|تخفيض|نخلص|دفع",
     re.IGNORECASE,
 )
+
+
+# Words that say what period an amount covers. The model must not add one of its own.
+_PERIOD_WORDS = re.compile(
+    r"\s*(?:"
+    r"\bannuel(?:le)?s?\b|\bannual(?:ly)?\b|\byearly\b|\bmensuel(?:le)?s?\b|\bmonthly\b"
+    r"|\b(?:par|chaque) (?:an|année|mois|semestre)\b(?: (?:universitaire|scolaire))?"
+    r"|\b(?:per|each|a) (?:academic )?(?:year|month|semester)\b|/\s?(?:an|mois|year|month)\b"
+    r"|\bau total\b|\ben tout\b|\bin total\b|\btotale?s?\b|\boverall\b"
+    r"|(?:ال)?[إا]جمالي(?:ة|ا|اً)?|(?:ال)?جملي(?:ة)?|بالكامل|في المجموع"
+    r"|(?:ال)?(?:سنوي|شهري)(?:ة|ا|اً)?|كل (?:عام|سنة|شهر)"
+    r"|(?:في |ب|لل)(?:ال)?(?:عام|سنة|شهر)(?!\w)(?: (?:ال)?(?:جامعي|دراسي))?(?!\s*\d{4})"
+    r"|\b(?:fel|fil|bel|kol) ?(?:3am|chhar|char)\b"
+    r")",
+    re.IGNORECASE,
+)
+_PAGE_MONTHS = re.compile(r"/\s*\d+\s*mois")  # "776DT/9 mois", as some pages write it
+
+
+def _figures(text: str) -> set[str]:
+    return {re.sub(r"\D", "", n) for n in re.findall(r"\d{1,3}(?:[ .,  ]?\d{3})*", text)}
+
+
+_PERIOD_KINDS = (  # the same period said in another way or language
+    ("month", re.compile(r"mensu|mois|month|شهر|chh?ar", re.IGNORECASE)),
+    ("semester", re.compile(r"semest", re.IGNORECASE)),
+    ("year", re.compile(r"annu|\ban\b|année|year|سنو|عام|سنة|3am", re.IGNORECASE)),
+)
+
+
+def _period_kind(words: str) -> str:
+    return next((kind for kind, p in _PERIOD_KINDS if p.search(words)), "total")
+
+
+def stated_periods(message: str, sources: Sequence[str], intent: str) -> tuple[str, bool]:
+    """The answer without any period the pages do not write beside the same amount.
+
+    The second value says that the answer gives an amount whose period no page states.
+    """
+    priced = amounts(message)
+    if not priced:
+        return message, False
+    quoted = _figures(" ".join(priced))
+    near: list[tuple[str, set[str]]] = []  # each period of the pages with the figures around it
+    for text in sources:
+        for pattern in (_PERIOD_WORDS, _PAGE_MONTHS):
+            for found in pattern.finditer(text):
+                window = text[max(found.start() - 40, 0) : found.end() + 40]
+                near.append((_period_kind(found.group()), _figures(window)))
+    stated = any(figures & quoted for _, figures in near)
+
+    parts = re.split(f"({_SENTENCE.pattern})", message)
+    for index in range(0, len(parts), 2):
+        sentence = parts[index]
+        if not (intent == "fees" or amounts(sentence) or _PRICE_WORDS.search(sentence)):
+            continue
+        about = _figures(" ".join(amounts(sentence))) or quoted
+
+        def keep(found: re.Match, about: set[str] = about) -> str:
+            kind = _period_kind(found.group())
+            return found.group() if any(k == kind and f & about for k, f in near) else ""
+
+        parts[index] = _PERIOD_WORDS.sub(keep, sentence)
+    return "".join(parts), not stated
 
 
 def consistent(result: GroundedAnswer, intent: str, asked: str) -> GroundedAnswer:
@@ -693,6 +776,28 @@ def relevant(
     ]
 
 
+RANK_SHIFT = 4  # places a programme page moves for what was recognised in the question
+
+
+def preferred(passages: Sequence[Passage], subject: str | None, level: str | None) -> list[Passage]:
+    """Programme pages of the field asked about come forward, those of another level go back.
+
+    Nothing is removed, and pages that are not about one programme keep their place.
+    """
+
+    def place(item: tuple[int, Passage]) -> tuple[int, int]:
+        position, p = item
+        moved = position
+        if knowledge.is_programme_title(p.document_title):
+            if subject and knowledge.in_field(p.document_title, subject):
+                moved -= RANK_SHIFT
+            if level and knowledge.level_of(p) not in (level, "architecture"):
+                moved += RANK_SHIFT
+        return moved, position
+
+    return [p for _, p in sorted(enumerate(passages), key=place)]
+
+
 def one_per_document(passages: Sequence[Passage]) -> list[Passage]:
     """One numbered source per page, with its best chunks together."""
     merged: dict[uuid.UUID, Passage] = {}
@@ -918,7 +1023,13 @@ async def answer(
     await stage("searching")
     passages = await run_in_threadpool(_retrieve, session, embed, asked, history, intent, codes)
     retrieved = time.perf_counter()
-    evidence = select_evidence(relevant(passages, intent, asked, subject))
+    kept = relevant(passages, intent, asked, subject)
+    if intent != "comparison":
+        # A follow-up keeps the level it was about. A stated wish keeps its field here
+        # without leaving the other programmes out.
+        level = knowledge.level_in(asked) or knowledge.level_in(anchor or "")
+        kept = preferred(kept, subject or subject_of(asked), level)
+    evidence = select_evidence(kept)
     if intent != "fees":
         evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
     history = useful_history(question, history)
@@ -962,6 +1073,12 @@ async def answer(
             if second.status == "answered" and not wrong_script(second.message, language):
                 result = second
         result = consistent(result, intent, asked)
+        period_unknown = False
+        if result.status == "answered":
+            cited = {c.document_id for c in result.citations}
+            pages = [p.content for p in result.passages if p.document_id in cited]
+            message, period_unknown = stated_periods(result.message, pages, intent)
+            result = replace(result, message=message)
         if result.status == "answered" and settings.claim_verification:
             result = await grounded_claims(settings, result)
         checked = settings.claim_verification and intent in RELEVANCE_CHECKED
@@ -993,6 +1110,8 @@ async def answer(
         urls = [c.source_url for c in result.citations]
         if intent == "fees" or _AMOUNT.search(result.message):
             result = replace(result, message=f"{result.message}\n{fee_notes(language, urls)}")
+        if period_unknown:
+            result = replace(result, message=f"{result.message}\n{PERIOD_NOTE[language]}")
         pages = [c.document_id for c in result.citations if "/contact" in (c.source_url or "")]
         if pages and session is not None:
             note = await run_in_threadpool(knowledge.contact_note, session, pages, language)

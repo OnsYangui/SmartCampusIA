@@ -260,5 +260,15 @@
       "arabizi": "El contacts menchourin fel sites officiels:"
     },
     "validated": []
-  }
+  },
+ "PERIOD_NOTE": {
+  "texts": {
+   "fr": "La page ne précise pas la période de ce montant (par mois, par an ou pour toute la formation) : demandez à l'établissement.",
+   "en": "The page does not say what period this amount covers (month, year or the whole programme): ask the school.",
+   "ar": "لا تحدد الصفحة الفترة التي يخصها هذا المبلغ (شهر أو سنة أو كامل التكوين): اسألوا المؤسسة.",
+   "derja": "الصفحة ما تقولش المبلغ هذا على قداش من وقت (شهر ولا عام ولا القراية الكل): إسأل المعهد.",
+   "arabizi": "El page ma t9oulch el montant hedha 3la 9addeh men wa9t (chhar, 3am wala el formation lkol): es2al l'établissement."
+  },
+  "validated": []
+ }
 }
