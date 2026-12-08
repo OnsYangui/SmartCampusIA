@@ -26,6 +26,8 @@ _runtime = Settings()
 _migration = MigrationSettings()
 os.environ["DATABASE_URL"] = _test_url(_runtime.database_url)
 os.environ["MIGRATION_DATABASE_URL"] = _test_url(_migration.migration_database_url)
+os.environ["INDEXING_INTERVAL_SECONDS"] = "0"  # tests run the indexing explicitly
+os.environ["CLAIM_VERIFICATION"] = "false"  # a real model call: tested on its own
 get_settings.cache_clear()
 get_migration_settings.cache_clear()
 
@@ -51,6 +53,18 @@ def conn() -> Iterator[Connection]:
         transaction = connection.begin()
         yield connection
         transaction.rollback()
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits() -> Iterator[None]:
+    """Counters and settings overrides of one test never reach the next."""
+    from app.api.rate_limit import window
+    from app.core.config import get_settings
+    from app.main import app
+
+    window.clear()
+    yield
+    app.dependency_overrides.pop(get_settings, None)
 
 
 @pytest.fixture

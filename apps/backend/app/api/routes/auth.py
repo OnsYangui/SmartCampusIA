@@ -1,6 +1,6 @@
 """SA-28 — login, token renewal, logout and current account (SA-5 §2: /auth/*)."""
 
-from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from app.api.cookies import (
     CSRF_HEADER,
@@ -8,6 +8,7 @@ from app.api.cookies import (
     clear_session_cookies,
     set_session_cookies,
 )
+from app.api.rate_limit import limit_login
 from app.api.security import PrincipalDep, SettingsDep
 from app.core.db import SessionDep
 from app.core.tokens import InvalidTokenError, csrf_matches, decode_token, new_session_id
@@ -25,7 +26,7 @@ def _user_out(user: User) -> UserOut:
     return UserOut(id=user.id, email=user.email, role=user.role, institution_id=user.institution_id)
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(limit_login)])
 def login(
     payload: LoginIn, response: Response, session: SessionDep, settings: SettingsDep
 ) -> UserOut:

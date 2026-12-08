@@ -8,15 +8,25 @@ the search, because older answers may still cite them (SA-14 §4).
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import BinaryIO
 
-from sqlalchemy import Select, func, select, update
+from sqlalchemy import Select, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, ForbiddenError
 from app.core.security import ADMIN, Principal
-from app.models import Document, DocumentFragment, DocumentSync, Institution, Program
+from app.models import (
+    AuditLog,
+    Document,
+    DocumentFragment,
+    DocumentSync,
+    Institution,
+    MessageCitation,
+    Program,
+)
+from app.models.documents import student_visible
 from app.services.catalog import paginate
 from app.services.document_storage import InvalidDocumentError, remove_file, save_pdf
 
@@ -105,6 +115,7 @@ def _queue_sync(
         DocumentSync(
             document_id=document.id,
             document_version=version,
+            source_uri=document.source_uri,
             trigger_type=trigger,
             status="pending",
             embedding_model=embedding_model,
@@ -167,13 +178,19 @@ def update_document(
     document: Document,
     title: str,
     program_id: uuid.UUID | None,
+    extra: dict | None = None,
 ) -> Document:
-    """Changes the title and the program; the fragments follow so the search filters stay right."""
+    """Changes the title and the program; the fragments follow so the search filters stay right.
+
+    `extra` holds the validity date and the owner when the request names them.
+    """
     if document.status == "archived":
         raise ConflictError("Un document archivé ne peut plus être modifié")
     _check_scope(session, principal, document.institution_id, program_id)
     document.title = title
     document.program_id = program_id
+    for name, value in (extra or {}).items():
+        setattr(document, name, value or None)
     session.execute(
         update(DocumentFragment)
         .where(DocumentFragment.document_id == document.id)
@@ -199,6 +216,8 @@ def publish_new_version(
     """
     if document.status == "archived":
         raise ConflictError("Un document archivé ne peut pas recevoir de nouvelle version")
+    if document.source_type == "web_page":
+        raise ConflictError("Une page web est mise à jour par l'import des pages officielles")
     running = session.scalar(
         select(DocumentSync.id).where(
             DocumentSync.document_id == document.id, DocumentSync.status == "running"
@@ -226,6 +245,9 @@ def publish_new_version(
         )
         document.source_uri = stored.source_uri
         document.content_hash = stored.content_hash
+        _audit(session, principal, document, "new_version", before=document.review_state)
+        document.review_state = "pending"  # the published version, if any, stays online
+        document.reviewed_by = document.reviewed_at = None
         _queue_sync(
             session,
             document,
@@ -243,16 +265,172 @@ def publish_new_version(
     return document
 
 
-def archive_document(session: Session, document: Document) -> Document:
+def archive_document(session: Session, principal: Principal, document: Document) -> Document:
     """Archives the document and removes its fragments from the search; nothing is deleted."""
     if document.status == "archived":
         raise ConflictError("Document déjà archivé")
+    _audit(session, principal, document, "archive", before=document.review_state)
     document.status = "archived"
     session.execute(
         update(DocumentFragment)
         .where(DocumentFragment.document_id == document.id)
         .values(is_current=False)
     )
+    # A running indexing notices the archive when it publishes and gives up (SA-46).
+    session.execute(
+        update(DocumentSync)
+        .where(DocumentSync.document_id == document.id, DocumentSync.status == "pending")
+        .values(status="failed", error_message="Document archivé", finished_at=func.now())
+    )
     session.commit()
     session.refresh(document)
     return document
+
+
+# Review: nothing reaches students before an explicit publication.
+REVIEW_ACTIONS = {
+    "approve": ({"pending", "rejected", "published"}, "approved"),
+    "publish": ({"approved"}, "published"),
+    "reject": ({"pending", "approved", "published"}, "rejected"),
+}
+
+
+def _audit(session: Session, principal: Principal, document: Document, action: str, **details):
+    session.add(
+        AuditLog(
+            entity_type="document",
+            entity_id=document.id,
+            action=action,
+            actor_type="human",
+            actor_user_id=principal.user_id,
+            reason=details.pop("reason", None),
+            details={"version": document.version, **details},
+        )
+    )
+
+
+def review_document(
+    session: Session,
+    principal: Principal,
+    document: Document,
+    action: str,
+    *,
+    reason: str | None = None,
+    confirmed_by: str | None = None,
+) -> Document:
+    """Records one decision; "publish" switches students to the version just reviewed.
+
+    "reject" refuses a replacement without touching the published version; without a
+    replacement it withdraws the document. "confirm" notes the institution's word.
+    """
+    if document.status == "archived":
+        raise ConflictError("Un document archivé ne peut plus être validé")
+    if document.version == 0:
+        raise ConflictError("Le document doit être indexé avant d'être relu")
+    latest = session.scalar(
+        select(func.max(DocumentSync.document_version)).where(
+            DocumentSync.document_id == document.id
+        )
+    )
+    served = document.published_version
+    replaced = served is not None and max(latest or 0, document.version) > served
+    before = document.review_state
+    if action != "reject" and (latest or 0) > document.version:
+        raise ConflictError("La nouvelle version n'est pas encore indexée")
+    if action == "confirm":
+        if not (confirmed_by or "").strip():
+            raise InvalidDocumentError("Indiquez qui a confirmé, au nom de l'établissement")
+        if served != document.version:
+            raise ConflictError("Publiez la version avant d'enregistrer sa confirmation")
+        document.institution_confirmed_on = date.today()
+        document.institution_confirmed_by = confirmed_by.strip()
+    else:
+        allowed, after = REVIEW_ACTIONS[action]
+        if before not in allowed:
+            raise ConflictError(f"Action impossible depuis l'état « {before} »")
+        # Approving a page already online records the review without taking it offline.
+        if action == "approve" and before == "published":
+            if document.review_basis == "admin":
+                raise ConflictError("Ce document est déjà validé et publié")
+            after, document.review_basis = "published", "admin"
+        document.review_state = after
+        document.reviewed_by = principal.user_id
+        document.reviewed_at = func.now()
+        if action == "publish":
+            if served != document.version:
+                _serve(session, document)
+                document.institution_confirmed_on = document.institution_confirmed_by = None
+            document.review_basis = "admin"
+        if action == "reject" and not replaced:
+            document.published_version = document.review_basis = None
+            document.institution_confirmed_on = document.institution_confirmed_by = None
+    _audit(
+        session,
+        principal,
+        document,
+        action,
+        reason=reason,
+        before=before,
+        after=document.review_state,
+        published=document.published_version,
+        confirmed_by=document.institution_confirmed_by if action == "confirm" else None,
+    )
+    session.commit()
+    session.refresh(document)
+    return document
+
+
+def _serve(session: Session, document: Document) -> None:
+    """Makes the fragments of the latest indexed version the only current ones."""
+    own = DocumentFragment.document_id == document.id
+    session.execute(update(DocumentFragment).where(own).values(is_current=False))
+    session.execute(
+        update(DocumentFragment)
+        .where(own, DocumentFragment.document_version == document.version)
+        .values(is_current=True)
+    )
+    document.published_version = document.version
+
+
+def _shown_to_students(version: int):
+    """The current version, or one an answer already cited: never a version nobody published."""
+    cited = (
+        select(MessageCitation.message_id)
+        .join(DocumentFragment, DocumentFragment.id == MessageCitation.fragment_id)
+        .where(
+            DocumentFragment.document_id == Document.id,
+            DocumentFragment.document_version == version,
+        )
+        .correlate(Document)
+    )
+    return or_(Document.published_version == version, cited.exists())
+
+
+# Opening a cited version
+def indexed_file(
+    session: Session, root: Path, document_id: uuid.UUID, version: int, *, staff: bool = False
+) -> tuple[Path, str] | None:
+    """The PDF of a version that was indexed, of a document still active; None otherwise.
+
+    Only what the assistant can cite is served: never a version still waiting for indexing, a
+    failed one or an archived document, and never a path outside the documents folder.
+    """
+    row = session.execute(
+        select(Document.title, DocumentSync.source_uri)
+        .join(DocumentSync, DocumentSync.document_id == Document.id)
+        .where(
+            Document.id == document_id,
+            *([] if staff else [*student_visible(), _shown_to_students(version)]),
+            DocumentSync.document_version == version,
+            DocumentSync.status == "succeeded",
+            DocumentSync.source_uri.is_not(None),
+        )
+        .limit(1)
+    ).first()
+    if row is None:
+        return None
+    base = root.resolve()
+    path = (base / row.source_uri).resolve()
+    if not path.is_relative_to(base) or not path.is_file():
+        return None
+    return path, row.title

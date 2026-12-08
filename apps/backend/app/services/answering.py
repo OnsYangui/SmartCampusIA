@@ -1,0 +1,1012 @@
+"""SA-54 — Answers grounded in the official documents (hybrid RAG).
+
+question → bge-m3 + hybrid search (SA-46/53) → evidence within a budget → Ollama JSON answer →
+citations checked against the evidence. Only an answer with at least one valid citation is
+"answered"; otherwise the student is told that no official source supports it. An answer that
+claims to be grounded but cites nothing valid is replaced, so an uncited fact never gets through.
+
+Follow-up questions ("et pour l'ISB ?") are searched with a vector nudged towards the previous
+question of the same conversation, without any extra model call; the model gets the conversation.
+"""
+
+import html
+import json
+import logging
+import math
+import re
+import time
+import uuid
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Literal
+
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+
+from app.core.config import Settings
+from app.models import Institution
+from app.models.documents import Document, DocumentFragment, student_visible
+from app.schemas.chat import ChatTurn
+from app.services import knowledge, verification
+from app.services.chat import SYSTEM_PROMPT, reply, room_for_history, stream_reply
+from app.services.embeddings import EmbeddingError, EmbeddingUnavailableError
+from app.services.guards import (
+    checked_values,
+    is_greeting,
+    is_injection,
+    leaks_prompt,
+    passage_values,
+    unsupported_claims,
+    unsupported_terms,
+    unsupported_values,
+)
+from app.services.indexing import Embedder
+from app.services.intent import (
+    compared_sides,
+    institutions_in,
+    intent_of,
+    is_incomplete,
+    nearest_intent,
+    search_query,
+    subject_of,
+    wants_international,
+)
+from app.services.llm_gate import gate
+from app.services.replies import (
+    ACK,
+    ARABIZI_LEAD,
+    ASK_FEES,
+    ASK_PROFILE,
+    ASK_PROGRAMME,
+    CAPABILITY,
+    CONTACT,
+    DERJA_LEAD,
+    DISPUTED_FEES_NOTE,
+    FAREWELL,
+    FEES_NOTE,
+    GREETING,
+    LAUGHTER,
+    NO_AMOUNT,
+    PENDING_PAGE_NOTE,
+    SOURCE_NOTE,
+    THANKS,
+    UNCLEAR,
+)
+from app.services.retrieval import STOPWORDS, Passage, render_context, search
+
+logger = logging.getLogger(__name__)
+
+# Progress of a streamed answer: ("stage", {"name": …}) then ("delta", {"text": …}).
+Emit = Callable[[str, dict], Awaitable[None]]
+
+Status = Literal["answered", "no_evidence", "clarification", "smalltalk"]
+SEARCH_LIMIT = 8  # candidates retrieved
+MAX_PASSAGES = 5  # passages shown to the model (recall@5 is what the benchmark measures)
+MAX_CONTEXT_CHARS = 6000  # ~1 500 tokens of excerpts: fits the 4 096-token window with history
+MIN_SIMILARITY = 0.30  # below every answerable question of the benchmark (lowest 0.375)
+HISTORY_WEIGHT = 0.3  # share of the previous question in a follow-up's search vector
+_MARKER = re.compile(r"\s*\[(\d{1,2})\]")
+# A question that leans on the previous one: it starts with "and" (FR, EN, Arabizi, Arabic
+# prefix و) or points back ("ses", "its", "hedha"), or it has at most one significant word.
+_FOLLOW_UP = re.compile(
+    r"^\s*(?:(?:et|and|mais|aussi|also|what about|how about|w|wel|ou|zeda)\b|و(?!ين))"
+    r"|\b(?:ses|sa|son|leur|its|it|ça|hedha|hethi|hedhi|هذا|هذه|هذي)\b"
+    # "cette formation", "that program": a bare "cette année" is not a reference.
+    r"|\b(?:ce|cet|cette)\s+(?:formation|filière|licence|mastère|master|diplôme|programme|"
+    r"spécialité|cursus|école|établissement)\b"
+    r"|\b(?:this|that)\s+(?:program(?:me)?|degree|course|school|major|master)\b"
+    # "its …" glued to the word in Tunisian: mta3ha, fiha, معلومها.
+    r"|\b(?:mta3ha|mta3hom|mta3ou|fiha|feha)\b|(?:فيها|متاعها|متاعو|متاعهم|معلومها|مدتها)",
+    re.IGNORECASE,
+)
+_ARABIC = re.compile(r"[؀-ۿ]")
+_ARABIZI = re.compile(r"\b\w*[a-z][379]\w*\b|\b[379][a-z]\w*\b", re.IGNORECASE)
+# Words that mark a language on their own; Arabizi is often typed without any digit.
+_ARABIZI_WORDS = frozenset(
+    "famma fama chnouwa chnoua chnowa chnia kifech kifeh bech besh lazem lezem yelzem nheb "  # noqa: SIM905
+    "najem nejem andkom andi andhom chkoun chkon barcha barsha waktech winou mouch moch fel mel "
+    "lel kima aslema aaslema 3aslema inti chnouma chnowma eli elli mawjoudin".split()
+)
+_DERJA_WORDS = frozenset(
+    "قداش وقداش شنوة شنية فما فمة وفما باش متاع متاعكم متاعها كيفاش وقتاش نحب عندكم يلزم "  # noqa: SIM905
+    "يلزمني شكون علاش برشا توا موش تقريو نجم ننجم تنجم الباك زادة".split()
+)
+_ENGLISH_WORDS = frozenset(
+    "the what which how is are can do does i my you where when who why there any tell about me "  # noqa: SIM905
+    "of and with have has should would much many need".split()
+)
+_FRENCH_WORDS = frozenset(
+    "le la les de des du un une est il elle et ou pas que qui pour dans sur aux au comment "  # noqa: SIM905
+    "quel quelle quels quelles combien je vous mon mes".split()
+)
+
+# Repeated at the end of the turn: facing French excerpts, a small model drifts to French.
+REPLY_IN = {
+    "fr": "Réponds en français.",
+    "en": "Answer in English.",
+    "ar": "أجب بالعربية، بنفس لهجة السؤال (فصحى أو دارجة تونسية). "
+    "اكتب أسماء الوثائق والتكوينات كما هي بالفرنسية في المقتطف.",
+    "arabizi": "Réponds en français simple et court (la question est en arabizi tunisien).",
+}
+REPLY_IN["derja"] = REPLY_IN["ar"]
+
+# A question asking for a list was refused whenever the excerpts could not give all of it.
+LIST_RULE = (
+    "La question demande une liste : nomme les formations ou spécialités présentes dans les "
+    "extraits, avec leur numéro [n], et précise que la liste peut être incomplète. Si elle porte "
+    "sur un domaine qu'aucun extrait ne couvre, dis-le sans lister d'autres formations."
+)
+
+NO_EVIDENCE = {
+    "fr": "Je n'ai trouvé aucune information officielle pour répondre à cette question. "
+    "Contactez directement l'IIT ou l'ISB pour une réponse fiable.",
+    "en": "I could not find any official information to answer this question. "
+    "Please contact IIT or ISB directly for a reliable answer.",
+    "ar": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.",
+    "derja": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.",
+    "arabizi": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. "
+    "Ettasel directement bel IIT walla ISB.",
+}
+
+
+@dataclass(frozen=True)
+class Citation:
+    number: int  # the [n] of the answer, position of the passage in `passages`
+    fragment_id: uuid.UUID | None  # None for a catalogue record
+    document_id: uuid.UUID | None
+    document_title: str
+    document_version: int
+    page_number: int | None
+    section_title: str | None
+    source_url: str | None
+
+
+@dataclass(frozen=True)
+class GroundedAnswer:
+    status: Status
+    message: str
+    citations: list[Citation] = field(default_factory=list)
+    passages: list[Passage] = field(default_factory=list)  # the evidence shown to the model
+    guard: str | None = None  # the deterministic check that replaced the model's answer
+    language: str = "fr"
+    retrieval_ms: int = 0
+    generation_ms: int = 0
+
+
+def language_of(text: str) -> str:
+    """Reply language: Arabic (MSA or Tunisian Derja), Arabizi, English, else French."""
+    words = re.findall(r"\w+", text.lower())
+    letters = [c for c in text if c.isalpha()]
+    if letters and sum(bool(_ARABIC.match(c)) for c in letters) / len(letters) > 0.3:
+        return "derja" if _DERJA_WORDS.intersection(words) else "ar"
+    if _ARABIZI.search(text) or _ARABIZI_WORDS.intersection(words):
+        return "arabizi"
+    english = sum(w in _ENGLISH_WORDS for w in words)
+    return "en" if english > sum(w in _FRENCH_WORDS for w in words) else "fr"
+
+
+def select_evidence(passages: Sequence[Passage]) -> list[Passage]:
+    """Best passages first, unrelated ones dropped, within the excerpt budget."""
+    usable: list[Passage] = []
+    for passage in passages:
+        if passage.similarity is not None and passage.similarity < MIN_SIMILARITY:
+            continue
+        if is_injection(passage.content):
+            logger.warning("Excerpt of document %s left out: instructions", passage.document_id)
+            continue
+        usable.append(passage)
+    # Merged after the filters: one hostile or weak chunk must not take its whole page with it.
+    chosen: list[Passage] = []
+    used = 0
+    for passage in one_per_document(usable):
+        if len(chosen) == MAX_PASSAGES or used + len(passage.content) > MAX_CONTEXT_CHARS:
+            break
+        chosen.append(passage)
+        used += len(passage.content)
+    return chosen
+
+
+_ABSENT = re.compile(
+    r"(?i)^\W*(?:(?:désolé|malheureusement|sorry|unfortunately|للأسف)\W+)?(?:"
+    r"(?:aucune? (?:\w+ )?(?:document|extrait|information|source|page|mention))"
+    r"|(?:les? (?:extraits?|documents?|sources?|pages?)(?: \w+){0,2} ne "
+    r"(?:mentionnent|contiennent|parlent|évoquent|traitent) pas\b)"
+    r"|(?:no (?:\w+ )?(?:document|excerpt|information|source|page|mention)\b)"
+    r"|(?:the (?:\w+ )?(?:documents?|excerpts?|sources?|pages?) (?:do|does) not\b)"
+    r"|(?:لا (?:توجد|يوجد|تتوفر) (?:أي(?:ة)? )?(?:وثيقة|وثائق|معلومة|معلومات|إشارة|ذكر))"
+    r"|(?:لا (?:تذكر|تتضمن|تشير|تحتوي) (?:الوثائق|المقتطفات|المصادر))"
+    r")"
+)
+
+
+# Anywhere in the answer, only a flat statement that no source mentions the subject.
+_NEVER_MENTIONED = re.compile(
+    r"(?i)(?:aucune? (?:extrait|document|source)\w*(?: officiel\w*)? ne "
+    r"(?:mentionne|parle|évoque|propose))"
+    r"|(?:aucune? formation [^.]{0,40}n.est (?:mentionnée|citée|proposée|indiquée|listée))"
+    r"|(?:no (?:official )?(?:document|excerpt|source) mentions)"
+    r"|(?:لا توجد (?:أي(?:ة)? )?وثيقة [^.]{0,30}تذكر)"
+)
+
+
+def says_absent(text: str) -> bool:
+    """The model itself opens by saying nothing covers the question: what follows is beside it."""
+    opening = re.sub(r"(?i)^\W*(?:non|no|لا)\s*[,،]\s*", "", text)
+    return bool(_ABSENT.search(opening) or _NEVER_MENTIONED.search(text))
+
+
+def parse_answer(content: str, evidence: list[Passage], question: str) -> GroundedAnswer:
+    """Keeps only citations of passages the model was shown; refuses uncited grounded claims."""
+    try:
+        data = json.loads(content)
+        text = plain_text(str(data["answer"])).strip()
+        grounded = data.get("grounded") is True
+        raw = data.get("citations")
+    except (ValueError, KeyError, TypeError):
+        # Not the requested JSON: kept as an ungrounded reply (greeting, clarifying question).
+        text, grounded, raw = content.strip(), False, []
+    listed = [int(n) for n in raw if str(n).isdigit()] if isinstance(raw, list) else []
+
+    numbers = [int(n) for n in _MARKER.findall(text)] + listed
+    valid = list(dict.fromkeys(n for n in numbers if 1 <= n <= len(evidence)))
+    text = _MARKER.sub(
+        lambda m: m.group(0) if grounded and int(m.group(1)) in valid else "", text
+    ).strip()
+    language = language_of(question)
+
+    def result(status: Status, message: str, **extra) -> GroundedAnswer:
+        extra.setdefault("passages", evidence)
+        return GroundedAnswer(status, message, language=language, **extra)
+
+    if leaks_prompt(text, SYSTEM_PROMPT):
+        return result("no_evidence", NO_EVIDENCE[language], guard="prompt_leak")
+    if grounded and says_absent(text):
+        return result("no_evidence", NO_EVIDENCE[language], guard="off_topic")
+    if unsupported_values(text, question, evidence):
+        return result("no_evidence", NO_EVIDENCE[language], guard="unsupported_value")
+    if unsupported_terms(text, question, evidence):
+        return result("no_evidence", NO_EVIDENCE[language], guard="unsupported_term")
+    trimmed = None
+    if grounded and unsupported_claims(text, question, evidence):
+        # Only the sentences at fault go; what the sources do state stays useful.
+        wrong = [c for c in verification.claims(text) if unsupported_claims(c, question, evidence)]
+        text = verification.without(text, wrong)
+        if not text or unsupported_claims(text, question, evidence):
+            return result("no_evidence", NO_EVIDENCE[language], guard="unsupported_claim")
+        trimmed = "claims_removed"
+        marked = {int(n) for n in _MARKER.findall(text)}
+        valid = [n for n in valid if n in marked] or valid
+    if grounded and valid:
+        # A value found only in an excerpt the model did not cite: that excerpt is cited too.
+        known = set().union(*(passage_values(evidence[n - 1]) for n in valid))
+        for value in checked_values(text):
+            if value not in known:
+                for number, candidate in enumerate(evidence, start=1):
+                    if value in passage_values(candidate):
+                        valid.append(number)
+                        known |= passage_values(candidate)
+                        break
+        citations = [_citation(n, evidence[n - 1]) for n in valid]
+        return result("answered", text, citations=citations, guard=trimmed)
+    if text and not grounded and is_greeting(question):
+        return result("smalltalk", text)
+    if text and not grounded and text.rstrip().endswith(("?", "؟")):
+        return result("clarification", text)
+    # Neither supported nor a question back: the refusal is ours, never the model's wording.
+    return result("no_evidence", NO_EVIDENCE[language])
+
+
+def renumbered(result: GroundedAnswer) -> GroundedAnswer:
+    """Cited passages come first, so the person reads [1], [2]… and never a lone [3]."""
+    cited = sorted(c.number for c in result.citations)
+    if not cited:
+        return result
+    new = {old: number for number, old in enumerate(cited, start=1)}
+
+    def renumber(marker: re.Match) -> str:
+        old = int(marker.group(1))
+        return marker.group(0).replace(f"[{old}]", f"[{new.get(old, old)}]")
+
+    rest = [p for n, p in enumerate(result.passages, start=1) if n not in new]
+    return replace(
+        result,
+        message=_MARKER.sub(renumber, result.message),
+        citations=sorted(
+            (replace(c, number=new[c.number]) for c in result.citations), key=lambda c: c.number
+        ),
+        passages=[result.passages[n - 1] for n in cited] + rest,
+    )
+
+
+def wrong_script(text: str, language: str) -> bool:
+    """Arabic letters for a Latin-script question, or the reverse."""
+    arabic = len(_ARABIC.findall(text))
+    latin = len(re.findall(r"[a-zA-ZÀ-ÿ]", text))
+    return arabic > latin if language in ("fr", "en", "arabizi") else latin > 2 * arabic
+
+
+def _citation(number: int, passage: Passage) -> Citation:
+    return Citation(
+        number=number,
+        fragment_id=passage.fragment_id,
+        document_id=passage.document_id,
+        document_title=html.unescape(passage.document_title),
+        document_version=passage.document_version,
+        page_number=passage.page_number,
+        section_title=passage.section_title,
+        source_url=passage.source_url,
+    )
+
+
+def previous_question(question: str, history: Sequence[ChatTurn]) -> str | None:
+    """The question that gave the subject when this one is a follow-up, else None.
+
+    After "Et la durée ?", "Et les frais ?" still leans on the question before both.
+    """
+    asked = [turn.content for turn in history if turn.role == "user"]
+    if not asked or not _is_follow_up(question):
+        return None
+    return next((q for q in reversed(asked) if not _is_follow_up(q)), asked[-1])
+
+
+def _is_follow_up(question: str) -> bool:
+    words = [w for w in re.findall(r"\w+", question.lower()) if len(w) > 1]
+    significant = [w for w in words if w not in STOPWORDS]
+    return bool(_FOLLOW_UP.search(question)) or len(significant) <= 1
+
+
+def query_vector(embed: Embedder, question: str, history: Sequence[ChatTurn]) -> list[float]:
+    """Embedding of the question, nudged towards the previous one for a follow-up.
+
+    Measured on 17 follow-ups: putting the previous question in front of the text pulled the
+    search to the old subject (MRR 0.84 -> 0.60); adding 0.3 of its vector keeps the current
+    question dominant (MRR 0.85). One embedding call either way.
+    """
+    previous = previous_question(question, history)
+    if previous is None:
+        return embed([question])[0]
+    current, before = embed([question, previous])
+    mixed = [c + HISTORY_WEIGHT * b for c, b in zip(current, before, strict=True)]
+    norm = math.sqrt(sum(x * x for x in mixed)) or 1.0
+    return [x / norm for x in mixed]
+
+
+SMALL_TALK = {
+    "greeting": GREETING,
+    "capability": CAPABILITY,
+    "thanks": THANKS,
+    "farewell": FAREWELL,
+    "ack": ACK,
+    "laughter": LAUGHTER,
+}
+_AMOUNT = re.compile(r"\d[\d\s.,]*\s?(?:DT\b|TND|dinars?\b|€|EUR\b|دينار)", re.IGNORECASE)
+_HOW_MUCH = re.compile(
+    r"combien|how much|9a?dd?e(?:ch|h)|قداش|\bكم\b|montant|\bprix\b|tarif|price|cost",
+    re.IGNORECASE,
+)
+_SENTENCE = re.compile(r"(?<=[.!?؟])\s+|\n+")
+
+
+_PRICE_WORDS = re.compile(
+    r"frais|co[uû]t|scolarit|tarif|\bprix\b|montant|par an\b|per year|\bfees?\b|tuition"
+    r"|معاليم|رسوم|سنوي|fel 3am",
+    re.IGNORECASE,
+)
+_BIG_NUMBER = re.compile(r"(?<![\w/.,-])(\d{1,3}(?:[ .,\u00a0\u202f]\d{3})+|\d{3,6})(?![\w/-])")
+
+
+def amounts(text: str) -> list[str]:
+    """Prices of a text: with a currency, or a large number in a sentence about money."""
+    text = re.sub(r"https?://\S+", " ", text)
+    found = _AMOUNT.findall(text)
+    for sentence in _SENTENCE.split(text):
+        if _PRICE_WORDS.search(sentence):
+            for raw in _BIG_NUMBER.findall(sentence):
+                value = int(re.sub(r"\D", "", raw))
+                if not 1900 <= value <= 2100:
+                    found.append(raw)
+    return found
+
+
+# Words by which a question not routed as "fees" still asks about money.
+_MONEY_ASKED = re.compile(
+    r"frais|co[uû]t|tarif|\bprix\b|montant|bourse|remise|paiement|payer|fee|tuition|price|"
+    r"scholarship|discount|pay\b|nkhall|flous|معاليم|رسوم|منحة|تخفيض|نخلص|دفع",
+    re.IGNORECASE,
+)
+
+
+def consistent(result: GroundedAnswer, intent: str, asked: str) -> GroundedAnswer:
+    """The kind of answer must match the kind of question."""
+    if result.status != "answered":
+        return result
+    sentences = [s for s in _SENTENCE.split(result.message) if s.strip()]
+    if sentences and all(s.rstrip().endswith(("?", "؟")) for s in sentences):
+        return replace(result, status="clarification", citations=[])
+    if intent == "fees" and _HOW_MUCH.search(asked) and not amounts(result.message):
+        return replace(result, status="no_evidence", citations=[], guard="no_amount")
+    unasked = intent in ("other", "comparison", "orientation") and not _MONEY_ASKED.search(asked)
+    if intent in ("admission", "documents", "careers", "programmes") or unasked:
+        kept = [s for s in sentences if not amounts(s)]
+        if len(kept) < len(sentences):
+            if not kept:
+                return replace(
+                    result,
+                    status="no_evidence",
+                    message=NO_EVIDENCE[result.language],
+                    citations=[],
+                    guard="off_topic",
+                )
+            return replace(result, message=" ".join(kept))
+    return result
+
+
+def unknown_words(session: Session | None, question: str) -> bool:
+    """A lone Latin word, not asked as a question, that no published page contains."""
+    words = re.findall(r"\w{2,}", question.lower())
+    if session is None or len(words) != 1 or question.rstrip().endswith(("?", "؟")):
+        return False
+    if _ARABIC.search(question):  # the pages are French: they cannot tell
+        return False
+    if subject_of(question) or institutions_in(question) or knowledge.level_in(question):
+        return False
+    found = session.execute(
+        select(DocumentFragment.id)
+        .join(Document, Document.id == DocumentFragment.document_id)
+        .where(DocumentFragment.is_current, *student_visible())
+        .where(or_(*[DocumentFragment.content.ilike(f"%{word}%") for word in words]))
+        .limit(1)
+    ).first()
+    # With nothing published there is nothing to compare with.
+    anything = (
+        select(DocumentFragment.id)
+        .join(Document, Document.id == DocumentFragment.document_id)
+        .where(DocumentFragment.is_current, *student_visible())
+        .limit(1)
+    )
+    return found is None and session.execute(anything).first() is not None
+
+
+# "the institute", "there": the school named earlier is meant.
+_THAT_SCHOOL = re.compile(
+    r"المعهد|المؤسسة|المدرسة|\bl'institut\b|\bl'école\b|\bl'établissement\b|"
+    r"\bthe (?:institute|school)\b|"
+    r"\bel (?:institut|ma3had|ecole)\b",
+    re.IGNORECASE,
+)
+_ABROAD_PAGE = re.compile(r"internationa|mobilit|erasmus", re.IGNORECASE)
+_CAREER_TEXT = re.compile(r"Métier\s*\d|débouchés|DOMAINES D.ACTIVIT", re.IGNORECASE)
+CHUNKS_PER_DOCUMENT = 2
+COMPARE_QUERY = "présentation de l'établissement, domaines d'études et formations proposées"
+
+
+def useful_history(question: str, history: Sequence[ChatTurn]) -> list[ChatTurn]:
+    """The last exchange for a follow-up, nothing otherwise: old answers get copied."""
+    return list(history[-2:]) if previous_question(question, history) else []
+
+
+def institution_for(question: str, intent: str, history: Sequence[ChatTurn]) -> list[str]:
+    """Schools named in the question, else the one named earlier when the question leans on it."""
+    if named := institutions_in(question):
+        return named
+    leans = (
+        _THAT_SCHOOL.search(question)
+        or previous_question(question, history)
+        or intent in ("documents", "admission", "fees", "contact")
+    )
+    if not leans:
+        return []
+    for turn in reversed(history):
+        if turn.role == "user" and (named := institutions_in(turn.content)):
+            return named if len(named) == 1 else []
+    return []
+
+
+# A question that asks what a programme contains is answered from its page, not by a list.
+_INSIDE = re.compile(
+    r"(?:spécialit|spécialisation|option|parcours)\w* (?:du|de la|de l'|dans)|"
+    r"\b(?:inside|within) the\b",
+    re.IGNORECASE,
+)
+_LIST_WORDS = re.compile(
+    r"formations?\b|filières?|spécialit|programmes?\b|\bdegrees?\b|\bprograms?\b|"
+    r"الاختصاصات|التخصصات|الشعب|التكوينات|إجازات|الإجازات",
+    re.IGNORECASE,
+)
+
+
+# Documents asked for a named occasion have their own page: no programme to ask about.
+_OCCASION = re.compile(
+    r"entretien|interview|bourse|scholarship|\bstage|internship|visa|concours|مقابلة|منحة|تربص",
+    re.IGNORECASE,
+)
+
+
+def context_subject(question: str, intent: str, history: Sequence[ChatTurn]) -> str | None:
+    """The field already discussed, for a question that cannot stand without one."""
+    if intent not in ("documents", "admission", "fees", "careers"):
+        return None
+    named = institutions_in(question)
+    for turn in reversed(history):
+        if turn.role != "user":
+            continue
+        if named and institutions_in(turn.content) not in ([], named):
+            return None  # the person moved to the other school
+        if found := subject_of(turn.content):
+            return found
+        if intent_of(turn.content) not in ("documents", "admission", "fees", "careers"):
+            return None  # another topic came in between
+    return None
+
+
+# Pages whose fee another official page contradicts (docs/verite-sources.md), until the school
+# settles it. ponytail: a constant for one known case; a catalogue field if more appear.
+DISPUTED_FEE_PAGES = {"https://iit.tn/filieres-ingenieur/cycle-preparatoire/"}
+
+
+def pending_pages(result: GroundedAnswer, language: str) -> GroundedAnswer:
+    """The school publishes these under /test/: shown, never presented as current or confirmed."""
+    if result.status != "answered" or not any(
+        "/test/" in (c.source_url or "") for c in result.citations
+    ):
+        return result
+    return replace(result, message=f"{result.message}\n{PENDING_PAGE_NOTE[language]}")
+
+
+# Adaptive length and shape: the default is the system rule (five short sentences at most).
+EXPLAIN_RULE = (
+    "Explique avec des mots simples, en trois à cinq phrases, seulement à partir des extraits."
+)
+COMPARE_RULE = (
+    "Compare les deux formations : pour chacune, deux ou trois points tirés de son extrait "
+    "(prérequis, durée, contenu), en liste courte. N'attribue jamais à l'une un point de l'autre, "
+    "dis ce que les extraits ne précisent pas, ne parle pas des frais et ne dis pas laquelle est "
+    "meilleure."
+)
+ORIENT_RULE = (
+    "Conseil d'orientation : propose au plus trois formations des extraits adaptées au profil, "
+    "avec pour chacune la raison et le prérequis écrits dans son extrait. N'en propose aucune dont "
+    "le prérequis ne correspond pas. Ne parle pas des frais. Termine par une question sur ses "
+    "centres d'intérêt."
+)
+_EXPLAIN = re.compile(
+    r"expli(?:que|cation)|c'est quoi|qu'est[- ]ce qu|explain|what is\b|what would i|"
+    r"فس[ّ]?رلي|فسر|شنوة (?:هي|هو)\b|ما (?:هي|هو)\b|fass?er|chnowa (?:hiya|houwa|ya3mel)",
+    re.IGNORECASE,
+)
+_HOLDS_A_DEGREE = re.compile(
+    r"(?:j'ai|apr[eè]s|i have|i hold|after|3andi|jetni|ba3d|عندي|بعد)\W+(?:\w+\W+){0,2}?"
+    r"(?:licence|bachelor|إجازة|اجازة|الإجازة|الاجازة|ليسانس)",
+    re.IGNORECASE,
+)
+_HOLDS_A_BAC = re.compile(r"\bbac\b|baccalaur|الباك|باك|بكالوريا", re.IGNORECASE)
+_NO_IDEA = re.compile(
+    r"je ne sais pas|aucune id[ée]e|i don'?t know|not sure|ما نعرفش|مانيش عارف|"
+    r"ma na3refch|manich 3aref",
+    re.IGNORECASE,
+)
+
+
+def suited(passages: Sequence[Passage], question: str) -> list[Passage]:
+    """Programme pages only, at the level the person can enter."""
+    pages = [p for p in passages if knowledge.is_programme_title(p.document_title)]
+    if _HOLDS_A_DEGREE.search(question):
+        return [p for p in pages if knowledge.level_of(p) == "mastere"] or pages
+    if _HOLDS_A_BAC.search(question):
+        return [p for p in pages if knowledge.level_of(p) != "mastere"] or pages
+    return pages
+
+
+def plain_text(text: str) -> str:
+    """The chat shows plain text: HTML entities and Markdown signs would be read as such."""
+    text = re.sub(r"(?m)^\s*#{1,4}\s+|\*\*|__", "", html.unescape(text))
+    return re.sub(r"(?m)^(\s*)\*\s+", r"\1- ", text)
+
+
+# "556DT/9 mois" is how a fee is quoted: the model read it as the length of the programme.
+_FEE_PERIOD = re.compile(r"(?<=[T€])\s*/\s*9\s*mois\*?")
+
+
+ENTRY_RULE = (
+    "La question porte sur l'accès : réponds avec les conditions, la procédure ou les pièces "
+    "demandées, pas avec la durée, les frais ou le contenu. Si les extraits ne le disent pas, "
+    "dis-le."
+)
+# Open questions are where an answer drifts; the other kinds have their own consistency rules.
+RELEVANCE_CHECKED = ("other", "programmes")
+
+
+AMOUNT_RULE = "Recopie chaque montant avec sa devise, sans conversion ni équivalence."
+
+
+def fee_notes(language: str, urls: list[str | None]) -> str:
+    """What must follow any amount read from a web page."""
+    disputed = DISPUTED_FEE_PAGES.intersection(urls)
+    extra = f"\n{DISPUTED_FEES_NOTE[language]}" if disputed else ""
+    return FEES_NOTE[language] + extra
+
+
+def structured(
+    session: Session | None,
+    question: str,
+    intent: str,
+    subject: str | None,
+    codes: list[str],
+    language: str,
+) -> GroundedAnswer | None:
+    """An answer built from published records, when they clearly cover the question."""
+    if session is None:
+        return None
+    level = knowledge.level_in(question)
+    # "International fees" is a column of the fee block, not a question about mobility.
+    if intent != "fees" and (wants_international(question) or _INSIDE.search(question)):
+        return None
+    found = None
+    if intent == "comparison" and compared_sides(question):
+        return None  # two programmes: their pages are read side by side
+    if intent == "comparison":
+        found = knowledge.overview(session, language)
+    elif intent == "admission":
+        found = knowledge.admission(session, subject, level, codes, language)
+    elif intent == "fees":
+        found = knowledge.fees(session, subject, level, codes, language) or knowledge.page_fees(
+            session, subject, level, codes, language
+        )
+    elif intent == "programmes" and (subject or level or _LIST_WORDS.search(question)):
+        if not (subject or level or codes):
+            return None
+        found = knowledge.programme_list(session, subject, level, codes, language)
+        # A field no school teaches (medicine…): say so rather than search around it.
+        if found is None and subject and subject not in knowledge.FIELDS:
+            return GroundedAnswer("no_evidence", NO_EVIDENCE[language], language=language)
+    if found is None:
+        return None
+    message, sources = found
+    return GroundedAnswer(
+        "answered",
+        message,
+        citations=[_citation(n, p) for n, p in enumerate(sources, start=1)],
+        passages=sources,
+        language=language,
+    )
+
+
+def relevant(
+    passages: Sequence[Passage], intent: str, question: str, subject: str | None = None
+) -> list[Passage]:
+    """Leaves out mobility pages and career lists when the question is not about them."""
+    abroad = wants_international(question)
+    return [
+        p
+        for p in passages
+        if (abroad or not _ABROAD_PAGE.search((p.source_url or "").split(".tn/")[-1]))
+        # The page of another programme says nothing about the one asked about.
+        and not (
+            subject
+            and knowledge.is_programme_title(p.document_title)
+            and not knowledge.in_field(p.document_title, subject)
+        )
+        and not (
+            intent == "programmes" and _CAREER_TEXT.search(f"{p.section_title or ''} {p.content}")
+        )
+    ]
+
+
+def one_per_document(passages: Sequence[Passage]) -> list[Passage]:
+    """One numbered source per page, with its best chunks together."""
+    merged: dict[uuid.UUID, Passage] = {}
+    chunks: dict[uuid.UUID, int] = {}
+    for p in passages:
+        first = merged.get(p.document_id)
+        if first is None:
+            merged[p.document_id] = p
+            chunks[p.document_id] = 1
+        elif chunks[p.document_id] < CHUNKS_PER_DOCUMENT:
+            merged[p.document_id] = replace(first, content=f"{first.content}\n{p.content}")
+            chunks[p.document_id] += 1
+    return list(merged.values())
+
+
+def _normalised(vector: list[float]) -> list[float]:
+    norm = math.sqrt(sum(x * x for x in vector)) or 1.0
+    return [x / norm for x in vector]
+
+
+def _retrieve(
+    session: Session,
+    embed: Embedder,
+    question: str,
+    history: Sequence[ChatTurn],
+    intent: str = "other",
+    codes: Sequence[str] = (),
+) -> list[Passage]:
+    try:
+        vector = query_vector(embed, question, history)
+        subject = previous_question(question, history) or ""
+        extra = search_query(f"{question} {subject}", intent)
+        if extra and _ARABIC.search(question) and subject_of(f"{question} {subject}"):
+            # The pages are French: an Arabic vector pulled the search to unrelated programmes.
+            vector = embed([extra])[0]
+        elif extra:
+            mixed = zip(vector, embed([extra])[0], strict=True)
+            vector = _normalised([a + b for a, b in mixed])
+        pair = compared_sides(question) if intent == "comparison" else None
+        sided = [
+            (side, embed([f"{side} {subject_of(side) or ''}".strip()])[0]) for side in pair or ()
+        ]
+        compare = embed([COMPARE_QUERY])[0] if intent == "comparison" and not pair else None
+    except (EmbeddingUnavailableError, EmbeddingError) as exc:
+        # Without the embedding model the assistant still answers, but cannot cite anything.
+        logger.warning("Retrieval skipped: %s", exc)
+        return []
+    ids = {code: key for key, code in session.execute(select(Institution.id, Institution.code))}
+    if compare is not None:  # each school gets its own search, so neither is crowded out
+        sides = [
+            one_per_document(
+                relevant(
+                    search(session, COMPARE_QUERY, compare, institution_id=key, limit=12),
+                    intent,
+                    question,
+                )
+            )[:2]
+            for key in ids.values()
+        ]
+        return [p for pair in zip(*sides, strict=False) for p in pair]
+    only = ids.get(codes[0]) if len(codes) == 1 else None
+    if sided:  # each programme gets its own search, so neither is crowded out
+        found: list[Passage] = []
+        for side, side_vector in sided:
+            pages = one_per_document(
+                suited(search(session, side, side_vector, institution_id=only, limit=40), question)
+            )
+            field = subject_of(side)
+            own = [p for p in pages if field and knowledge.in_field(p.document_title, field)]
+            taken = {p.document_id for p in found}
+            found += [p for p in own or pages if p.document_id not in taken][:1]
+        return found
+    if intent == "orientation":
+        return suited(search(session, question, vector, institution_id=only, limit=60), question)
+    return search(
+        session, f"{question} {extra}".strip(), vector, institution_id=only, limit=SEARCH_LIMIT * 2
+    )
+
+
+def official_sites(session: Session | None, question: str) -> list[str]:
+    """Addresses of the catalogue, never of the model; only the institution asked about."""
+    if session is None:
+        return []
+    page = (
+        select(func.min(Document.source_uri))
+        .where(Document.institution_id == Institution.id, Document.source_type == "web_page")
+        .where(*student_visible())
+        .scalar_subquery()
+    )
+    sites = []
+    for code, website, imported in session.execute(
+        select(Institution.code, Institution.website, page).order_by(Institution.code)
+    ):
+        if website or imported:
+            # No recorded website: the home page of the site the pages were imported from.
+            sites.append((code, website or "/".join(imported.split("/")[:3]) + "/"))
+    words = set(re.findall(r"\w+", question.upper()))
+    asked = [row for row in sites if row[0].upper() in words]
+    return [f"{code} : {website}" for code, website in asked or sites]
+
+
+def advice_fallback(
+    session: Session, question: str, refused: GroundedAnswer, language: str
+) -> GroundedAnswer:
+    """No advice survived the checks: the published programmes of the field, else a question."""
+    subject = subject_of(question)
+    found = subject and knowledge.programme_list(
+        session, subject, knowledge.level_in(question), [], language
+    )
+    if not found:
+        return replace(refused, status="clarification", message=ASK_PROFILE[language], citations=[])
+    message, sources = found
+    citations = [_citation(n, p) for n, p in enumerate(sources, start=1)]
+    return replace(
+        refused, status="answered", message=message, citations=citations, passages=sources
+    )
+
+
+async def grounded_claims(settings: Settings, result: GroundedAnswer) -> GroundedAnswer:
+    """Removes the sentences their own source does not state; refuses when nothing is left."""
+    wrong = await verification.unsupported(
+        settings, result.message, result.passages, [c.number for c in result.citations]
+    )
+    if not wrong:
+        return result
+    logger.info("Claims removed as unsupported: %s", len(wrong))
+    kept = verification.without(result.message, wrong)
+    if not kept:
+        return replace(
+            result,
+            status="no_evidence",
+            message=NO_EVIDENCE[result.language],
+            citations=[],
+            guard="unsupported_claim",
+        )
+    marked = {int(n) for n in _MARKER.findall(kept)}
+    citations = [c for c in result.citations if c.number in marked] or result.citations
+    return replace(result, message=kept, citations=citations, guard="claims_removed")
+
+
+async def answer(
+    session: Session,
+    settings: Settings,
+    embed: Embedder,
+    question: str,
+    history: Sequence[ChatTurn] = (),
+    summary: str | None = None,
+    emit: Emit | None = None,
+) -> GroundedAnswer:
+    """With `emit`, progress is reported; the answer itself is only returned once checked."""
+
+    async def stage(name: str) -> None:
+        if emit:
+            await emit("stage", {"name": name})
+
+    language = language_of(question)
+    if is_injection(question):
+        return GroundedAnswer(
+            "no_evidence", NO_EVIDENCE[language], guard="injection", language=language
+        )
+    intent = intent_of(question)
+    if intent in SMALL_TALK:
+        return GroundedAnswer("smalltalk", SMALL_TALK[intent][language], language=language)
+    nothing_yet = intent == "unclear" or (not history and is_incomplete(question))
+    if not nothing_yet and intent == "other" and not history:
+        nothing_yet = await run_in_threadpool(unknown_words, session, question)
+    if nothing_yet:
+        return GroundedAnswer("clarification", UNCLEAR[language], language=language)
+    asked = question
+    if intent == "other" and history and history[-1].content in ASK_FEES.values():
+        # The reply to our own question: searched with the question it completes, asked once.
+        before = next((t.content for t in reversed(history) if t.role == "user"), "")
+        intent, asked = "fees", f"{before} {question}".strip()
+    asked_back = bool(history) and history[-1].content in ASK_PROGRAMME.values()
+    # A bare field name replies to us; a new question about the programmes does not.
+    if asked_back and intent in ("other", "programmes") and not _LIST_WORDS.search(question):
+        before = next((t.content for t in reversed(history) if t.role == "user"), "")
+        intent, asked = "documents", f"{before} {question}".strip()
+    if intent == "other" and embed is not None:
+        try:
+            intent = await run_in_threadpool(nearest_intent, question, embed)
+        except (EmbeddingUnavailableError, EmbeddingError) as exc:
+            logger.warning("Intent left to the plain search: %s", exc)
+    codes = institution_for(asked, intent, history)
+    if intent == "orientation" and _NO_IDEA.search(asked) and not subject_of(asked):
+        return GroundedAnswer("clarification", ASK_PROFILE[language], language=language)
+    if intent == "contact":
+        if session is not None:
+            found = await run_in_threadpool(
+                knowledge.contacts, session, subject_of(question), codes, language
+            )
+            if found:
+                message, sources = found
+                cited = [_citation(n, p) for n, p in enumerate(sources, start=1)]
+                return GroundedAnswer(
+                    "answered", message, citations=cited, passages=sources, language=language
+                )
+        sites = await run_in_threadpool(official_sites, session, " ".join(codes))
+        message = "\n".join([CONTACT[language], *sites])
+        return GroundedAnswer("no_evidence", message, language=language)
+    anchor = previous_question(question, history)
+    own = subject_of(asked) or subject_of(anchor or "")
+    subject = own or context_subject(asked, intent, history)
+    # A comparison or a profile names several fields: none of them filters the others out.
+    if intent == "orientation" or (intent == "comparison" and compared_sides(asked)):
+        subject = None
+    if records := await run_in_threadpool(
+        structured, session, asked, intent, subject, codes, language
+    ):
+        return pending_pages(renumbered(records), language)
+    vague = not (subject or wants_international(asked) or knowledge.level_in(asked))
+    if intent == "documents" and vague and not asked_back and not _OCCASION.search(asked):
+        return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
+    if subject and subject not in asked:
+        asked = f"{asked} ({subject})"
+    if (
+        intent == "fees"
+        and not subject
+        and not (history and history[-1].content in ASK_FEES.values())
+    ):
+        return GroundedAnswer("clarification", ASK_FEES[language], language=language)
+    started = time.perf_counter()
+    await stage("searching")
+    passages = await run_in_threadpool(_retrieve, session, embed, asked, history, intent, codes)
+    retrieved = time.perf_counter()
+    evidence = select_evidence(relevant(passages, intent, asked, subject))
+    if intent != "fees":
+        evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
+    history = useful_history(question, history)
+    summary = summary if history else None
+    instruction = REPLY_IN[language]
+    if intent == "programmes":
+        instruction = f"{LIST_RULE}\n{instruction}"
+    if intent == "fees":
+        instruction = f"{AMOUNT_RULE}\n{instruction}"
+    if intent in ("admission", "documents"):
+        instruction = f"{ENTRY_RULE}\n{instruction}"
+    if intent == "orientation":
+        instruction = f"{ORIENT_RULE}\n{instruction}"
+    elif intent == "comparison" and compared_sides(asked):
+        instruction = f"{COMPARE_RULE}\n{instruction}"
+    elif intent == "other" and _EXPLAIN.search(question):
+        instruction = f"{EXPLAIN_RULE}\n{instruction}"
+    if subject:
+        instruction = f"La question porte sur : {subject}.\n{instruction}"
+    context = render_context(evidence) + "\n\n" + instruction
+    # The window is never overrun: the weakest excerpts go before the rules would be truncated.
+    while evidence and room_for_history(settings, question, summary, context) < 0:
+        evidence.pop()
+        context = render_context(evidence) + "\n\n" + instruction
+    if gate.busy(settings):
+        await stage("queued")
+    async with gate.slot(settings):
+        await stage("writing")
+        if emit is None:
+            content = await reply(settings, question, list(history), summary, context)
+        else:
+            content = ""
+            async for piece in stream_reply(settings, question, list(history), summary, context):
+                content += piece
+        result = parse_answer(content, evidence, question)
+        if result.status == "answered" and wrong_script(result.message, language):
+            # One more try, without any history that might have pulled the language.
+            insist = f"{instruction}\n\n{context}"
+            content = await reply(settings, question, [], None, insist)
+            second = parse_answer(content, evidence, question)
+            if second.status == "answered" and not wrong_script(second.message, language):
+                result = second
+        result = consistent(result, intent, asked)
+        if result.status == "answered" and settings.claim_verification:
+            result = await grounded_claims(settings, result)
+        checked = settings.claim_verification and intent in RELEVANCE_CHECKED
+        if (
+            checked
+            and result.status == "answered"
+            and not await verification.addresses(settings, question, result.message)
+        ):
+            result = replace(
+                result,
+                status="no_evidence",
+                message=NO_EVIDENCE[language],
+                citations=[],
+                guard="off_question",
+            )
+    if result.status == "answered":
+        # A procedure read from a page that is not the programme's own: its scope is said.
+        general = intent in ("documents", "admission") and not (
+            subject and any(knowledge.in_field(c.document_title, subject) for c in result.citations)
+        )
+        if general and result.citations:
+            note = SOURCE_NOTE[language].format(result.citations[0].document_title)
+            result = replace(result, message=f"{result.message}\n{note}")
+        if language == "arabizi":
+            result = replace(result, message=f"{ARABIZI_LEAD}\n{result.message}")
+        if language == "derja":
+            result = replace(result, message=f"{DERJA_LEAD}\n{result.message}")
+    if result.status == "answered":
+        urls = [c.source_url for c in result.citations]
+        if intent == "fees" or _AMOUNT.search(result.message):
+            result = replace(result, message=f"{result.message}\n{fee_notes(language, urls)}")
+        pages = [c.document_id for c in result.citations if "/contact" in (c.source_url or "")]
+        if pages and session is not None:
+            note = await run_in_threadpool(knowledge.contact_note, session, pages, language)
+            result = replace(result, message=f"{result.message}\n{note}")
+    if intent == "orientation" and result.status == "no_evidence" and session is not None:
+        result = await run_in_threadpool(advice_fallback, session, question, result, language)
+    if result.guard == "no_amount":
+        result = replace(result, message=NO_AMOUNT[language])
+    if result.status == "no_evidence":
+        sites = await run_in_threadpool(official_sites, session, question)
+        if sites:
+            result = replace(result, message="\n".join([result.message, *sites]))
+    return replace(
+        pending_pages(renumbered(result), language),
+        retrieval_ms=round((retrieved - started) * 1000),
+        generation_ms=round((time.perf_counter() - retrieved) * 1000),
+    )

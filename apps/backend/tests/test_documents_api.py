@@ -21,11 +21,14 @@ PDF_V2 = b"%PDF-1.4\n% seconde version\n"
 
 
 @pytest.fixture
-def login() -> Iterator[Callable[..., None]]:
+def login(conn: Connection) -> Iterator[Callable[..., None]]:
     def as_user(
         role: str, institution: uuid.UUID | None = None, user: uuid.UUID | None = None
     ) -> None:
-        principal = Principal(user_id=user or uuid.uuid4(), role=role, institution_id=institution)
+        user = user or insert(  # a real account: every decision is recorded with its author
+            conn, "users", email=f"{uuid.uuid4()}@test.tn", password_hash="x", role="admin"
+        )
+        principal = Principal(user_id=user, role=role, institution_id=institution)
         app.dependency_overrides[get_principal] = lambda: principal
 
     yield as_user
