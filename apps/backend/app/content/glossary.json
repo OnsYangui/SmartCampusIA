@@ -1,0 +1,145 @@
+[
+  {
+    "forms": {
+      "fr": "carte d'identité (CIN)",
+      "en": "national ID card",
+      "ar": "بطاقة التعريف الوطنية",
+      "derja": "بطاقة التعريف",
+      "arabizi": "bita9et ta3rif"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "passeport",
+      "en": "passport",
+      "ar": "جواز السفر",
+      "derja": "الباسبور",
+      "arabizi": "passport"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "frais de scolarité",
+      "en": "tuition fees",
+      "ar": "معاليم الدراسة",
+      "derja": "قداش القراية",
+      "arabizi": "9addech el 9raya"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "pièces à fournir",
+      "en": "required documents",
+      "ar": "الوثائق المطلوبة",
+      "derja": "الأوراق",
+      "arabizi": "el wra9"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "conditions d'admission",
+      "en": "admission requirements",
+      "ar": "شروط القبول",
+      "derja": "شروط الدخول",
+      "arabizi": "chourout el 9boul"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "cycle préparatoire",
+      "en": "preparatory cycle",
+      "ar": "المرحلة التحضيرية",
+      "derja": "البريبا",
+      "arabizi": "prépa"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "licence",
+      "en": "bachelor's degree",
+      "ar": "الإجازة",
+      "derja": "الليسانس",
+      "arabizi": "licence"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "mastère",
+      "en": "master's degree",
+      "ar": "الماجستير",
+      "derja": "الماستر",
+      "arabizi": "master"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "cycle ingénieur",
+      "en": "engineering degree",
+      "ar": "مرحلة المهندسين",
+      "derja": "هندسة",
+      "arabizi": "ingénieur"
+    },
+    "validated": []
+  },
+  {
+    "subject": "informatique",
+    "forms": {
+      "fr": "informatique",
+      "en": "computer science",
+      "ar": "الإعلامية",
+      "derja": "الإعلامية",
+      "arabizi": "informatique"
+    },
+    "validated": []
+  },
+  {
+    "subject": "génie civil",
+    "forms": {
+      "fr": "génie civil",
+      "en": "civil engineering",
+      "ar": "الهندسة المدنية",
+      "derja": "سيفيل",
+      "arabizi": "génie civil"
+    },
+    "validated": []
+  },
+  {
+    "subject": "comptabilité",
+    "forms": {
+      "fr": "comptabilité",
+      "en": "accounting",
+      "ar": "المحاسبة",
+      "derja": "الكونتابيليتي",
+      "arabizi": "compta"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "débouchés",
+      "en": "career opportunities",
+      "ar": "آفاق التشغيل",
+      "derja": "شنوة نخدم",
+      "arabizi": "chnowa nekhdem"
+    },
+    "validated": []
+  },
+  {
+    "forms": {
+      "fr": "mobilité internationale",
+      "en": "international exchange",
+      "ar": "التبادل الدولي",
+      "derja": "القراية البرا",
+      "arabizi": "échange"
+    },
+    "validated": []
+  }
+]

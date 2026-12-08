@@ -1,0 +1,50 @@
+{
+  "note": "Périmètre réduit le 2026-12-06 à exactement 3 candidats (demande du responsable du projet). Exécution séquentielle sur le même GPU. Les licences sont relevées sur Hugging Face ou enregistrées par le harnais depuis /api/show.",
+  "models": [
+    {
+      "id": "qwen3.5:4b",
+      "pull": "qwen3.5:4b",
+      "group": "general",
+      "license": "apache-2.0",
+      "note": "modèle actuel de l'application"
+    },
+    {
+      "id": "gemma3:4b",
+      "pull": "gemma3:4b",
+      "group": "general",
+      "license": "gemma"
+    },
+    {
+      "id": "jais-3-3.7b",
+      "pull": "jais3:3.7b",
+      "group": "arabic",
+      "license": "apache-2.0",
+      "raw": "ifm",
+      "thinking": false,
+      "note": "Inception/IFM, spécialisé arabe. Poids GGUF Q4_K_M (SHA-256 vérifié) téléchargés de Hugging Face puis importés dans Ollama sous jais3:3.7b via bench/jais3.Modelfile ; appelé en mode brut /api/generate sans raisonnement (voir README)."
+    }
+  ],
+  "judge": {
+    "id": "qwen3:8b",
+    "pull": "qwen3:8b",
+    "note": "juge sémantique local, hors candidats ; 26/37 couches sur le GPU de 6 Go"
+  },
+  "not_run": [
+    {
+      "id": "llama3.1:8b",
+      "reason": "retiré du périmètre ; téléchargement interrompu, aucune ligne de résultat"
+    },
+    {
+      "id": "qwen3:8b (candidat)",
+      "reason": "retiré ; reste le juge"
+    },
+    {
+      "id": "gemma4:e4b, fanar-1-9b, allam-7b, jais-2-8b, atlas-chat-9b",
+      "reason": "retirés du périmètre avant exécution"
+    },
+    {
+      "id": "aya-expanse:8b, command-r7b-arabic:7b",
+      "reason": "licence CC-BY-NC (mesurés seulement dans le PR #9)"
+    }
+  ]
+}

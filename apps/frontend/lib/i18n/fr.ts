@@ -173,6 +173,7 @@ export const fr = {
     prepa: "Cycle préparatoire",
     licence: "Licence",
     ingenieur: "Cycle ingénieur",
+    mastere: "Mastère",
     autre: "Autre formation",
   } as Record<string, string>,
   admission: {
@@ -394,6 +395,30 @@ export const fr = {
     you: "Vous : ",
     assistant: "Assistant : ",
     typing: "L'assistant rédige sa réponse",
+    sources: "Sources officielles",
+    source: "Source",
+    now: "Maintenant",
+    emptyTitle: "Votre espace d’orientation",
+    emptyText:
+      "Posez votre question ci-dessous, ou choisissez un sujet dans les suggestions rapides.",
+    keyboardHint:
+      "Entrée pour envoyer · Maj + Entrée pour un retour à la ligne",
+    navLabel: "Navigation de l’assistant",
+    newConversation: "Nouvelle conversation",
+    collapse: "Réduire le panneau latéral",
+    expand: "Ouvrir le panneau latéral",
+    history: "Mes conversations",
+    current: "Conversation en cours",
+    historyEmpty: "Votre conversation apparaîtra ici.",
+    quick: "Suggestions rapides",
+    openMenu: "Ouvrir le menu",
+    closeMenu: "Fermer le menu",
+    stop: "Arrêter la réponse",
+    searching: "Recherche dans les documents officiels…",
+    queued: "Votre question est en file d’attente…",
+    writing: "Rédaction de la réponse…",
+    verifying: "Vérification des sources en cours",
+    noSource: "Aucune source officielle",
     pageText:
       "Les réponses s'appuient sur les documents officiels de l'IIT et de l'ISB. Vérifiez les admissions et les frais auprès de l'établissement avant toute démarche.",
     errors: {

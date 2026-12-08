@@ -1,5 +1,6 @@
 "use client"
 
+import { readEvents } from "@/lib/sse"
 import {
   createContext,
   useCallback,
@@ -10,20 +11,36 @@ import {
   useState,
 } from "react"
 
-export type ChatSource = { label: string; href: string }
+/** A cited official source; `href` only when the source is a public web page. */
+export type ChatSource = {
+  number?: number
+  label: string
+  href?: string | null
+}
 export type ChatMessage = {
   role: "user" | "assistant"
   content: string
   sources?: ChatSource[]
+  /** `no_evidence`, `clarification`, `smalltalk` or `answered`, as the API says. */
+  status?: string
+  /** Time the message was added, in milliseconds. */
+  at?: number
 }
 /** Translated by the views (messages.chat.errors), so a language switch also applies to errors. */
 export type ChatError = "rate" | "timeout" | "unavailable" | "session"
+
+export type LiveAnswer = { stage: string; text: string }
+
+const IDLE: LiveAnswer = { stage: "", text: "" }
 
 type ChatContextValue = {
   messages: ChatMessage[]
   pending: boolean
   error: ChatError | null
+  /** The answer being written: its progress and the sentences already verified. */
+  live: LiveAnswer
   send: (message: string) => Promise<void>
+  stop: () => void
   /** Text in the message box, shared by the widget and /chat. */
   draft: string
   setDraft: (draft: string) => void
@@ -72,6 +89,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [widgetOpen, setWidgetOpen] = useState(false)
   const lastFailedMessage = useRef<string | null>(null)
   const conversationId = useRef<string | null>(null)
+  const [live, setLive] = useState<LiveAnswer>(IDLE)
+  const aborter = useRef<AbortController | null>(null)
+  const stop = useCallback(() => aborter.current?.abort(), [])
   const openWithDraft = useCallback((text: string) => {
     setDraft(text)
     setWidgetOpen(true)
@@ -90,7 +110,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   // Saved on each append (not in an effect) so a restore can never be overwritten by [].
   const append = useCallback((message: ChatMessage) => {
     setMessages((current) => {
-      const next = [...current, message]
+      const next = [...current, { ...message, at: Date.now() }]
       window.sessionStorage.setItem(MESSAGES_KEY, JSON.stringify(next))
       return next
     })
@@ -112,27 +132,56 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           window.sessionStorage.setItem(CONVERSATION_KEY, id)
         }
         conversationId.current = id
-        const response = await fetch("/api/v1/chat", {
+        const controller = new AbortController()
+        aborter.current = controller
+        const response = await fetch(`/api/v1/sessions/${id}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ conversation_id: id, message }),
+          body: JSON.stringify({ message }),
+          signal: controller.signal,
         })
-        if (!response.ok)
+        if (!response.ok || !response.body)
           throw new ChatFailure(ERRORS[response.status] ?? "unavailable")
-        const result: { message: string; sources?: ChatSource[] } =
-          await response.json()
-        // Sources are opt-in: the current API does not return them, but this keeps
-        // provenance visible when the RAG response contract adds official citations.
-        append({
-          role: "assistant",
-          content: result.message,
-          sources: Array.isArray(result.sources) ? result.sources : undefined,
+        let answered = false
+        await readEvents(response.body, (name, data) => {
+          if (name === "stage") {
+            setLive((current) => ({ ...current, stage: String(data.name) }))
+          } else if (name === "delta") {
+            setLive((current) => ({
+              ...current,
+              text: current.text + String(data.text),
+            }))
+          } else if (name === "error") {
+            throw new ChatFailure(ERRORS[Number(data.status)] ?? "unavailable")
+          } else if (name === "final") {
+            answered = true
+            const result = data as {
+              message: string
+              status?: string
+              sources?: ChatSource[]
+            }
+            // The validated answer replaces whatever was shown while it was written.
+            setLive(IDLE)
+            append({
+              role: "assistant",
+              content: result.message,
+              status: result.status,
+              sources: Array.isArray(result.sources)
+                ? result.sources
+                : undefined,
+            })
+          }
         })
+        if (!answered) throw new ChatFailure("unavailable")
       } catch (cause) {
         // fetch() rejects with a TypeError when the network is down.
         lastFailedMessage.current = message
-        setError(cause instanceof ChatFailure ? cause.kind : "unavailable")
+        // Stopped by the visitor: not an error, and nothing unverified stays on screen.
+        if (!(cause instanceof DOMException && cause.name === "AbortError"))
+          setError(cause instanceof ChatFailure ? cause.kind : "unavailable")
       } finally {
+        setLive(IDLE)
+        aborter.current = null
         setPending(false)
       }
     },
@@ -157,7 +206,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       messages,
       pending,
       error,
+      live,
       send,
+      stop,
       draft,
       setDraft,
       widgetOpen,
@@ -170,7 +221,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       messages,
       pending,
       error,
+      live,
       send,
+      stop,
       draft,
       widgetOpen,
       openWithDraft,
