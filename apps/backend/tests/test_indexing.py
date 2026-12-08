@@ -9,6 +9,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.security import Principal
 from app.models import Document
 from app.services.documents import archive_document
 from app.services.embeddings import EmbeddingError, EmbeddingUnavailableError
@@ -234,7 +235,9 @@ def test_a_document_archived_during_indexing_is_not_published(conn, config, guid
 
 def test_archiving_cancels_the_pending_synchronisation(conn, config, guide) -> None:
     session = session_factory(conn)()
-    archive_document(session, session.get(Document, guide))
+    document = session.get(Document, guide)
+    staff = Principal(user_id=document.uploaded_by, role="admin", institution_id=None)
+    archive_document(session, staff, document)
 
     assert run(conn, config)["succeeded"] == 0
     assert syncs(conn, guide)[0][1:4] == ("failed", None, "Document archivé")
@@ -353,6 +356,12 @@ def test_upload_then_new_version_through_the_api_end_to_end(
         )
         assert replaced.status_code == 201
         run(conn, config)
+        # Indexed is not published: a new file is reviewed before students can find it.
+        assert replaced.json()["review_state"] == "pending"
+        review = f"/api/v1/documents/{document}/review"
+        assert api.post(review, json={"action": "publish"}).status_code == 409
+        assert api.post(review, json={"action": "approve"}).json()["review_state"] == "approved"
+        assert api.post(review, json={"action": "publish"}).json()["review_state"] == "published"
     finally:
         app.dependency_overrides.pop(get_principal, None)
 
@@ -415,7 +424,9 @@ def test_a_failure_with_the_current_model_is_not_retried_forever(
 def test_an_archived_document_is_never_requeued(conn, config, guide) -> None:
     run(conn, config)
     session = session_factory(conn)()
-    archive_document(session, session.get(Document, guide))
+    document = session.get(Document, guide)
+    staff = Principal(user_id=document.uploaded_by, role="admin", institution_id=None)
+    archive_document(session, staff, document)
     upgraded = FakeEmbedder()
     upgraded.model = "bge-m3-v2"
 

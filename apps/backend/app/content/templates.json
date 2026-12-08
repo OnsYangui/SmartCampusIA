@@ -1,0 +1,264 @@
+{
+  "ACK": {
+    "texts": {
+      "fr": "Très bien. Avez-vous une autre question ?",
+      "en": "Alright. Do you have another question?",
+      "ar": "حسنًا. هل لديك سؤال آخر؟",
+      "derja": "باهي. عندك سؤال آخر؟",
+      "arabizi": "Behi. 3andek so2al ekher?"
+    },
+    "validated": []
+  },
+  "ADMISSION_LEAD": {
+    "texts": {
+      "fr": "Conditions d'admission enregistrées au catalogue officiel :",
+      "en": "Admission conditions recorded in the official catalogue (quoted in French):",
+      "ar": "شروط القبول المسجلة في الدليل الرسمي (منقولة بالفرنسية كما هي):",
+      "derja": "هاذم شروط القبول المسجلين في الدليل الرسمي (بالفرنسية كيما هوما):",
+      "arabizi": "Hedhom chourout el 9boul fel catalogue officiel (bel français kima houma):"
+    },
+    "validated": []
+  },
+  "ARABIZI_LEAD": {
+    "texts": {
+      "arabizi": "Hedhi el ma3louma mel site officiel (bel français):"
+    },
+    "validated": []
+  },
+  "ASK_FEES": {
+    "texts": {
+      "fr": "Les frais dépendent de la formation. Pour quel établissement (IIT ou ISB), quelle formation ou quel cycle, et quelle année universitaire ?",
+      "en": "Fees depend on the programme. Which school (IIT or ISB), which programme or cycle, and which academic year?",
+      "ar": "تختلف المعاليم حسب التكوين. أي مؤسسة (IIT أم ISB)، وأي تكوين أو مرحلة، ولأي سنة جامعية؟",
+      "derja": "المعاليم تختلف حسب الشعبة. أنا معهد (IIT ولا ISB)، أنا شعبة ولا مرحلة، وأنا عام جامعي؟",
+      "arabizi": "El frais yetbaddlou 7asb el formation. Anou etablissement (IIT wala ISB), anou formation wala cycle, w anou année universitaire?"
+    },
+    "validated": []
+  },
+  "ASK_PROGRAMME": {
+    "texts": {
+      "fr": "La liste des pièces est publiée formation par formation. Pour quelle formation ? (Pour une mobilité internationale, précisez-le.)",
+      "en": "Required documents are published programme by programme. Which programme? (Say so if you mean an international exchange.)",
+      "ar": "تنشر قائمة الوثائق حسب كل تكوين. أي تكوين يهمك؟ (وإن كنت تقصد التبادل الدولي فاذكره.)",
+      "derja": "الأوراق منشورة حسب كل شعبة. أنا شعبة تحب؟ (وإذا على التبادل الدولي قلي.)",
+      "arabizi": "El wra9 menchourin 7asb kol formation. Anou formation? (Ken échange international, 9olli.)"
+    },
+    "validated": []
+  },
+  "CAPABILITY": {
+    "texts": {
+      "fr": "Je réponds à partir des pages officielles de l'IIT et de l'ISB, en citant mes sources : formations et spécialités, admission, documents à fournir, frais, vie étudiante. Précisez l'établissement ou la formation qui vous intéresse.",
+      "en": "I answer from the official IIT and ISB pages and cite my sources: programmes and specialisations, admission, required documents, fees, student life. Tell me which school or programme interests you.",
+      "ar": "أجيب اعتمادًا على الصفحات الرسمية لـ IIT وISB مع ذكر المصادر: التكوينات والاختصاصات، القبول، الوثائق المطلوبة، المعاليم والحياة الطلابية. اذكر المؤسسة أو التكوين الذي يهمك.",
+      "derja": "نجاوبك من الصفحات الرسمية متاع IIT وISB ونوريك منين جبت المعلومة: الشعب والاختصاصات، القبول، الأوراق، المعاليم والحياة الطلابية. قلي على المعهد ولا الشعبة اللي تهمك.",
+      "arabizi": "Njawbek mel pages officielles mta3 IIT w ISB w nwarrik les sources: formations w specialites, admission, documents, frais, vie etudiante. 9olli 3al ecole wala el formation elli thebbek."
+    },
+    "validated": []
+  },
+  "CONTACT": {
+    "texts": {
+      "fr": "Je n'ai pas de coordonnées générales de l'administration vérifiées dans les documents officiels. Passez par le site officiel :",
+      "en": "I have no verified general contact details for the administration in the official documents. Please use the official website:",
+      "ar": "لا توجد في الوثائق الرسمية المتاحة لي بيانات اتصال عامة مؤكدة للإدارة. يرجى استعمال الموقع الرسمي:",
+      "derja": "ما عنديش في الوثائق الرسمية كوردونيات عامة ومؤكدة متاع الإدارة. أدخل للموقع الرسمي:",
+      "arabizi": "Ma 3andich fel documents officiels contact général w m2akked mta3 l'administration. Od5ol lel site officiel:"
+    },
+    "validated": []
+  },
+  "DERJA_LEAD": {
+    "texts": {
+      "derja": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:"
+    },
+    "validated": []
+  },
+  "FAREWELL": {
+    "texts": {
+      "fr": "Au revoir et bonne continuation !",
+      "en": "Goodbye, and good luck!",
+      "ar": "إلى اللقاء، وبالتوفيق!",
+      "derja": "بالسلامة وربي يوفقك!",
+      "arabizi": "Bislema w rabbi ywaf9ek!"
+    },
+    "validated": []
+  },
+  "FEES_NOTE": {
+    "texts": {
+      "fr": "Montant non vérifié, tel que publié sur le site officiel : vérifiez auprès de l'établissement qu'il vaut pour votre année universitaire.",
+      "en": "Unverified amount, as published on the official website: check with the school that it applies to your academic year.",
+      "ar": "مبلغ غير مؤكد، كما هو منشور على الموقع الرسمي: تأكد من المؤسسة أنه ينطبق على سنتك الجامعية.",
+      "derja": "مبلغ موش مؤكد، كيما منشور في الموقع الرسمي: ثبت مع المعهد إنو يخص العام الجامعي متاعك.",
+      "arabizi": "Montant mouch mou2akked, kima menchour fel site officiel: thabbet m3a l'etablissement elli yemchi l l'année universitaire mta3ek."
+    },
+    "validated": []
+  },
+  "GREETING": {
+    "texts": {
+      "fr": "Bonjour ! Je suis l'assistant d'orientation de l'IIT et de l'ISB. Que voulez-vous savoir : formations, admission, documents à fournir ou frais ?",
+      "en": "Hello! I am the orientation assistant of IIT and ISB. What would you like to know: programmes, admission, required documents or fees?",
+      "ar": "مرحبًا! أنا مساعد التوجيه في IIT وISB. ماذا تريد أن تعرف: التكوينات، القبول، الوثائق المطلوبة أم المعاليم؟",
+      "derja": "أهلا بيك! أنا مساعد التوجيه متاع IIT وISB. شنوة تحب تعرف: الشعب، القبول، الأوراق ولا المعاليم؟",
+      "arabizi": "Ahla bik! Ena l'assistant d'orientation mta3 IIT w ISB. Chnowa t7eb ta3ref: les formations, l'admission, les documents wala les frais?"
+    },
+    "validated": []
+  },
+  "LAUGHTER": {
+    "texts": {
+      "fr": "😄 Quand vous voulez : je réponds aux questions sur l'IIT et l'ISB.",
+      "en": "😄 Whenever you like: I answer questions about IIT and ISB.",
+      "ar": "😄 متى شئت: أجيب عن الأسئلة المتعلقة بـ IIT وISB.",
+      "derja": "😄 وقت اللي تحب: نجاوبك على IIT وISB.",
+      "arabizi": "😄 Wa9t elli t7eb: njawbek 3la IIT w ISB."
+    },
+    "validated": []
+  },
+  "NO_AMOUNT": {
+    "texts": {
+      "fr": "Aucun montant n'est publié pour cette demande dans les documents officiels. Demandez-le à l'établissement :",
+      "en": "No amount is published for this in the official documents. Please ask the school:",
+      "ar": "لا يوجد مبلغ منشور لهذا الطلب في الوثائق الرسمية. يرجى سؤال المؤسسة:",
+      "derja": "ما فماش مبلغ منشور في الوثائق الرسمية. إسأل المعهد:",
+      "arabizi": "Ma famech montant menchour fel documents officiels. Es2al l'établissement:"
+    },
+    "validated": []
+  },
+  "PROGRAMMES_LEAD": {
+    "texts": {
+      "fr": "Formations publiées sur les sites officiels :",
+      "en": "Programmes published on the official websites (official French names):",
+      "ar": "التكوينات المنشورة على المواقع الرسمية (بأسمائها الرسمية بالفرنسية):",
+      "derja": "هاذم الشعب المنشورة في المواقع الرسمية (بالأسامي الرسمية بالفرنسية):",
+      "arabizi": "Hedhom les formations elli menchourin fel sites officiels:"
+    },
+    "validated": []
+  },
+  "SOURCE_NOTE": {
+    "texts": {
+      "fr": "D'après la page « {} » : les exigences peuvent différer selon la formation.",
+      "en": "From the page « {} »: requirements may differ from one programme to another.",
+      "ar": "حسب صفحة « {} »: قد تختلف الشروط من تكوين إلى آخر.",
+      "derja": "حسب صفحة « {} »: الشروط تنجم تتبدل من شعبة لشعبة.",
+      "arabizi": "Mel page « {} »: el chourout ynajmou yetbaddlou men formation l okhra."
+    },
+    "validated": []
+  },
+  "THANKS": {
+    "texts": {
+      "fr": "Avec plaisir ! Posez-moi une autre question quand vous voulez.",
+      "en": "You are welcome! Ask me another question whenever you like.",
+      "ar": "على الرحب والسعة! اطرح سؤالًا آخر متى شئت.",
+      "derja": "مرحبا بيك! اسأل وقت اللي تحب.",
+      "arabizi": "Marhba bik! As2al wa9t elli t7eb."
+    },
+    "validated": []
+  },
+  "UNCLEAR": {
+    "texts": {
+      "fr": "Je n'ai pas bien compris. Que voulez-vous savoir : formations, admission, documents à fournir ou frais ?",
+      "en": "I did not quite understand. What would you like to know: programmes, admission, documents or fees?",
+      "ar": "لم أفهم جيدًا. ماذا تريد أن تعرف: التكوينات، القبول، الوثائق أم المعاليم؟",
+      "derja": "ما فهمتكش مليح. شنوة تحب تعرف: الشعب، القبول، الأوراق ولا المعاليم؟",
+      "arabizi": "Ma fhemtekch mli7. Chnowa t7eb ta3ref: les formations, l'admission, el wra9 wala les frais?"
+    },
+    "validated": []
+  },
+  "FEES_LEAD": {
+    "texts": {
+      "fr": "Frais publiés au catalogue officiel :",
+      "en": "Fees published in the official catalogue (names in French):",
+      "ar": "المعاليم المنشورة في الدليل الرسمي (الأسماء بالفرنسية):",
+      "derja": "هاذم المعاليم المنشورين في الدليل الرسمي (الأسامي بالفرنسية):",
+      "arabizi": "Hedhom el frais menchourin fel catalogue officiel (bel français):"
+    },
+    "validated": []
+  },
+  "DISPUTED_FEES_NOTE": {
+    "texts": {
+      "fr": "Attention : une autre page officielle publie un montant différent pour cette formation. Aucun des deux n'est confirmé : demandez le tarif en vigueur à l'établissement.",
+      "en": "Warning: another official page publishes a different amount for this programme. Neither is confirmed: ask the school for the current fee.",
+      "ar": "تنبيه: تنشر صفحة رسمية أخرى مبلغا مختلفا لهذا التكوين. لم يتأكد أي منهما: اسألوا المؤسسة عن المعلوم الحالي.",
+      "derja": "رد بالك: صفحة رسمية أخرى فيها مبلغ آخر لنفس الشعبة. حتى واحد منهم ما هو مؤكد: إسأل المعهد على السوم الحالي.",
+      "arabizi": "Rod balek: page officielle okhra fiha montant ekher l nafs el formation. Hata wa7ed ma howa mou2akked: es2al l'établissement."
+    },
+    "validated": []
+  },
+  "PAGE_FEES_LEAD": {
+    "texts": {
+      "fr": "Frais recopiés tels quels des pages officielles :",
+      "en": "Fees copied as written on the official pages (in French):",
+      "ar": "المعاليم منقولة كما وردت في الصفحات الرسمية (بالفرنسية):",
+      "derja": "المعاليم كيما مكتوبين في الصفحات الرسمية (بالفرنسية):",
+      "arabizi": "El frais kima mektoubin fel pages officielles (bel français):"
+    },
+    "validated": []
+  },
+  "PAGE_FEES_NOTE": {
+    "texts": {
+      "fr": "Montants non vérifiés, sans année universitaire indiquée. La page ne précise pas si le montant « /9 mois » est une mensualité ou le total : demandez à l'établissement.",
+      "en": "Unverified amounts, no academic year is given. The page does not say whether the “/9 mois” amount is a monthly instalment or the total: ask the school.",
+      "ar": "مبالغ غير مؤكدة، دون ذكر السنة الجامعية. لا توضح الصفحة إن كان مبلغ « /9 mois » قسطا شهريا أم المجموع: اسألوا المؤسسة.",
+      "derja": "مبالغ موش مؤكدة، العام الجامعي موش مذكور. الصفحة ما توضحش كان مبلغ « /9 mois » بالشهر ولا الجملة: إسأل المعهد.",
+      "arabizi": "Montants mouch mou2akkdin, el année universitaire mouch mektouba. El page ma twadda7ch ken « /9 mois » bel chhar wala el jomla: es2al l'établissement."
+    },
+    "validated": []
+  },
+  "CONTACT_PENDING_NOTE": {
+    "texts": {
+      "fr": "Relevé sur la page de contact officielle ; en attente de confirmation par l'établissement.",
+      "en": "Taken from the official contact page; not yet confirmed by the school.",
+      "ar": "مأخوذة من صفحة الاتصال الرسمية، في انتظار تأكيد المؤسسة.",
+      "derja": "مأخوذين من صفحة الاتصال الرسمية، ومازال المعهد ما أكدهمش.",
+      "arabizi": "Mel page contact officielle, mazel l'établissement ma akkedhomch."
+    },
+    "validated": []
+  },
+  "SEVERAL_NUMBERS_NOTE": {
+    "texts": {
+      "fr": "La page affiche plusieurs numéros sans préciser le service de chacun.",
+      "en": "The page shows several numbers without saying which service each one reaches.",
+      "ar": "تعرض الصفحة عدة أرقام دون تحديد المصلحة التابعة لكل منها.",
+      "derja": "الصفحة فيها برشا نوامر من غير ما تقول كل نومرو متاع شكون.",
+      "arabizi": "El page fiha akthar men numéro men ghir ma t9oul kol wa7ed mta3 chkoun."
+    },
+    "validated": []
+  },
+  "CONTACT_CONFIRMED_NOTE": {
+    "texts": {
+      "fr": "Page de contact officielle, confirmée par l'établissement le {}.",
+      "en": "Official contact page, confirmed by the school on {}.",
+      "ar": "صفحة الاتصال الرسمية، أكدتها المؤسسة بتاريخ {}.",
+      "derja": "صفحة الاتصال الرسمية، المعهد أكدها نهار {}.",
+      "arabizi": "Page contact officielle, l'établissement akkedha nhar {}."
+    },
+    "validated": []
+  },
+  "PENDING_PAGE_NOTE": {
+    "texts": {
+      "fr": "Information en attente de vérification : cette page officielle n'est pas confirmée comme à jour. Ne vous y fiez pas pour les frais ou l'admission sans confirmation de l'établissement.",
+      "en": "Pending verification: this official page is not confirmed as current. Do not rely on it for fees or admission without confirmation from the school.",
+      "ar": "معلومة في انتظار التحقق: لم يتأكد أن هذه الصفحة الرسمية محيّنة. لا تعتمد عليها في المعاليم أو القبول دون تأكيد المؤسسة.",
+      "derja": "المعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة.",
+      "arabizi": "Ma3louma mazelet ma tthabtetch: page officielle hedhi mouch mou2akda eli hiya à jour. Ma ta3tamedch 3liha fel frais walla el 9boul 9bal ma l'établissement yakkedlek."
+    },
+    "validated": []
+  },
+  "ASK_PROFILE": {
+    "texts": {
+      "fr": "Pour vous conseiller : quel baccalauréat ou diplôme avez-vous, et qu'est-ce qui vous intéresse (informatique, industrie, construction, gestion, finance, droit…) ?",
+      "en": "To advise you: which baccalaureate or degree do you have, and what interests you (computing, industry, construction, management, finance, law…)?",
+      "ar": "لأنصحك: ما هي الباكالوريا أو الشهادة التي لديك، وما الذي يهمك (الإعلامية، الصناعة، البناء، التصرف، المالية، القانون…)؟",
+      "derja": "باش ننصحك: شنوة الباك ولا الشهادة اللي عندك، وشنوة يعجبك (الإعلامية، الصناعة، البناء، التصرف، المالية، القانون…)؟",
+      "arabizi": "Bech nansa7ek: anou bac walla diplôme 3andek, w chnowa ya3jbek (informatique, industrie, génie civil, gestion, finance, droit…) ?"
+    },
+    "validated": []
+  },
+  "CONTACT_LEAD": {
+    "texts": {
+      "fr": "Contacts publiés sur les sites officiels :",
+      "en": "Contacts published on the official websites:",
+      "ar": "وسائل الاتصال المنشورة في المواقع الرسمية:",
+      "derja": "الكوردونيات المنشورة في المواقع الرسمية:",
+      "arabizi": "El contacts menchourin fel sites officiels:"
+    },
+    "validated": []
+  }
+}

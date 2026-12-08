@@ -1,0 +1,14 @@
+{
+ "prefix": false,
+ "norm": true,
+ "rerank": false,
+ "latency_ok": false,
+ "chars": 2000,
+ "abstention_rule": {
+  "rr": -4.955862045288086,
+  "sim": 0.0,
+  "retention": 0.9,
+  "rejection": 0.9
+ },
+ "abstention_adopted_dev": false
+}

@@ -11,7 +11,11 @@ ChatMessage = Annotated[
 
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]
-    content: ChatMessage
+    content: str  # stored history: the visitor limit applies when a message is sent
+
+
+class MessageIn(BaseModel):
+    message: ChatMessage
 
 
 class ChatRequest(BaseModel):
@@ -22,6 +26,7 @@ class ChatRequest(BaseModel):
 class ChatSource(BaseModel):
     """A cited source as the chat widget lists it; `href` only for a public web page."""
 
+    number: int  # the [number] used in the answer
     label: str
     href: str | None = None
 
@@ -30,12 +35,14 @@ class Citation(BaseModel):
     """An official passage the answer cites as [number] (SA-55)."""
 
     number: int
-    document_id: UUID
+    document_id: UUID | None  # None for a catalogue record
     document_title: str
     document_version: int
     page_number: int | None
     section_title: str | None
-    source_url: str | None
+    source_url: str | None  # public web page of the source
+    # Link to the cited PDF version, served by /sources to a visitor with a chat session.
+    document_url: str | None = None
 
 
 class SourcePassage(BaseModel):
@@ -54,7 +61,7 @@ class ChatResponse(BaseModel):
     model: str
     # answered: grounded in at least one cited official passage; no_evidence: no official source
     # supports a factual answer (the message says so, or is a greeting / clarifying question).
-    status: Literal["answered", "no_evidence"] = "no_evidence"
+    status: Literal["answered", "no_evidence", "clarification", "smalltalk"] = "no_evidence"
     sources: list[ChatSource] = []
     citations: list[Citation] = []
     passages: list[SourcePassage] = []

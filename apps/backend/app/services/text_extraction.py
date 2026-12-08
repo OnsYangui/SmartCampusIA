@@ -18,7 +18,25 @@ logger = logging.getLogger(__name__)
 
 # Control characters except tab and line feed (they break the tsvector and the prompts).
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩]")
-_HYPHENATED = re.compile(r"(\w)-\n(\w)")
+_HYPHENATED = re.compile(r"(\S*\w)-\n(\w\S*)")
+_ADDRESS = re.compile(r"@|://|www\.|\w[./]\w")
+# Beginnings of compound words that keep their hyphen ("post-bac", "socio-économique").
+_COMPOUND = {
+    "après",
+    "avant",
+    "co",
+    "e",
+    "ex",
+    "mi",
+    "non",
+    "post",
+    "pré",
+    "semi",
+    "socio",
+    "sous",
+    "technico",
+    "vice",
+}
 _SPACES = re.compile(r"[ \t ]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
 
@@ -33,11 +51,25 @@ class PageText:
     text: str
 
 
-def normalize(text: str) -> str:
+def _join_wrapped(match: re.Match[str]) -> str:
+    """Drops the hyphen only when it looks like one added to cut a word at the end of a line."""
+    head, tail = match[1], match[2]
+    word = re.split(r"\W+", head)[-1]
+    meaningful = (
+        _ADDRESS.search(head + tail)
+        or word.lower() in _COMPOUND
+        or word.isdigit()
+        or tail[0].isupper()
+        or tail[0].isdigit()
+    )
+    return f"{head}-{tail}" if meaningful else head + tail
+
+
+def normalize(text: str, soft_hyphens: bool = True) -> str:
     """NFKC (Arabic presentation forms and ligatures become plain letters), clean whitespace."""
     text = unicodedata.normalize("NFKC", text).replace("\r\n", "\n").replace("\r", "\n")
     text = _CONTROL.sub("", text)
-    text = _HYPHENATED.sub(r"\1\2", text)
+    text = _HYPHENATED.sub(_join_wrapped if soft_hyphens else r"\1-\2", text)
     lines = (_SPACES.sub(" ", line).strip() for line in text.split("\n"))
     return _BLANK_LINES.sub("\n\n", "\n".join(lines)).strip()
 
@@ -48,6 +80,8 @@ def extract_pages(path: Path, max_pages: int) -> list[PageText]:
         reader = PdfReader(path)
         locked = reader.is_encrypted and not reader.decrypt("")
         count = 0 if locked else len(reader.pages)
+        # Chrome ("Skia") breaks lines on existing hyphens and never adds one.
+        producer = "" if locked else str((reader.metadata or {}).get("/Producer", ""))
     except FileNotFoundError as exc:
         raise ExtractionError("Le fichier du document est introuvable sur le serveur") from exc
     except (PyPdfError, OSError, ValueError, KeyError, TypeError) as exc:
@@ -63,7 +97,7 @@ def extract_pages(path: Path, max_pages: int) -> list[PageText]:
     failed: list[int] = []
     for number, page in enumerate(reader.pages, start=1):
         try:
-            text = normalize(page.extract_text() or "")
+            text = normalize(page.extract_text() or "", not producer.startswith("Skia"))
         except Exception:  # pypdf raises many types on damaged content streams
             logger.warning("Page %s of %s could not be read", number, path.name, exc_info=True)
             failed.append(number)

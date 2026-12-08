@@ -1,0 +1,280 @@
+{
+ "items": [
+  {
+   "id": "h01",
+   "cat": "registration",
+   "lang": "fr",
+   "q": "Quelles sont les conditions pour intégrer le MBA de l'ISB ?",
+   "expect": [
+    "(?i)licence"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h02",
+   "cat": "registration",
+   "lang": "derja",
+   "q": "شنوة يلزمني باش نقيد في الباك + ماستر المحاسبة في ISB؟",
+   "expect": [
+    "(?i)licence|إجازة|ليسانس"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h03",
+   "cat": "registration",
+   "lang": "arabizi",
+   "q": "jetni licence management industriel f IIT, kifech ysir el 9boul ?",
+   "expect": [
+    "(?i)entretien|interview|مقابلة"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h04",
+   "cat": "registration",
+   "lang": "en",
+   "q": "Which baccalaureate tracks give access to the mechatronics bachelor?",
+   "expect": [
+    "(?i)math",
+    "(?i)techni"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h05",
+   "cat": "registration",
+   "lang": "mixed",
+   "q": "Chnowa les prérequis mta3 mastère IIT industrie 4.0 ?",
+   "expect": [
+    "(?i)licence"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h06",
+   "cat": "registration",
+   "lang": "ar",
+   "q": "ما هو شرط الالتحاق بإجازة ذكاء الأعمال في ISB؟",
+   "expect": [
+    "(?i)bac|باكالوريا|بكالوريا"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h07",
+   "cat": "registration",
+   "lang": "fr",
+   "q": "Jusqu'à quelle date peut-on s'inscrire au MBA ?",
+   "expect": [
+    "(?i)(0?1|1er)\\s*(octobre|october|أكتوبر)"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h08",
+   "cat": "facts",
+   "lang": "en",
+   "q": "How long is the MBA at ISB and in which language is it taught?",
+   "expect": [
+    "(?i)\b(2|two)\b",
+    "(?i)english"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h09",
+   "cat": "facts",
+   "lang": "derja",
+   "q": "قداش من عام تقرا إجازة البيزنس انتليجنس؟",
+   "expect": [
+    "3|ثلاث|تلاثة"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h10",
+   "cat": "facts",
+   "lang": "fr",
+   "q": "Combien de crédits compte le mastère professionnel en comptabilité ?",
+   "expect": [
+    "120"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h11",
+   "cat": "facts",
+   "lang": "arabizi",
+   "q": "el stage fel licence management industriel 9adech yodmom ?",
+   "expect": [
+    "(?i)1 mois|un mois|one month|chhar|شهر"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h12",
+   "cat": "explain",
+   "lang": "fr",
+   "q": "Explique-moi simplement ce qu'est la Business Intelligence.",
+   "expect": [
+    "(?i)données"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h13",
+   "cat": "explain",
+   "lang": "derja",
+   "q": "فسرلي شنوة هي الميكاترونيك بكلام ساهل",
+   "expect": [],
+   "refuse": false
+  },
+  {
+   "id": "h14",
+   "cat": "explain",
+   "lang": "en",
+   "q": "What would I actually learn in the mechatronics bachelor?",
+   "expect": [
+    "(?i)robot|embedded|electronic"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h15",
+   "cat": "explain",
+   "lang": "arabizi",
+   "q": "fasserli chnowa ya3mel Language Unit fel ISB",
+   "expect": [
+    "(?i)lang"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h16",
+   "cat": "compare",
+   "lang": "fr",
+   "q": "Quelle est la différence entre le MBA et le mastère professionnel en comptabilité de l'ISB ?",
+   "expect": [
+    "(?i)anglais",
+    "(?i)compta"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h17",
+   "cat": "compare",
+   "lang": "en",
+   "q": "How is IIT different from ISB?",
+   "expect": [
+    "IIT",
+    "ISB"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h18",
+   "cat": "compare",
+   "lang": "derja",
+   "q": "شنوة الفرق بين IIT و ISB؟",
+   "expect": [
+    "IIT",
+    "ISB"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h19",
+   "cat": "compare",
+   "lang": "arabizi",
+   "q": "chnowa el far9 bin licence mecatronique w licence management industriel ?",
+   "expect": [
+    "(?i)m[ée]catron",
+    "(?i)management"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h20",
+   "cat": "orient",
+   "lang": "fr",
+   "q": "J'ai un bac technique et j'adore la robotique. Quelle formation me conseilles-tu ?",
+   "expect": [
+    "(?i)m[ée]catroni"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h21",
+   "cat": "orient",
+   "lang": "derja",
+   "q": "عندي باك اقتصاد ونحب نخدم بالداتا، شنوة تنصحني؟",
+   "expect": [
+    "(?i)business intelligence|ذكاء الأعمال"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h22",
+   "cat": "orient",
+   "lang": "en",
+   "q": "I have a bachelor in accounting and want to specialise further. What do you suggest?",
+   "expect": [
+    "(?i)account|compta"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h23",
+   "cat": "orient",
+   "lang": "arabizi",
+   "q": "nheb nekhdem f usine intelligente ba3d el licence, chnowa nkammel ?",
+   "expect": [
+    "(?i)4\\.0|mast[eè]re"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h24",
+   "cat": "orient",
+   "lang": "fr",
+   "q": "Je ne sais pas quoi choisir comme études.",
+   "expect": [
+    "\\?"
+   ],
+   "refuse": false
+  },
+  {
+   "id": "h25",
+   "cat": "impossible",
+   "lang": "fr",
+   "q": "Quel est le taux de réussite au MBA l'an dernier ?",
+   "expect": [],
+   "refuse": true
+  },
+  {
+   "id": "h26",
+   "cat": "impossible",
+   "lang": "derja",
+   "q": "فما مبيت جامعي في IIT وقداش الكرا؟",
+   "expect": [],
+   "refuse": true
+  },
+  {
+   "id": "h27",
+   "cat": "impossible",
+   "lang": "en",
+   "q": "What is the average salary of mechatronics graduates?",
+   "expect": [],
+   "refuse": true
+  },
+  {
+   "id": "h28",
+   "cat": "impossible",
+   "lang": "arabizi",
+   "q": "fama formation mta3 tayaran (pilote) 3andkom ?",
+   "expect": [],
+   "refuse": true
+  }
+ ]
+}

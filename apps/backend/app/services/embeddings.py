@@ -36,12 +36,14 @@ class OllamaEmbedder:
         timeout_seconds: float,
         dimension: int = EMBEDDING_DIMENSION,
         transport: httpx.BaseTransport | None = None,
+        keep_alive: str | None = None,
     ) -> None:
         self.model = model
         self._batch_size = batch_size
         self._dimension = dimension
         # One client for the embedder's life: a new connection costs 0.4 s, 2.3 s on Windows when
         # "localhost" tries IPv6 first, against ~25 ms for an embedding on a kept-alive connection.
+        self._keep_alive = keep_alive  # Ollama unloads an idle model after 5 min otherwise
         self._client = httpx.Client(
             base_url=base_url,
             timeout=httpx.Timeout(timeout_seconds, connect=min(5.0, timeout_seconds)),
@@ -54,15 +56,17 @@ class OllamaEmbedder:
             vectors.extend(self._embed_batch(self._client, list(batch)))
         return vectors
 
+    def _body(self, batch: list[str]) -> dict:
+        body = {"model": self.model, "input": batch, "truncate": True}
+        return body | {"keep_alive": self._keep_alive} if self._keep_alive else body
+
     def close(self) -> None:
         self._client.close()
 
     def _embed_batch(self, client: httpx.Client, batch: list[str]) -> list[list[float]]:
         for attempt in range(len(RETRY_DELAYS) + 1):
             try:
-                response = client.post(
-                    "/api/embed", json={"model": self.model, "input": batch, "truncate": True}
-                )
+                response = client.post("/api/embed", json=self._body(batch))
                 if response.status_code < 500 and response.status_code != 404:
                     break
                 hint = f" (modèle « {self.model} » absent ?)" if response.status_code == 404 else ""

@@ -12,6 +12,10 @@ def test_migrations_go_down_and_up_again(alembic_config: Config) -> None:
         assert inspect(engine).get_table_names() == ["alembic_version"]
 
         command.upgrade(alembic_config, "head")
-        assert len(inspect(engine).get_table_names()) == 28  # 27 tables + alembic_version
+        assert len(inspect(engine).get_table_names()) == 29  # 28 tables + alembic_version
     finally:
         engine.dispose()
+
+
+def test_models_and_migrations_agree(alembic_config: Config) -> None:
+    command.check(alembic_config)  # raises when a model differs from the migrated schema

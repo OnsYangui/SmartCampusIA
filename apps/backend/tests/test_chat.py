@@ -10,6 +10,7 @@ import pytest
 from app.core.config import Settings
 from app.schemas.chat import ChatTurn
 from app.services import chat as chat_service
+from app.services.replies import GREETING
 from tests.indexing_support import FakeEmbedder
 
 
@@ -174,11 +175,11 @@ def test_reply_rejects_invalid_ollama_payloads(
         asyncio.run(chat_service.reply(settings, "Question", []))
 
 
-def test_chat_api_returns_generated_answer(api, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_greeting_is_answered_without_the_model(api, monkeypatch: pytest.MonkeyPatch) -> None:
     chat_route = chat_route_module()
 
     async def generated_answer(*_: Any) -> str:
-        return "Bonjour, comment puis-je vous aider ?"
+        raise AssertionError("a greeting needs neither search nor model")
 
     monkeypatch.setattr(chat_route, "reply", generated_answer)
     session = api.post("/api/v1/sessions")
@@ -191,9 +192,9 @@ def test_chat_api_returns_generated_answer(api, monkeypatch: pytest.MonkeyPatch)
     assert session.status_code == 201
     assert response.status_code == 200
     assert response.json() == {
-        "message": "Bonjour, comment puis-je vous aider ?",
+        "message": GREETING["fr"],
         "model": "qwen3.5:4b",
-        "status": "no_evidence",
+        "status": "smalltalk",
         "sources": [],
         "citations": [],
         "passages": [],
@@ -213,7 +214,7 @@ def test_chat_api_sends_recent_session_context(api, monkeypatch: pytest.MonkeyPa
     ) -> str:
         received.append((message, history, summary))
         return (
-            "Première réponse"
+            "De quelle licence parlez-vous ?"
             if len(received) == 1
             else "Je ne peux pas vérifier sa durée officielle. Consultez l'établissement."
         )
@@ -237,7 +238,7 @@ def test_chat_api_sends_recent_session_context(api, monkeypatch: pytest.MonkeyPa
         "Et sa durée ?",
         [
             ChatTurn(role="user", content="Je cherche une licence."),
-            ChatTurn(role="assistant", content="Première réponse"),
+            ChatTurn(role="assistant", content="De quelle licence parlez-vous ?"),
         ],
         None,
     )
@@ -287,7 +288,9 @@ def test_chat_api_returns_uncertainty_for_unverified_administrative_facts(
     )
 
     assert response.status_code == 200
-    assert "Je ne peux pas vérifier" in response.json()["message"]
+    # The refusal shown is ours (T11), in the language of the question.
+    assert response.json()["status"] == "no_evidence"
+    assert response.json()["message"].startswith("Je n'ai trouvé aucune information officielle")
     assert client.request is not None
     system_prompt = client.request["json"]["messages"][0]["content"]
     assert "Never present admission rules" in system_prompt
@@ -312,7 +315,7 @@ def test_chat_api_maps_ollama_connection_errors_and_timeouts(
 
     response = api.post(
         "/api/v1/chat",
-        json={"conversation_id": conversation_id, "message": "Bonjour"},
+        json={"conversation_id": conversation_id, "message": "Quel bac pour le génie civil ?"},
     )
 
     assert response.status_code == status_code
@@ -423,13 +426,17 @@ def test_chat_api_returns_checked_citations_and_records_them(
     conversation_id = api.post("/api/v1/sessions").json()["id"]
     response = api.post(
         "/api/v1/chat",
-        json={"conversation_id": conversation_id, "message": "Procédure d'admission ?"},
+        json={
+            "conversation_id": conversation_id,
+            "message": "Procédure d'admission en informatique ?",
+        },
     )
 
     body = response.json()
     assert response.status_code == 200
     assert body["status"] == "answered"
-    assert body["message"] == "Par concours sur dossier puis entretien [1]."
+    # A general procedure page for a named programme: the answer says where it comes from.
+    assert body["message"].startswith("Par concours sur dossier puis entretien [1].\n")
     assert body["citations"] == [
         {
             "number": 1,
@@ -439,10 +446,12 @@ def test_chat_api_returns_checked_citations_and_records_them(
             "page_number": 1,
             "section_title": "1. Procédure d'admission",
             "source_url": "https://iit.tn/test/procedure-et-frais-dinscription/",
+            "document_url": None,
         }
     ]
     assert body["sources"] == [
         {
+            "number": 1,
             "label": "Procédure d'admission, v2, p. 1",
             "href": "https://iit.tn/test/procedure-et-frais-dinscription/",
         }
@@ -461,3 +470,52 @@ def test_chat_api_returns_checked_citations_and_records_them(
         .all()
     )
     assert stored == [fragment]
+
+
+def test_a_cited_pdf_links_to_its_exact_version(
+    api, conn, catalog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from tests.factories import insert
+    from tests.indexing_support import fake_vector
+
+    user = insert(conn, "users", email="pdf@test.tn", password_hash="x", role="admin")
+    document = insert(
+        conn,
+        "documents",
+        institution_id=catalog["iit"],
+        title="Guide",
+        source_type="pdf",
+        source_uri=f"{catalog['iit']}/guide-v4.pdf",
+        content_hash="e" * 64,
+        uploaded_by=user,
+        version=3,
+    )
+    insert(
+        conn,
+        "document_fragments",
+        document_id=document,
+        institution_id=catalog["iit"],
+        document_version=3,
+        position=0,
+        page_number=2,
+        content="Inscription en ligne.",
+        embedding=str(fake_vector("inscription en ligne")),
+        is_current=True,
+    )
+
+    async def grounded(*_: Any) -> str:
+        return json.dumps({"answer": "En ligne [1].", "citations": [1], "grounded": True})
+
+    monkeypatch.setattr(chat_route_module(), "reply", grounded)
+    conversation_id = api.post("/api/v1/sessions").json()["id"]
+    body = api.post(
+        "/api/v1/chat",
+        json={"conversation_id": conversation_id, "message": "Inscription en ligne ?"},
+    ).json()
+
+    link = f"/api/v1/sources/{document}/versions/3/file"  # the cited version, not the latest file
+    assert body["citations"][0]["source_url"] is None  # never the server path of the PDF
+    assert body["citations"][0]["document_url"] == link
+    assert body["sources"] == [{"number": 1, "label": "Guide, v3, p. 2", "href": link}]

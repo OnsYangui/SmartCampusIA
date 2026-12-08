@@ -77,7 +77,7 @@ def test_an_ungrounded_reply_is_kept_without_citation_markers() -> None:
     result = parse_answer(content, [passage()], "Bonjour")
 
     assert (result.status, result.message) == (
-        "no_evidence",
+        "smalltalk",
         "Bonjour ! Je n'ai pas cette information.",
     )
 
@@ -85,7 +85,7 @@ def test_an_ungrounded_reply_is_kept_without_citation_markers() -> None:
 def test_a_reply_that_is_not_json_is_kept_as_an_ungrounded_message() -> None:
     result = parse_answer("À quelle formation pensez-vous ?", [passage()], "C'est combien ?")
 
-    assert (result.status, result.message) == ("no_evidence", "À quelle formation pensez-vous ?")
+    assert (result.status, result.message) == ("clarification", "À quelle formation pensez-vous ?")
 
 
 @pytest.mark.parametrize(
@@ -94,7 +94,7 @@ def test_a_reply_that_is_not_json_is_kept_as_an_ungrounded_message() -> None:
         ("Quels sont les frais ?", "fr"),
         ("What are the fees for the bachelor?", "en"),
         ("ما هي معاليم التسجيل؟", "ar"),
-        ("شنوة الباك اللي يلزمني؟", "ar"),
+        ("شنوة الباك اللي يلزمني؟", "derja"),
         ("9addech les frais mta3 el licence ?", "arabizi"),
     ],
 )
@@ -207,3 +207,49 @@ def test_archived_documents_never_reach_the_model(conn, corpus, monkeypatch) -> 
 
     assert result.passages == []
     assert "Baccalauréat" not in context
+
+
+# Conversational retrieval
+@pytest.mark.parametrize(
+    ("question", "follows"),
+    [
+        ("Et pour l'ISB ?", True),
+        ("And for the engineering cycle?", True),
+        ("w el licence info ?", True),
+        ("والليسانس؟", True),
+        ("Et quel est le but de cet entretien ?", True),
+        ("Is it accredited?", True),
+        ("Frais ?", True),
+        ("Quelles filières d'ingénieur propose l'IIT ?", False),
+        ("What jobs can computer engineering graduates get?", False),
+        ("وين يقع المعهد؟", False),
+    ],
+)
+def test_follow_ups_are_searched_with_the_previous_question(question: str, follows: bool) -> None:
+    from app.schemas.chat import ChatTurn
+
+    history = [
+        ChatTurn(role="user", content="Quel bac pour la prépa ?"),
+        ChatTurn(role="assistant", content="Un bac scientifique [1]."),
+    ]
+
+    expected = "Quel bac pour la prépa ?" if follows else None
+    assert answering.previous_question(question, history) == expected
+    assert answering.previous_question(question, []) is None  # nothing to lean on
+
+
+def test_a_follow_up_vector_leans_on_the_previous_question_without_replacing_it() -> None:
+    from app.schemas.chat import ChatTurn
+
+    history = [ChatTurn(role="user", content="Quel bac pour la prépa ?")]
+    embed = FakeEmbedder()
+
+    vector = answering.query_vector(embed, "Et pour l'ISB ?", history)
+
+    current, previous = fake_vector("Et pour l'ISB ?"), fake_vector("Quel bac pour la prépa ?")
+    mixed = [c + answering.HISTORY_WEIGHT * p for c, p in zip(current, previous, strict=True)]
+    norm = sum(x * x for x in mixed) ** 0.5
+    assert vector == pytest.approx([x / norm for x in mixed])
+    assert embed.calls == [["Et pour l'ISB ?", "Quel bac pour la prépa ?"]]  # one call
+    standalone = answering.query_vector(embed, "Quelles filières d'ingénieur ?", history)
+    assert standalone == pytest.approx(fake_vector("Quelles filières d'ingénieur ?"))

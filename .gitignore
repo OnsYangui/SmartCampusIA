@@ -47,3 +47,5 @@ tmp/
 *.egg-info/
 # Fichiers des documents officiels (SA-42) : jamais versionnés
 apps/backend/storage/
+# Essais locaux du benchmark LLM
+apps/backend/bench/results/

@@ -4,6 +4,7 @@ ollama pull bge-m3 && ollama pull qwen3.5:4b   # then these tests run with the s
 """
 
 import asyncio
+import re
 import shutil
 import uuid
 from dataclasses import replace
@@ -11,7 +12,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from sqlalchemy import Connection
+from sqlalchemy import Connection, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -85,7 +86,63 @@ def test_an_answerable_question_cites_the_right_official_section(indexed) -> Non
 
 
 def test_an_amount_the_documents_do_not_give_is_not_invented(indexed) -> None:
-    result = ask(indexed, "Combien coûte exactement la première année de licence à l'IIT ?")
+    result = ask(
+        indexed, "Combien coûte exactement la première année du cycle préparatoire à l'IIT ?"
+    )
 
-    assert result.status == "no_evidence"
-    assert not any(ch.isdigit() for ch in result.message.replace("5%", "").replace("5 %", ""))
+    # Either a refusal, or a cited reply giving only the 5 % increase the documents state.
+    stated = re.sub(r"\[\d+\]|5\s?%", "", result.message)
+    assert result.status in ("no_evidence", "answered")
+    assert not any(ch.isdigit() for ch in stated)
+
+
+ZERZOUR = "Le club de robotique Zerzour se réunit chaque jeudi à 17 heures en salle B12."
+
+
+def test_the_real_model_only_learns_what_was_published(conn: Connection, indexed) -> None:
+    session, model = indexed
+    institution = insert(conn, "institutions", code="ZRZ", name="Zerzour")
+    user = insert(conn, "users", email="zerzour@test.tn", password_hash="x", role="admin")
+    document = insert(
+        conn,
+        "documents",
+        institution_id=institution,
+        title="Club de robotique Zerzour",
+        source_type="pdf",
+        source_uri=f"{institution}/zerzour.pdf",
+        content_hash="f" * 64,
+        uploaded_by=user,
+        version=1,
+        review_state="pending",
+        review_basis=None,
+    )
+    insert(
+        conn,
+        "document_fragments",
+        document_id=document,
+        institution_id=institution,
+        document_version=1,
+        position=0,
+        content=ZERZOUR,
+        embedding=str(model([ZERZOUR])[0]),
+        is_current=True,
+    )
+    question = "Quand se réunit le club de robotique Zerzour ?"
+
+    def learnt(assignment: str) -> bool:
+        conn.execute(text(f"UPDATE documents SET {assignment} WHERE id = :d"), {"d": document})
+        result = ask(indexed, question)
+        cited = any(c.document_id == document for c in result.citations)
+        told = "B12" in result.message or "jeudi" in result.message.lower()
+        assert cited == told, result.message
+        return told
+
+    published = "review_state = 'published', review_basis = 'admin', published_version = 1"
+    assert not learnt("review_state = 'pending'")
+    assert not learnt("review_state = 'approved'")
+    assert not learnt("review_state = 'rejected'")
+    assert learnt(published)
+    assert learnt("review_state = 'pending'")  # a replacement under review hides nothing
+    assert not learnt("valid_until = CURRENT_DATE - 1")
+    assert not learnt("valid_until = NULL, valid_from = CURRENT_DATE + 1")
+    assert not learnt("valid_from = NULL, status = 'archived'")

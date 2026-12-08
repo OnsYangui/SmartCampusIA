@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  Activity,
   CalendarClock,
   FileText,
   Globe,
@@ -27,6 +28,12 @@ const NAV: NavItem[] = [
     href: "/dashboard",
     label: "Tableau de bord",
     icon: LayoutDashboard,
+    roles: ["academic_manager", "admin"],
+  },
+  {
+    href: "/dashboard/assistant",
+    label: "Suivi de l'assistant",
+    icon: Activity,
     roles: ["academic_manager", "admin"],
   },
   {

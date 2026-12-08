@@ -78,8 +78,21 @@ $PostgresDatabase = (& docker @ComposeArgs exec -T db printenv POSTGRES_DB | Out
 $TestDatabase = $PostgresDatabase + "_test"
 $Revision = (& docker @ComposeArgs exec -T db psql -U $PostgresUser -d $TestDatabase `
     -tAc "SELECT version_num FROM alembic_version" | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $Revision -ne "0011") {
-    throw "Expected Alembic revision 0011 in the test database, got '$Revision'"
+if ($LASTEXITCODE -ne 0) {
+    throw "Cannot read the Alembic revision of the test database"
+}
+Push-Location $Backend
+try {
+    $Heads = @(& uv run alembic heads | ForEach-Object { ($_ -split ' ')[0] })
+    $HeadsExitCode = $LASTEXITCODE
+} finally {
+    Pop-Location
+}
+if ($HeadsExitCode -ne 0 -or $Heads.Count -ne 1) {
+    throw "Expected exactly one Alembic head, got '$($Heads -join ', ')'"
+}
+if ($Revision -ne $Heads[0]) {
+    throw "Expected Alembic revision $($Heads[0]) in the test database, got '$Revision'"
 }
 
 $PermissionSql = "SELECT has_schema_privilege('smartcampus_owner', 'public', 'CREATE')" +

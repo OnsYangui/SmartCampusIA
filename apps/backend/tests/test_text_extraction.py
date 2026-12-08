@@ -66,3 +66,23 @@ def test_normalize_cleans_what_breaks_search_and_prompts() -> None:
     raw = "ﺍﻟﺘﺴﺠﻴﻞ ﬁlière infor-\nmatique\x00‮  fin\r\n\n\n\nsuite"
 
     assert normalize(raw) == "التسجيل filière informatique fin\n\nsuite"
+
+
+@pytest.mark.parametrize(
+    ("wrapped", "expected"),
+    [
+        ("dept.genie-\ncivil@iit.ens.tn", "dept.genie-civil@iit.ens.tn"),
+        ("https://isb.tn/droit-\nprive/", "https://isb.tn/droit-prive/"),
+        ("Technico-\nCommercial", "Technico-Commercial"),
+        ("socio-\néconomique", "socio-économique"),
+        ("2025-\n2026", "2025-2026"),
+        ("infor-\nmatique", "informatique"),
+    ],
+)
+def test_a_line_break_does_not_remove_a_meaningful_hyphen(wrapped: str, expected: str) -> None:
+    assert normalize(wrapped) == expected
+
+
+def test_a_browser_pdf_keeps_every_hyphen_it_wraps_on() -> None:
+    # Chrome never hyphenates words itself: its line-end hyphens belong to the text.
+    assert normalize("après-\nvente", soft_hyphens=False) == "après-vente"

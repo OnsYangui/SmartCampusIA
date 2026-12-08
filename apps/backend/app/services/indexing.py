@@ -158,11 +158,28 @@ def _publish(
     )
     if document is None or document.status != "active":
         raise SyncAbandoned("Document archivé pendant l'indexation")
-    session.execute(
-        update(DocumentFragment)
-        .where(DocumentFragment.document_id == document.id, DocumentFragment.is_current)
-        .values(is_current=False)
+    # A new text does not replace the published one before it is published itself. The same file
+    # indexed again (model change) is the same content, and takes its place at once.
+    served = session.scalar(
+        select(DocumentSync.source_uri)
+        .where(
+            DocumentSync.document_id == document.id,
+            DocumentSync.document_version == document.published_version,
+        )
+        .limit(1)
     )
+    # An unrecorded path (before migration 0012) means the document's own file.
+    waits = document.published_version is not None and (
+        (sync.source_uri or document.source_uri) != (served or document.source_uri)
+    )
+    if not waits:
+        session.execute(
+            update(DocumentFragment)
+            .where(DocumentFragment.document_id == document.id, DocumentFragment.is_current)
+            .values(is_current=False)
+        )
+        if document.published_version is not None or document.review_state == "published":
+            document.published_version = sync.document_version
     session.execute(
         insert(DocumentFragment),
         [
@@ -176,7 +193,7 @@ def _publish(
                 "section_title": chunk.section_title,
                 "content": chunk.content,
                 "embedding": vector,
-                "is_current": True,
+                "is_current": not waits,
             }
             for chunk, vector in zip(chunks, vectors, strict=True)
         ],
@@ -207,7 +224,7 @@ def index_sync(
     sync_id, version, token = sync.id, sync.document_version, sync.started_at
     document = session.get(Document, sync.document_id)
     assert document is not None  # foreign key
-    path = config.documents_dir / document.source_uri
+    path = config.documents_dir / (sync.source_uri or document.source_uri)
     known = _reusable_vectors(session, document.id, document.version, embed.model)
     sync.embedding_model = embed.model  # the model really used, for the model-change rule
     session.commit()  # no transaction stays open during the slow part
@@ -304,7 +321,12 @@ def queue_reindex(session: Session, embedding_model: str, mode: Requeue = "all")
     queued = 0
     for document in documents:
         last = session.execute(
-            select(DocumentSync.status, DocumentSync.document_version, DocumentSync.embedding_model)
+            select(
+                DocumentSync.status,
+                DocumentSync.document_version,
+                DocumentSync.embedding_model,
+                DocumentSync.source_uri,
+            )
             .where(DocumentSync.document_id == document.id)
             .order_by(DocumentSync.document_version.desc(), DocumentSync.created_at.desc())
             .limit(1)
@@ -320,6 +342,10 @@ def queue_reindex(session: Session, embedding_model: str, mode: Requeue = "all")
                 trigger_type="update"
                 if mode == "failed"
                 else ("upload" if last is None else "model_change"),
+                # A web page's address is not a file: its last collected PDF is indexed again.
+                source_uri=document.source_uri
+                if document.source_type == "pdf" or last is None
+                else last.source_uri,
                 status="pending",
                 embedding_model=embedding_model,
             )

@@ -56,4 +56,51 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
+
+  e2e:
+    # Real Next server, API, PostgreSQL and Chrome; the language model is faked, so no GPU.
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql+psycopg://smartcampus_app:ci_app_test@localhost:5433/smartcampus
+      MIGRATION_DATABASE_URL: postgresql+psycopg://smartcampus_owner:ci_owner_test@localhost:5433/smartcampus
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: smartcampus
+          POSTGRES_PASSWORD: ci_superuser_test
+          POSTGRES_DB: smartcampus
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U smartcampus" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Roles, test database and pgvector
+        working-directory: infra/postgres/init
+        env:
+          PGPASSWORD: ci_superuser_test
+        run: >-
+          psql -h localhost -p 5433 -U smartcampus -d smartcampus
+          -v owner_password=ci_owner_test -v app_password=ci_app_test
+          -v readonly_password=ci_readonly_test -v app_db=smartcampus -f roles.psql
+      - uses: astral-sh/setup-uv@v5
+      - name: Schema of the test database
+        working-directory: apps/backend
+        env:
+          MIGRATION_DATABASE_URL: postgresql+psycopg://smartcampus_owner:ci_owner_test@localhost:5433/smartcampus_test
+        run: uv sync --locked && uv run alembic upgrade head
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # the browser tests use the built-in WebSocket
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - name: Browser tests
+        working-directory: apps/frontend
+        env:
+          API_INTERNAL_URL: http://127.0.0.1:8000
+        run: npm ci && npm run build && npm run test:e2e

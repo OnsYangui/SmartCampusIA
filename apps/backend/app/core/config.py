@@ -29,9 +29,24 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3.5:4b"
     ollama_timeout_seconds: float = Field(default=90, gt=0)
-    ollama_temperature: float = Field(default=0.3, ge=0, le=2)
+    ollama_temperature: float = Field(default=0.0, ge=0, le=2)  # factual, repeatable
+    ollama_num_ctx: int = Field(default=4096, ge=1024)  # prompt + answer window, in tokens
+    # T14 : une génération à la fois sur une carte de 6 Go, file courte au-delà.
+    llm_max_concurrent: int = Field(default=1, ge=1)
+    llm_max_queue: int = Field(default=8, ge=0)
+    llm_queue_timeout_seconds: float = Field(default=45, gt=0)
+    claim_verification: bool = True  # each sentence of an answer is checked against its source
+    ollama_keep_alive: str = "30m"  # how long Ollama keeps the model loaded after a question
 
     # SA-25 / SA-26 : sessions visiteurs et mémoire temporaire de la conversation
+    # Requêtes par minute (T07). Le plafond global tient même si l'adresse est falsifiée.
+    rate_limit_sessions_per_ip: int = 10
+    rate_limit_sessions_global: int = 60
+    rate_limit_chat_per_session: int = 10
+    rate_limit_chat_per_ip: int = 30
+    rate_limit_chat_global: int = 60
+    rate_limit_login_per_ip: int = 10
+    rate_limit_login_per_account: int = 5
     session_cookie_name: str = "sc_session"
     session_idle_ttl_minutes: int = 60 * 24  # expire après 24 h d'inactivité
     session_max_lifetime_days: int = 7  # durée de vie maximale, même si le visiteur reste actif
