@@ -1,8 +1,8 @@
 // A very small Chrome DevTools client, so the browser tests need no extra dependency.
 import { spawn } from "node:child_process"
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 
 const CHROME =
   process.env.CHROME_PATH ??
@@ -114,6 +114,7 @@ export async function openBrowser(base) {
     },
     async shot(file) {
       const { result } = await send("Page.captureScreenshot", { format: "png" })
+      mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, Buffer.from(result.data, "base64"))
     },
     async close() {
