@@ -4,15 +4,12 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "node server.mjs --dev",
+    "dev": "next dev",
     "build": "next build",
-    "start": "node server.mjs",
+    "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "test:e2e": "node e2e/run.mjs",
-    "test:journeys": "node e2e/journeys.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test lib/citations.test.mjs lib/chat-i18n.test.mjs lib/client-address.test.mjs lib/sse.test.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

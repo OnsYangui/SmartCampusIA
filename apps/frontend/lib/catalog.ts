@@ -4,7 +4,7 @@ export type ProgramSummary = {
   id: string
   code: string
   name: string
-  type: "licence" | "prepa" | "ingenieur" | "mastere" | "autre"
+  type: "licence" | "prepa" | "ingenieur" | "autre"
   field: string | null
   duration_years: number
   institution: { id: string; code: string; name: string }

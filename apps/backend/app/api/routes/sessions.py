@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy import select, update
 
-from app.api.rate_limit import limit_sessions
 from app.api.security import PrincipalDep
 from app.api.visitor import VisitorDep
 from app.core.config import Settings, get_settings
@@ -39,7 +38,7 @@ class LinkOut(BaseModel):
     conversation_id: uuid.UUID
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_sessions)])
+@router.post("", status_code=status.HTTP_201_CREATED)
 def create_session(response: Response, db: SessionDep, settings: SettingsDep) -> SessionOut:
     """Ouvre une session : pose le cookie HttpOnly et renvoie l'identifiant de conversation."""
     token, visitor, conversation = open_session(db)

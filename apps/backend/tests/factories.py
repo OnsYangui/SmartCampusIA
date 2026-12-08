@@ -9,10 +9,6 @@ UNKNOWN_ID = "00000000-0000-0000-0000-000000000000"
 
 
 def insert(conn: Connection, table: str, **values: Any) -> uuid.UUID:
-    if table == "documents":  # tests mean a published document unless they say otherwise
-        values = {"review_state": "published", "review_basis": "admin"} | values
-        if values["review_state"] == "published":
-            values = {"published_version": values.get("version") or 1} | values
     columns = ", ".join(values)
     params = ", ".join(f":{name}" for name in values)
     return conn.execute(

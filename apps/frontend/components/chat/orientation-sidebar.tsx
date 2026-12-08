@@ -17,13 +17,12 @@ import { useChat } from "@/components/chat/chat-provider"
 import { useI18n } from "@/components/i18n-provider"
 import { cn } from "@/lib/utils"
 
-// Same order as the suggestions of every translation.
-const QUICK_ICONS: ComponentType<{ className?: string }>[] = [
-  CircleHelp,
-  BookOpenText,
-  FileText,
-  FileText,
-]
+const quickIcon: Record<string, ComponentType<{ className?: string }>> = {
+  "Conditions d'admission": CircleHelp,
+  "Formations disponibles": BookOpenText,
+  "Frais de scolarité": FileText,
+  "Documents requis": FileText,
+}
 
 export function OrientationSidebar({
   collapsed,
@@ -41,9 +40,9 @@ export function OrientationSidebar({
 
   return (
     <aside
-      aria-label={t.chat.navLabel}
+      aria-label="Navigation de l’assistant"
       className={cn(
-        "relative flex h-full w-[21rem] shrink-0 flex-col overflow-x-hidden overflow-y-auto border-e border-border/80 bg-card/90 shadow-[12px_0_36px_-30px_rgb(10_35_66/35%)] backdrop-blur-sm transition-[width] duration-300 motion-reduce:transition-none",
+        "relative flex h-full w-[21rem] shrink-0 flex-col overflow-y-auto border-e border-border/80 bg-card/90 shadow-[12px_0_36px_-30px_rgb(10_35_66/35%)] backdrop-blur-sm transition-[width] duration-300 motion-reduce:transition-none",
         collapsed && "w-0 border-e-0",
         className
       )}
@@ -57,13 +56,13 @@ export function OrientationSidebar({
             className="flex min-h-12 flex-1 items-center gap-3 rounded-2xl bg-primary/10 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55"
           >
             <Plus className="size-5" aria-hidden="true" />
-            {t.chat.newConversation}
+            Nouvelle conversation
           </button>
           <button
             type="button"
             onClick={onToggle}
             className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
-            aria-label={t.chat.collapse}
+            aria-label="Réduire le panneau latéral"
           >
             <PanelLeftClose className="size-5" aria-hidden="true" />
           </button>
@@ -74,7 +73,7 @@ export function OrientationSidebar({
             id="conversations-heading"
             className="px-2 text-sm font-semibold text-muted-foreground"
           >
-            {t.chat.history}
+            Mes conversations
           </h2>
           {hasConversation ? (
             <div className="mt-2 rounded-xl bg-muted/65 px-3 py-3 text-sm text-foreground">
@@ -83,7 +82,7 @@ export function OrientationSidebar({
                   className="size-4 text-primary"
                   aria-hidden="true"
                 />
-                {t.chat.current}
+                Conversation en cours
               </div>
               <p className="mt-1 truncate ps-6 text-xs text-muted-foreground">
                 {messages.at(-1)?.content}
@@ -91,7 +90,7 @@ export function OrientationSidebar({
             </div>
           ) : (
             <p className="mt-2 px-2 text-sm leading-6 text-muted-foreground">
-              {t.chat.historyEmpty}
+              Votre conversation apparaîtra ici.
             </p>
           )}
         </section>
@@ -107,12 +106,12 @@ export function OrientationSidebar({
         <div className="flex items-center gap-2 px-2">
           <Sparkles className="size-5 text-ochre" aria-hidden="true" />
           <h2 id="quick-heading" className="font-heading text-lg font-semibold">
-            {t.chat.quick}
+            Suggestions rapides
           </h2>
         </div>
         <ul className="mt-4 grid gap-2">
           {t.chat.suggestions.map((suggestion, index) => {
-            const Icon = QUICK_ICONS[index] ?? CircleHelp
+            const Icon = quickIcon[suggestion.label] ?? CircleHelp
             return (
               <motion.li
                 key={suggestion.label}

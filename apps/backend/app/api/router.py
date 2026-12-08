@@ -1,16 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import (
-    auth,
-    catalog,
-    catalog_admin,
-    chat,
-    documents,
-    health,
-    sessions,
-    sources,
-    stats,
-)
+from app.api.routes import auth, catalog, catalog_admin, chat, documents, health, sessions
 from app.core.config import get_settings
 
 api_v1_router = APIRouter(prefix=get_settings().api_v1_prefix)
@@ -20,7 +10,4 @@ api_v1_router.include_router(catalog.router)
 api_v1_router.include_router(catalog_admin.router)
 api_v1_router.include_router(sessions.router)
 api_v1_router.include_router(chat.router)
-api_v1_router.include_router(chat.stream_router)
 api_v1_router.include_router(documents.router)
-api_v1_router.include_router(sources.router)
-api_v1_router.include_router(stats.router)

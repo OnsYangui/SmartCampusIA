@@ -30,10 +30,8 @@ from app.models.people import (
     StateTransition,
     User,
 )
-from app.models.traces import ChatTrace
 
 __all__ = [
-    "ChatTrace",
     "AdmissionCampaign",
     "Application",
     "Appointment",
