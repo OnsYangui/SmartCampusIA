@@ -1,9 +1,10 @@
-"""SA-46 — Search in the indexed official documents (hybrid search of SA-4).
+"""SA-46 — Search in the indexed official documents (dense search in production).
 
 Two rankings over the current fragments of active documents only: cosine distance on the bge-m3
 vectors (HNSW index) and keyword match on the 'simple' tsvector (GIN index), which catches the
 exact terms, names and Arabizi spellings the model may miss. They are fused by reciprocal rank
-(RRF), so no score scale has to be tuned. A program filter keeps the fragments that concern the
+(RRF); the keyword weight is 0 since the benchmarks, so only the vector ranking counts.
+A program filter keeps the fragments that concern the
 whole institution. Retrieved text is untrusted data: `render_context` frames it for a prompt.
 
 Both rankings are MATERIALIZED and carry the returned columns: inlined, a wrong row estimate made
@@ -18,7 +19,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 RRF_K = 60  # usual constant of reciprocal rank fusion
-KEYWORD_WEIGHT = 1.0  # share of the keyword ranking in the fusion (the vector one weighs 1)
+# Share of the keyword ranking in the fusion (the vector one weighs 1). 0 since the 138-question
+# benchmark (6 documents): on the held-out questions, vector only ranks the answer first 72/86
+# times against 56/86 at 1.0, in every language, because frequent words ("IIT", "admission",
+# "القبول") pulled unrelated fragments up. Kept as a parameter for the experiments.
+KEYWORD_WEIGHT = 0.0
 RANK_WEIGHTS = [0.1, 0.2, 0.4, 1.0]  # ts_rank_cd weights of D, C, B, A (title = A, text = D)
 PREFIX_MIN = 4  # words at least this long also match as prefixes
 
@@ -45,6 +50,7 @@ WITH vector AS MATERIALIZED (
            row_number() OVER (ORDER BY f.embedding <=> CAST(:embedding AS vector)) AS rank
     FROM document_fragments f
     WHERE f.is_current
+      AND f.document_id IN (SELECT id FROM documents WHERE published_version IS NOT NULL)
       AND (CAST(:institution AS uuid) IS NULL OR f.institution_id = :institution)
       AND (CAST(:program AS uuid) IS NULL OR f.program_id = :program OR f.program_id IS NULL)
     ORDER BY f.embedding <=> CAST(:embedding AS vector)
@@ -83,8 +89,12 @@ SELECT h.id, h.document_id, d.title, h.document_version, h.page_number, h.sectio
 FROM hits h
 JOIN documents d ON d.id = h.document_id
 WHERE d.status = 'active'
+  AND d.published_version IS NOT NULL
+  AND (d.valid_from IS NULL OR d.valid_from <= CURRENT_DATE)
+  AND (d.valid_until IS NULL OR d.valid_until >= CURRENT_DATE)
 GROUP BY h.id, h.document_id, d.title, d.source_type, d.source_uri, h.document_version,
          h.page_number, h.section_title, h.content, h.position
+HAVING sum(h.share) > 0  -- a keyword-only hit counts for nothing while its weight is 0
 ORDER BY score DESC, h.document_id, h.position
 LIMIT :limit
 """)
@@ -92,8 +102,8 @@ LIMIT :limit
 
 @dataclass(frozen=True)
 class Passage:
-    fragment_id: uuid.UUID
-    document_id: uuid.UUID
+    fragment_id: uuid.UUID | None  # None for a catalogue record
+    document_id: uuid.UUID | None
     document_title: str
     document_version: int
     page_number: int | None

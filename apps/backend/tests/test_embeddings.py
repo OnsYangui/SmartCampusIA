@@ -107,3 +107,20 @@ def test_a_model_not_pulled_is_temporary_and_named() -> None:
 def test_a_refused_request_is_permanent() -> None:
     with pytest.raises(EmbeddingError, match="400"):
         client(lambda request: httpx.Response(400, json={"error": "bad"}))(["a"])
+
+
+def test_keep_alive_is_sent_when_configured() -> None:
+    requests: list[dict] = []
+    embedder = OllamaEmbedder(
+        "http://ollama.test",
+        "bge-m3",
+        batch_size=3,
+        timeout_seconds=5,
+        dimension=4,
+        transport=httpx.MockTransport(answering(requests=requests)),
+        keep_alive="30m",
+    )
+
+    embedder(["a"])
+
+    assert requests[0]["keep_alive"] == "30m"

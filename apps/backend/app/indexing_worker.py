@@ -43,6 +43,7 @@ def embedder(settings: Settings) -> OllamaEmbedder:
         settings.embedding_model,
         batch_size=settings.embedding_batch_size,
         timeout_seconds=settings.embedding_timeout_seconds,
+        keep_alive=settings.ollama_keep_alive,
     )
 
 

@@ -93,3 +93,11 @@ def test_a_latin_code_inside_arabic_text_is_not_a_heading() -> None:
     [chunk] = chunk_pages([page], max_chars=500, overlap=50)
 
     assert chunk.section_title is None
+
+
+def test_a_value_written_as_a_heading_with_nothing_under_it_is_kept() -> None:
+    page = PageText(1, "1. 74 248 222\n2. 70 282 610\n3. Adresse\nRoute de Tunis\n4. Taux : 100%")
+
+    text = " ".join(f"{c.section_title} {c.content}" for c in chunk_pages([page], 1200, 150))
+
+    assert all(v in text for v in ("74 248 222", "70 282 610", "Route de Tunis", "Taux : 100%"))

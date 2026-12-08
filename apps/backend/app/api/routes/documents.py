@@ -19,13 +19,14 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.responses import FileResponse
 
 from app import indexing_worker
 from app.api.pagination import Page, PageDep
 from app.api.security import CatalogManagerDep, SettingsDep, require_catalog_manager
 from app.core.db import SessionDep
 from app.models import Document
-from app.schemas.documents import DocumentOut, DocumentUpdate
+from app.schemas.documents import DocumentOut, DocumentReview, DocumentUpdate
 from app.services import documents as service
 from app.services.document_storage import InvalidDocumentError
 from app.services.documents import DocumentFilters, StorageConfig
@@ -119,7 +120,11 @@ def update_document(
     session: SessionDep, principal: CatalogManagerDep, document: DocumentDep, body: DocumentUpdate
 ) -> DocumentOut:
     try:
-        updated = service.update_document(session, principal, document, body.title, body.program_id)
+        optional = {"valid_from", "valid_until", "review_due", "owner"}
+        extra = body.model_dump(include=optional & body.model_fields_set)
+        updated = service.update_document(
+            session, principal, document, body.title, body.program_id, extra
+        )
     except InvalidDocumentError as error:
         raise _unprocessable(error) from None
     return DocumentOut.model_validate(updated)
@@ -144,8 +149,47 @@ def publish_new_version(
     return DocumentOut.model_validate(updated)
 
 
+@router.post("/{document_id}/review")
+def review_document(
+    session: SessionDep, principal: CatalogManagerDep, document: DocumentDep, body: DocumentReview
+) -> DocumentOut:
+    """Approve, publish, reject, or record the institution's confirmation."""
+    try:
+        updated = service.review_document(
+            session,
+            principal,
+            document,
+            body.action,
+            reason=body.reason,
+            confirmed_by=body.confirmed_by,
+        )
+    except InvalidDocumentError as error:
+        raise _unprocessable(error) from None
+    return DocumentOut.model_validate(updated)
+
+
+@router.get("/{document_id}/file")
+def read_for_review(
+    session: SessionDep, settings: SettingsDep, document: DocumentDep
+) -> FileResponse:
+    """The indexed PDF of the current version, for the staff who review it."""
+    found = service.indexed_file(
+        session, settings.documents_dir, document.id, document.version, staff=True
+    )
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aucune version indexée à relire")
+    return FileResponse(
+        found[0],
+        media_type="application/pdf",
+        content_disposition_type="inline",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"},
+    )
+
+
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
-def archive_document(session: SessionDep, document: DocumentDep) -> Response:
+def archive_document(
+    session: SessionDep, principal: CatalogManagerDep, document: DocumentDep
+) -> Response:
     """Archives the document (status = archived); it is never physically deleted (SA-14)."""
-    service.archive_document(session, document)
+    service.archive_document(session, principal, document)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

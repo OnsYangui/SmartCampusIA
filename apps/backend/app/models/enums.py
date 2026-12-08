@@ -8,7 +8,7 @@ def _enum(name: str, *values: str) -> Enum:
 
 
 # SA-12
-program_type = _enum("program_type", "licence", "prepa", "ingenieur", "autre")
+program_type = _enum("program_type", "licence", "prepa", "ingenieur", "mastere", "autre")
 campaign_status = _enum("campaign_status", "draft", "open", "closed")
 # SA-21: only published, currently valid fees and admission conditions reach candidates.
 publication_status = _enum("publication_status", "draft", "published", "archived")

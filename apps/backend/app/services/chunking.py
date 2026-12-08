@@ -24,6 +24,9 @@ _RTL_NUMBERED = re.compile(r"^(?:(?P<latin>[^؀-ۿ\s]+) )?[.)] (?P<title>.*[؀-�
 _SENTENCE_END = re.compile(r"(?<=[.!?;؟؛])\s+")
 _NOISE = re.compile(r"^[\W\d_]*$")  # page numbers, rules, lone bullets
 MAX_HEADING_CHARS = 120
+# A phone, e-mail, rate or price: a heading saying one must not vanish when nothing follows it.
+_VALUE = re.compile(r"@|\d\s?(?:%|€|DT\b)|(?<!\d)\d{2}[ .]\d{2,3}[ .]\d{2,3}")
+_NUMBERING = re.compile(r"^\d{1,2}[.)] ")
 
 
 @dataclass(frozen=True)
@@ -58,7 +61,7 @@ def _blocks(text: str) -> Iterator[tuple[str, str]]:
     for paragraph in text.split("\n\n"):
         lines: list[str] = []
         for line in paragraph.split("\n"):
-            if _NOISE.match(line):
+            if _NOISE.match(line) and not _VALUE.search(line):
                 continue
             if heading := _heading(line):
                 if lines:
@@ -109,6 +112,12 @@ def _tail(text: str, overlap: int) -> str:
 def chunk_pages(pages: Sequence[PageText], max_chars: int, overlap: int) -> list[Chunk]:
     chunks: list[Chunk] = []
     section: str | None = None
+    bare = False  # the current heading has no text under it yet
+    orphans: list[str] = []  # values of such headings, kept for the next text
+
+    def orphan(heading: str | None) -> None:
+        if heading and _VALUE.search(heading):
+            orphans.append(_NUMBERING.sub("", heading))
 
     for page in pages:
         current = ""
@@ -116,8 +125,14 @@ def chunk_pages(pages: Sequence[PageText], max_chars: int, overlap: int) -> list
             if kind == "heading":
                 if current:
                     chunks.append(Chunk(len(chunks), page.number, section, current))
-                current, section = "", block[:255]
+                if bare:
+                    orphan(section)
+                current, section, bare = "", block[:255], True
                 continue
+            bare = False
+            if orphans:
+                block = " ".join([*orphans, block])
+                orphans.clear()
             # Room for the overlap and its separator, so a fragment never exceeds max_chars.
             for piece in _pieces(block, max_chars - overlap - 1):
                 if current and len(current) + 1 + len(piece) > max_chars:
@@ -126,4 +141,8 @@ def chunk_pages(pages: Sequence[PageText], max_chars: int, overlap: int) -> list
                 current = f"{current} {piece}" if current else piece
         if current:
             chunks.append(Chunk(len(chunks), page.number, section, current))
+    if bare:
+        orphan(section)
+    if orphans:
+        chunks.append(Chunk(len(chunks), pages[-1].number, None, " ".join(orphans)))
     return chunks
