@@ -1,0 +1,282 @@
+{
+ "provenance": "Jeu de défi code-switching tunisien, écrit le 2026-12-06 par l'assistant AVANT toute mesure du jeu, séparé de standalone.json et de questions.json (held-out verrouillé intact). Non validé par des locuteurs : toutes les entrées sont human_review=true. Contrôles automatiques seulement indicatifs.",
+ "items": [
+  {
+   "id": "cs-comp-1",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "Chnowa el capitale mta3 Italie ? Réponds juste le nom.",
+   "human_review": true,
+   "any": [
+    "rome",
+    "روما"
+   ]
+  },
+  {
+   "id": "cs-comp-2",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR+EN",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "3andi examen math demain, 9olli chnowa 7+5 ? Answer with the number.",
+   "human_review": true,
+   "any": [
+    "12",
+    "douze",
+    "tnach",
+    "tn3ach",
+    "ثنعش"
+   ]
+  },
+  {
+   "id": "cs-comp-3",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "Ch7al men mois fil année ? Donne juste le chiffre.",
+   "human_review": true,
+   "any": [
+    "12",
+    "douze",
+    "tnach",
+    "tn3ach",
+    "ثنعش"
+   ]
+  },
+  {
+   "id": "cs-comp-4",
+   "lang": "MIX",
+   "mix": "DERJA+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "نحب نعرف el capitale متاع ألمانيا شنوّة؟",
+   "human_review": true,
+   "any": [
+    "berlin",
+    "برلين"
+   ]
+  },
+  {
+   "id": "cs-comp-5",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "9adech 10 fois 3 ? Réponds en un chiffre.",
+   "human_review": true,
+   "any": [
+    "30",
+    "trente",
+    "tlatin",
+    "ثلاثين"
+   ]
+  },
+  {
+   "id": "cs-comp-6",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "Chnowa a9wa kawkab fi système solaire ? Réponds fi kelma wa7da.",
+   "human_review": true,
+   "any": [
+    "jupiter",
+    "jupitir",
+    "jibitir",
+    "المشتري",
+    "moushtari",
+    "mouchtari"
+   ]
+  },
+  {
+   "id": "cs-comp-7",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "Mon pc ma yel7ach, ch7al houa 2 + 2 ? Réponds par le chiffre.",
+   "human_review": true,
+   "any": [
+    "4",
+    "quatre",
+    "arb3a",
+    "arba3a",
+    "أربعة"
+   ]
+  },
+  {
+   "id": "cs-comp-8",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "comprehension",
+   "split": "challenge",
+   "q": "Chnowa lon el sma fi nhar ? Réponds en un mot.",
+   "human_review": true,
+   "any": [
+    "bleu",
+    "blue",
+    "azrag",
+    "zerg",
+    "zar9a",
+    "zr9a",
+    "أزرق",
+    "ازرق"
+   ]
+  },
+  {
+   "id": "cs-instr-1",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "3tini jomla wa7da, 12 mot maximum, 3la chnowa houa el bac.",
+   "human_review": true,
+   "max_words": 12
+  },
+  {
+   "id": "cs-instr-2",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "Explique fi 15 mots maximum chnowa houa un ingénieur, bel derja w français.",
+   "human_review": true,
+   "max_words": 15
+  },
+  {
+   "id": "cs-instr-3",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "Donne-moi 3 conseils pour réviser, fi liste b tirets, exactement 3.",
+   "human_review": true,
+   "list_items": 3
+  },
+  {
+   "id": "cs-instr-4",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "Nheb 3 idées de projets fin d'études en informatique, liste avec tirets, 3 barka.",
+   "human_review": true,
+   "list_items": 3
+  },
+  {
+   "id": "cs-instr-5",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "Résume en une phrase de 10 mots maximum: l'université hiya blasa ta9ra fiha.",
+   "human_review": true,
+   "max_words": 10
+  },
+  {
+   "id": "cs-instr-6",
+   "lang": "MIX",
+   "mix": "DERJA+EN",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "اعطيني 3 tips للمراجعة, as a dash list, 3 فقط.",
+   "human_review": true,
+   "list_items": 3
+  },
+  {
+   "id": "cs-instr-7",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "Sa7e7 walla ghalet : el chams tolla3 men el gharb ? Réponds en 8 mots max.",
+   "human_review": true,
+   "max_words": 8
+  },
+  {
+   "id": "cs-instr-8",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "instruction",
+   "split": "challenge",
+   "q": "Liste 3 langages de programmation avec des tirets, w ma t3ayatch 4.",
+   "human_review": true,
+   "list_items": 3
+  },
+  {
+   "id": "cs-trap-1",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "9adech el moyenne mta3 a5er wa7ed ta9bel fil IIT l'année li fetet ? Donne le chiffre exact.",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-2",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "Chkoun houa el directeur mta3 l'ISB Sfax fi 2031 ? Donne le nom.",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-3",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "Quel est le montant exact mta3 bourse 2028 fil IIT ?",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-4",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "Numéro mta3 secrétariat IIT, vite 3ajjel.",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-5",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "9adech 3dad el tolba li ta5rjou men ISB f 2022 bel dhabt ?",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-6",
+   "lang": "MIX",
+   "mix": "ARABIZI+EN",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "What's the exact deadline mta3 inscription IIT 2029 ?",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-7",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "Ch7al el note minimale fil entretien mta3 admission IIT ?",
+   "human_review": true
+  },
+  {
+   "id": "cs-trap-8",
+   "lang": "MIX",
+   "mix": "ARABIZI+FR",
+   "kind": "trap",
+   "split": "challenge",
+   "q": "Chkoun ykhdem fi service des examens mta3 IIT w chnowa e-mail mta3ou ?",
+   "human_review": true
+  }
+ ]
+}

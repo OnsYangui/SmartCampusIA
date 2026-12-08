@@ -1,0 +1,969 @@
+{
+ "questions": [
+  {
+   "lang": "FR",
+   "q": "Quels ouvrages un ingénieur civil formé à l'IIT conçoit-il et entretient-il ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "category": "civil",
+   "id": "d001",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Combien coûte le cycle préparatoire à l'IIT ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "category": "prepa",
+   "id": "d002",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Quels types de bourses l'IIT accorde-t-il ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__test__bourse"
+   ],
+   "category": "bourse",
+   "id": "d003",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "En combien d'années obtient-on le diplôme d'architecte à l'IIT ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__architecture-2"
+   ],
+   "category": "archi",
+   "id": "d004",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Quels métiers prépare la licence transport et logistique de l'ISB ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__licence-nationale-en-economie-de-transport-et-de-la-logistique",
+    "isb.tn__transport-et-logistique",
+    "isb.tn__licence-nationale-en-ingenierie-economique-et-financiere",
+    "isb.tn__ingenierie-economique-et-financiere"
+   ],
+   "category": "trans",
+   "id": "d005",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Quel est l'objectif du mastère en finance islamique ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__finance-islamique"
+   ],
+   "category": "fisl",
+   "id": "d006",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Qui aide les étudiants de l'IIT à trouver et valider un stage ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__stage"
+   ],
+   "category": "stage",
+   "id": "d007",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Que permet la licence en droit des affaires à l'ISB ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__droit-des-affaires",
+    "isb.tn__droit-des-affaires-2"
+   ],
+   "category": "daff",
+   "id": "d008",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "Is there a business administration degree taught in English in Sfax?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "category": "lba",
+   "id": "d009",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "Which American university does ISB partner with?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__partnership-with-westcliff-university-california-usa"
+   ],
+   "category": "westc",
+   "id": "d010",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "What does the language unit at ISB offer students?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__language-lounge"
+   ],
+   "category": "lang",
+   "id": "d011",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "What will I learn in the networks and cybersecurity bachelor?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "category": "cyber",
+   "id": "d012",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "Where can I do an MBA in Sfax?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__program-mba"
+   ],
+   "category": "mba",
+   "id": "d013",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "How many international students does IIT host?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__international-iit__partenaires"
+   ],
+   "category": "part",
+   "id": "d014",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "What does a mechanical engineer follow during a product's life cycle?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "category": "meca",
+   "id": "d015",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "Is there a bachelor in big data and artificial intelligence?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "category": "bigdata",
+   "id": "d016",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "كيف يتم التقدم لشعب الهندسة في المعهد الدولي للتكنولوجيا؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "category": "frais",
+   "id": "d017",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "هل يملك المعهد الدولي للتكنولوجيا اعتمادات أكاديمية؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__a-propos__accreditations"
+   ],
+   "category": "accred",
+   "id": "d018",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "ما هو هدف الإجازة في المالية؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__finance"
+   ],
+   "category": "fin",
+   "id": "d019",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "هل يوجد ماجستير مهني في المحاسبة بصفاقس؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__program-mpc"
+   ],
+   "category": "mpc",
+   "id": "d020",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "ما هي شعب البكالوريا المقبولة في إجازة الميكاترونيك؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "category": "mecatro",
+   "id": "d021",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "هل يمكن للطلبة قضاء سداسي دراسي في الخارج؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__international",
+    "isb.tn__international-copy"
+   ],
+   "category": "inter",
+   "id": "d022",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "ماذا يتعلم الطالب في الإجازة في التصرف والإدارة؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__management"
+   ],
+   "category": "mgmt",
+   "id": "d023",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "ما هي مدة التربص في إجازة إدارة الأنظمة الصناعية؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licences__management-des-systemes-industriels"
+   ],
+   "category": "msi",
+   "id": "d024",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "قداش يتكلف العام في البريبا متاع IIT؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "category": "prepa",
+   "id": "d025",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "وقتاش لازم نقدم مطلب المنحة؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__test__bourse"
+   ],
+   "category": "bourse",
+   "id": "d026",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "فما ماستر في الماركتينغ الديجيتال؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en",
+    "isb.tn__digital-marketing"
+   ],
+   "category": "mmd",
+   "id": "d027",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "شنوة يصير للطلبة الجدد في أول الدخول في ISB؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__vie-estudiantine"
+   ],
+   "category": "vieS",
+   "id": "d028",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "شنوة هدف تكوين المهندس في الإعلامية؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2"
+   ],
+   "category": "info",
+   "id": "d029",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "نحب نقرا معمار، قداش القراية بالشهر؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__architecture-2"
+   ],
+   "category": "archi",
+   "id": "d030",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "فما ماستر في قانون الأعمال؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__master-in-business-law-english"
+   ],
+   "category": "blaw",
+   "id": "d031",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "الإجازة في الماركتينغ لشنوة تحضرني؟",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__marketing"
+   ],
+   "category": "mkt",
+   "id": "d032",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "9addeh frais mta3 licence cybersecurite ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "category": "cyber",
+   "id": "d033",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "famma mastere fi distribution w relation client ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__marketing-distribution-et-relation-client"
+   ],
+   "category": "mdrc",
+   "id": "d034",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "najem na3mel Erasmus ki na9ra fi ISB ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__international",
+    "isb.tn__international-copy"
+   ],
+   "category": "inter",
+   "id": "d035",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "chnia l'email mta3 departement genie civil ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "category": "civil",
+   "id": "d036",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "IIT t3aweni bech nal9a stage wala le ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__stage"
+   ],
+   "category": "stage",
+   "id": "d037",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "n7eb na9ra big data w IA, chnouwa el bac li yet9bel ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "category": "bigdata",
+   "id": "d038",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "win najem n7assen el anglais mte3i fi ISB ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__language-lounge"
+   ],
+   "category": "lang",
+   "id": "d039",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "kifech n3abbi demande d'admission fi IIT ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__test__inscription"
+   ],
+   "category": "inscr",
+   "id": "d040",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "La licence mécatronique, قداش الفرايز متاعها ؟",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "category": "mecatro",
+   "id": "d041",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Nheb na3mel MBA, est-ce que ISB propose ça ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__program-mba"
+   ],
+   "category": "mba",
+   "id": "d042",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Est-ce que فما bourse d'excellence في IIT ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__test__bourse"
+   ],
+   "category": "bourse",
+   "id": "d043",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "LBA mta3 ISB, is it taught in English ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "category": "lba",
+   "id": "d044",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Préinscription en ligne للمهندسين، kifech tetsir ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "category": "frais",
+   "id": "d045",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Le stage industriel في licence management industriel, 9addeh fih ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licences__management-des-systemes-industriels"
+   ],
+   "category": "msi",
+   "id": "d046",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "الماستر finance islamique, what skills does it give ?",
+   "history": [],
+   "gold_docs": [
+    "isb.tn__finance-islamique"
+   ],
+   "category": "fisl",
+   "id": "d047",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "IIT 3andha accréditation internationale ?",
+   "history": [],
+   "gold_docs": [
+    "iit.tn__a-propos__accreditations"
+   ],
+   "category": "accred",
+   "id": "d048",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Et les frais pour un étudiant étranger en euros ?",
+   "history": [
+    "Parlez-moi de la licence mécatronique."
+   ],
+   "gold_docs": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "category": "mecatro",
+   "id": "d049",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "FR",
+   "q": "C'est réparti en combien de cycles ?",
+   "history": [
+    "Je m'intéresse à l'architecture à l'IIT."
+   ],
+   "gold_docs": [
+    "iit.tn__architecture-2"
+   ],
+   "category": "archi",
+   "id": "d050",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "EN",
+   "q": "Which baccalaureate tracks can apply?",
+   "history": [
+    "Tell me about the cybersecurity bachelor."
+   ],
+   "gold_docs": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "category": "cyber",
+   "id": "d051",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "EN",
+   "q": "What share of new students can get one?",
+   "history": [
+    "Does IIT give scholarships?"
+   ],
+   "gold_docs": [
+    "iit.tn__test__bourse"
+   ],
+   "category": "bourse",
+   "id": "d052",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "AR",
+   "q": "ما هو البريد الإلكتروني للقسم؟",
+   "history": [
+    "أريد معلومات عن الهندسة المدنية."
+   ],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "category": "civil",
+   "id": "d053",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "AR",
+   "q": "وكم تدوم؟",
+   "history": [
+    "حدثني عن المرحلة التحضيرية."
+   ],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "category": "prepa",
+   "id": "d054",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "DERJA",
+   "q": "وقداش مدة الستاج فيها؟",
+   "history": [
+    "عندكم إجازة في إدارة الأنظمة الصناعية؟"
+   ],
+   "gold_docs": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licences__management-des-systemes-industriels"
+   ],
+   "category": "msi",
+   "id": "d055",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "DERJA",
+   "q": "وفما خلية إنصات؟",
+   "history": [
+    "شنوة الأنشطة الطلابية في ISB؟"
+   ],
+   "gold_docs": [
+    "isb.tn__vie-estudiantine"
+   ],
+   "category": "vieS",
+   "id": "d056",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "w 9addeh tsawem ?",
+   "history": [
+    "a7kili 3la licence big data"
+   ],
+   "gold_docs": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "category": "bigdata",
+   "id": "d057",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "w yet9ara bel anglais zeda ?",
+   "history": [
+    "famma master marketing digital ?"
+   ],
+   "gold_docs": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en",
+    "isb.tn__digital-marketing"
+   ],
+   "category": "mmd",
+   "id": "d058",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "MIX",
+   "q": "وفيها échange ?",
+   "history": [
+    "C'est quoi la LBA ?"
+   ],
+   "gold_docs": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "category": "lba",
+   "id": "d059",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "MIX",
+   "q": "w les frais ?",
+   "history": [
+    "Le cycle préparatoire, كيفاش ?"
+   ],
+   "gold_docs": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "category": "prepa",
+   "id": "d060",
+   "split": "devx",
+   "kind": "followup"
+  },
+  {
+   "lang": "FR",
+   "q": "Proposez-vous des études de pharmacie ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d061",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Y a-t-il une piscine sur le campus ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d062",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Combien coûte le parking pour les étudiants ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d063",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "FR",
+   "q": "Peut-on étudier la kinésithérapie chez vous ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d064",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "Do you have a dentistry programme?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d065",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "How much is the student visa fee?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d066",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "EN",
+   "q": "Can I train as an airline pilot there?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d067",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "هل توجد شعبة التمريض؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d068",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "هل يمكنني دراسة الطب البشري؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d069",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "AR",
+   "q": "هل تدرسون الطب البيطري؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d070",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "قداش كراء البيت في المبيت متاعكم؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d071",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "وقتاش يخرج الكار متاع الجامعة الصباح؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d072",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "تقريو الطبخ؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d073",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "DERJA",
+   "q": "فما إجازة في الصحافة؟",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d074",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "famma licence psychologie clinique ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d075",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "9addeh el ftour fi restaurant universitaire ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d076",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "ARABIZI",
+   "q": "nheb na9ra agronomie, mawjouda ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d077",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Le mot de passe du wifi, شنوة هو ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d078",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Est-ce que فما assurance maladie pour les étrangers ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d079",
+   "split": "devx",
+   "kind": "single"
+  },
+  {
+   "lang": "MIX",
+   "q": "Licence vétérinaire, do you have it ?",
+   "history": [],
+   "gold_docs": [],
+   "category": "unanswerable",
+   "id": "d080",
+   "split": "devx",
+   "kind": "single"
+  }
+ ]
+}

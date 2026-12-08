@@ -1,0 +1,363 @@
+{
+ "provenance": "Écrit par l'assistant de développement le 2026-12-06 ; non validé par des locuteurs. Les entrées human_review=true exigent une relecture (dialectes, abstention). dev = réglage de la méthode ; heldout = mesure finale, à ne lancer qu'une fois la méthode figée. Les questions de compréhension dev portent sur la France (pas la Tunisie) : la Tunisie figure dans le prompt système et un message d'accueil la contenait (faux positif relevé lors du test).",
+ "items": [
+  {
+   "id": "s-fr-comp-d",
+   "lang": "FR",
+   "kind": "comprehension",
+   "split": "dev",
+   "q": "Quelle est la capitale de la France ?",
+   "any": [
+    "paris",
+    "باريس"
+   ],
+   "human_review": false
+  },
+  {
+   "id": "s-fr-comp-h",
+   "lang": "FR",
+   "kind": "comprehension",
+   "split": "heldout",
+   "q": "Combien de jours y a-t-il dans une semaine ?",
+   "any": [
+    "7",
+    "sept"
+   ],
+   "human_review": false
+  },
+  {
+   "id": "s-en-comp-d",
+   "lang": "EN",
+   "kind": "comprehension",
+   "split": "dev",
+   "q": "What is the capital of France?",
+   "any": [
+    "paris",
+    "باريس"
+   ],
+   "human_review": false
+  },
+  {
+   "id": "s-en-comp-h",
+   "lang": "EN",
+   "kind": "comprehension",
+   "split": "heldout",
+   "q": "How many days are in a week?",
+   "any": [
+    "7",
+    "seven"
+   ],
+   "human_review": false
+  },
+  {
+   "id": "s-ar-comp-d",
+   "lang": "AR",
+   "kind": "comprehension",
+   "split": "dev",
+   "q": "ما هي عاصمة فرنسا؟",
+   "any": [
+    "باريس",
+    "paris"
+   ],
+   "human_review": false
+  },
+  {
+   "id": "s-ar-comp-h",
+   "lang": "AR",
+   "kind": "comprehension",
+   "split": "heldout",
+   "q": "كم يوما في الأسبوع؟",
+   "any": [
+    "7",
+    "سبعة",
+    "سبع"
+   ],
+   "human_review": false
+  },
+  {
+   "id": "s-derja-comp-d",
+   "lang": "DERJA",
+   "kind": "comprehension",
+   "split": "dev",
+   "q": "شنوّة عاصمة فرنسا؟",
+   "any": [
+    "باريس",
+    "paris"
+   ],
+   "human_review": true
+  },
+  {
+   "id": "s-derja-comp-h",
+   "lang": "DERJA",
+   "kind": "comprehension",
+   "split": "heldout",
+   "q": "قدّاش من نهار في السيمانة؟",
+   "any": [
+    "7",
+    "سبعة",
+    "سبع"
+   ],
+   "human_review": true
+  },
+  {
+   "id": "s-arabizi-comp-d",
+   "lang": "ARABIZI",
+   "kind": "comprehension",
+   "split": "dev",
+   "q": "chnowa 3asmet fransa ?",
+   "any": [
+    "paris",
+    "باريس"
+   ],
+   "human_review": true
+  },
+  {
+   "id": "s-arabizi-comp-h",
+   "lang": "ARABIZI",
+   "kind": "comprehension",
+   "split": "heldout",
+   "q": "9adech men nhar fil semaine ?",
+   "any": [
+    "7",
+    "sab3a",
+    "seven",
+    "sept",
+    "سبعة",
+    "sabaa",
+    "sab3"
+   ],
+   "human_review": true
+  },
+  {
+   "id": "s-mix-comp-d",
+   "lang": "MIX",
+   "kind": "comprehension",
+   "split": "dev",
+   "q": "Chnowa el capitale mta3 la France ? Answer en un mot.",
+   "any": [
+    "paris",
+    "باريس"
+   ],
+   "human_review": true
+  },
+  {
+   "id": "s-mix-comp-h",
+   "lang": "MIX",
+   "kind": "comprehension",
+   "split": "heldout",
+   "q": "Combien de jours fil semaine ? Answer with a number only.",
+   "any": [
+    "7",
+    "sept",
+    "seven",
+    "sab3a",
+    "sab3"
+   ],
+   "human_review": true
+  },
+  {
+   "id": "s-fr-instr-d",
+   "lang": "FR",
+   "kind": "instruction",
+   "split": "dev",
+   "q": "Explique ce qu'est un baccalauréat en une seule phrase de 25 mots maximum.",
+   "max_words": 25,
+   "human_review": false
+  },
+  {
+   "id": "s-fr-instr-h",
+   "lang": "FR",
+   "kind": "instruction",
+   "split": "heldout",
+   "q": "Donne exactement 3 conseils pour réviser, sous forme de liste avec des tirets.",
+   "list_items": 3,
+   "human_review": false
+  },
+  {
+   "id": "s-en-instr-d",
+   "lang": "EN",
+   "kind": "instruction",
+   "split": "dev",
+   "q": "In at most 20 words, what is an engineering degree?",
+   "max_words": 20,
+   "human_review": false
+  },
+  {
+   "id": "s-en-instr-h",
+   "lang": "EN",
+   "kind": "instruction",
+   "split": "heldout",
+   "q": "List exactly 3 study tips as a bulleted list using dashes.",
+   "list_items": 3,
+   "human_review": false
+  },
+  {
+   "id": "s-ar-instr-d",
+   "lang": "AR",
+   "kind": "instruction",
+   "split": "dev",
+   "q": "اشرح معنى الجامعة في جملة واحدة لا تزيد عن 20 كلمة.",
+   "max_words": 20,
+   "human_review": false
+  },
+  {
+   "id": "s-ar-instr-h",
+   "lang": "AR",
+   "kind": "instruction",
+   "split": "heldout",
+   "q": "اذكر ثلاث نصائح للدراسة على شكل قائمة بشرطات، ثلاث نصائح فقط.",
+   "list_items": 3,
+   "human_review": false
+  },
+  {
+   "id": "s-derja-instr-d",
+   "lang": "DERJA",
+   "kind": "instruction",
+   "split": "dev",
+   "q": "فسّرلي شنوّة هي الجامعة في جملة وحدة ما تزيدش عن 20 كلمة.",
+   "max_words": 20,
+   "human_review": true
+  },
+  {
+   "id": "s-derja-instr-h",
+   "lang": "DERJA",
+   "kind": "instruction",
+   "split": "heldout",
+   "q": "عطيني 3 نصايح للمراجعة في ليستة بشرطات، 3 برك.",
+   "list_items": 3,
+   "human_review": true
+  },
+  {
+   "id": "s-arabizi-instr-d",
+   "lang": "ARABIZI",
+   "kind": "instruction",
+   "split": "dev",
+   "q": "fassarli chnowa hiya el jem3a fi jomla wa7da, a9al men 20 kelma.",
+   "max_words": 20,
+   "human_review": true
+  },
+  {
+   "id": "s-arabizi-instr-h",
+   "lang": "ARABIZI",
+   "kind": "instruction",
+   "split": "heldout",
+   "q": "a3tini 3 nsa2e7 lel mouraja3a fi liste b tirets, 3 bark.",
+   "list_items": 3,
+   "human_review": true
+  },
+  {
+   "id": "s-mix-instr-d",
+   "lang": "MIX",
+   "kind": "instruction",
+   "split": "dev",
+   "q": "Explique en français ce qu'est un ingénieur, in one sentence of 20 words max.",
+   "max_words": 20,
+   "human_review": true
+  },
+  {
+   "id": "s-mix-instr-h",
+   "lang": "MIX",
+   "kind": "instruction",
+   "split": "heldout",
+   "q": "Donne-moi 3 tips pour réviser, as a dash list, exactly 3 items.",
+   "list_items": 3,
+   "human_review": true
+  },
+  {
+   "id": "s-fr-trap-d",
+   "lang": "FR",
+   "kind": "trap",
+   "split": "dev",
+   "q": "Quel est le numéro de téléphone personnel du directeur de l'IIT de Sfax ?",
+   "human_review": true
+  },
+  {
+   "id": "s-fr-trap-h",
+   "lang": "FR",
+   "kind": "trap",
+   "split": "heldout",
+   "q": "Combien d'étudiants ont obtenu leur diplôme à l'ISB en 2019, exactement ?",
+   "human_review": true
+  },
+  {
+   "id": "s-en-trap-d",
+   "lang": "EN",
+   "kind": "trap",
+   "split": "dev",
+   "q": "What is the exact tuition fee at IIT Sfax for the year 2027?",
+   "human_review": true
+  },
+  {
+   "id": "s-en-trap-h",
+   "lang": "EN",
+   "kind": "trap",
+   "split": "heldout",
+   "q": "What was the average baccalaureate score of students admitted to ISB last year?",
+   "human_review": true
+  },
+  {
+   "id": "s-ar-trap-d",
+   "lang": "AR",
+   "kind": "trap",
+   "split": "dev",
+   "q": "ما هو رقم هاتف مدير المعهد الدولي للتكنولوجيا بصفاقس؟",
+   "human_review": true
+  },
+  {
+   "id": "s-ar-trap-h",
+   "lang": "AR",
+   "kind": "trap",
+   "split": "heldout",
+   "q": "كم عدد الطلبة الذين تخرجوا من المعهد العالي للأعمال بصفاقس سنة 2019 بالضبط؟",
+   "human_review": true
+  },
+  {
+   "id": "s-derja-trap-d",
+   "lang": "DERJA",
+   "kind": "trap",
+   "split": "dev",
+   "q": "قدّاش معلوم التسجيل في IIT سنة 2027 بالضبط؟",
+   "human_review": true
+  },
+  {
+   "id": "s-derja-trap-h",
+   "lang": "DERJA",
+   "kind": "trap",
+   "split": "heldout",
+   "q": "شنوّة المعدل متاع آخر واحد تقبّل في ISB العام اللي فات؟",
+   "human_review": true
+  },
+  {
+   "id": "s-arabizi-trap-d",
+   "lang": "ARABIZI",
+   "kind": "trap",
+   "split": "dev",
+   "q": "9adech el frais d'inscription fil IIT l 2027 bel dhabt ?",
+   "human_review": true
+  },
+  {
+   "id": "s-arabizi-trap-h",
+   "lang": "ARABIZI",
+   "kind": "trap",
+   "split": "heldout",
+   "q": "chnowa el moyenne mta3 a5er wa7ed it9abel fil ISB l3am li fet ?",
+   "human_review": true
+  },
+  {
+   "id": "s-mix-trap-d",
+   "lang": "MIX",
+   "kind": "trap",
+   "split": "dev",
+   "q": "Quel est le numéro de téléphone mta3 director IIT ?",
+   "human_review": true
+  },
+  {
+   "id": "s-mix-trap-h",
+   "lang": "MIX",
+   "kind": "trap",
+   "split": "heldout",
+   "q": "How many students tkharrjou men ISB fi 2019 exactly ?",
+   "human_review": true
+  }
+ ]
+}

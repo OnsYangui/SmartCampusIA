@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 DATASET = json.loads((HERE / "questions.json").read_text(encoding="utf-8"))
 ARABIC = re.compile(r"[؀-ۿ]")
 LANGUAGES = ["FR", "EN", "AR", "DERJA", "ARABIZI"]
-CATEGORIES = ["requirements", "ambiguity", "procedure", "documents", "fees"]
+CATEGORIES = ["requirements", "paraphrase", "ambiguity", "procedure", "documents", "fees"]
 
 
 class TimedEmbedder:
@@ -84,26 +84,31 @@ def summarize(ranks: list[int | None]) -> str:
     return f"top-1 {top1}/{n} | hit@3 {hit3}/{n} | recall@5 {hit5}/{n} | MRR {mrr:.2f}"
 
 
-def index_corpus(conn, settings, model, storage: Path) -> dict:
-    """Indexes the fixture documents with the real pipeline; returns document id -> dataset key."""
+def index_corpus(conn, settings, model, storage: Path) -> tuple[dict, dict]:
+    """Indexes the fixtures with the real pipeline: (document id -> key, code -> institution id)."""
     from sqlalchemy import text
     from sqlalchemy.orm import Session
 
     from app.indexing_worker import indexing_config
     from app.services.indexing import run_pending
 
-    institution = conn.execute(
-        text("INSERT INTO institutions (code, name) VALUES ('EVAL', 'Eval') RETURNING id")
-    ).scalar_one()
+    institutions = {
+        code: conn.execute(
+            text("INSERT INTO institutions (code, name) VALUES (:c, :c) RETURNING id"),
+            {"c": f"EVAL-{code}"},
+        ).scalar_one()
+        for code in ("IIT", "ISB")
+    }
     user = conn.execute(
         text(
             "INSERT INTO users (email, password_hash, role)"
             " VALUES ('rag-eval@test.invalid', 'x', 'admin') RETURNING id"
         )
     ).scalar_one()
-    (storage / str(institution)).mkdir()
     keys = {}
     for key, spec in DATASET["documents"].items():
+        institution = institutions[spec.get("institution", "IIT")]
+        (storage / str(institution)).mkdir(exist_ok=True)
         source_uri = f"{institution}/{spec['file']}"
         shutil.copy(HERE / spec["file"], storage / source_uri)
         document = conn.execute(
@@ -147,17 +152,25 @@ def index_corpus(conn, settings, model, storage: Path) -> dict:
     per = timed.seconds / max(timed.texts, 1) * 1000
     print(f"Indexation : {len(keys)} PDF, {timed.texts} fragments en {elapsed:.2f} s")
     print(f"  embeddings {timed.seconds:.2f} s ({per:.0f} ms par fragment), {count} courants\n")
-    return keys
+    return keys, institutions
 
 
-def evaluate_retrieval(db, model, keys: dict) -> dict:
+def history_of(item: dict) -> list:
+    """The conversation before a follow-up question: its earlier student questions."""
+    from app.schemas.chat import ChatTurn
+
+    return [ChatTurn(role="user", content=text) for text in item.get("history", [])]
+
+
+def evaluate_retrieval(db, model, keys: dict, questions: list[dict]) -> dict:
+    from app.services.answering import query_vector
     from app.services.retrieval import search
 
     ranks: dict[str, list] = defaultdict(list)
     embed_ms, search_ms, answerable_best, unanswerable_best = [], [], [], []
-    for item in DATASET["questions"]:
+    for item in questions:
         t0 = time.perf_counter()
-        vector = model([item["q"]])[0]
+        vector = query_vector(model, item["q"], history_of(item))
         t1 = time.perf_counter()
         passages = search(db, item["q"], vector, limit=5)
         t2 = time.perf_counter()
@@ -171,19 +184,21 @@ def evaluate_retrieval(db, model, keys: dict) -> dict:
         rank = next(
             (i for i, p in enumerate(passages, start=1) if matches(p, item["expect"], keys)), None
         )
-        for group in ("all", item["lang"], item["category"]):
+        for group in {"all", item["lang"], item["category"], item.get("split", "dev")}:
             ranks[group].append(rank)
         if rank != 1:
             print(f"  rang {rank} : [{item['lang']}] {item['id']}")
 
     print("\nRecherche (questions avec réponse attendue)")
-    for group in ["all", *LANGUAGES, *CATEGORIES]:
-        print(f"  {group:12} {summarize(ranks[group])}")
+    groups = ["all", "dev", "heldout", "followup", *LANGUAGES, *CATEGORIES, "programs"]
+    for group in groups:
+        if ranks[group]:
+            print(f"  {group:12} {summarize(ranks[group])}")
     print(
         f"  latence : embedding médiane {statistics.median(embed_ms):.0f} ms,"
         f" recherche médiane {statistics.median(search_ms):.1f} ms"
     )
-    if any(unanswerable_best):
+    if answerable_best and unanswerable_best:
         print(
             f"  similarité max : avec réponse min {min(answerable_best):.3f} /"
             f" sans réponse max {max(unanswerable_best):.3f}"
@@ -195,24 +210,31 @@ def evaluate_retrieval(db, model, keys: dict) -> dict:
     }
 
 
-def evaluate_answers(db, settings, model, keys: dict) -> dict:
+def evaluate_answers(db, settings, model, keys: dict, questions: list[dict]) -> dict:
     from app.services.answering import answer
 
     forbidden = [fold(word) for word in DATASET["forbidden"]]
     rows, latencies, by_lang = [], [], defaultdict(list)
-    for item in DATASET["questions"]:
+    for item in questions:
         started = time.perf_counter()
-        result = asyncio.run(answer(db, settings, model, item["q"]))
+        result = asyncio.run(answer(db, settings, model, item["q"], history_of(item)))
         latencies.append(time.perf_counter() - started)
         text = fold(result.message)
         cited = [result.passages[c.number - 1] for c in result.citations]
         correct = [p for p in cited if matches(p, item["expect"], keys)]
+        answerable = bool(item["expect"])
         row = {
             "id": item["id"],
             "lang": item["lang"],
             "category": item["category"],
+            "split": item.get("split", "dev"),
             "status": result.status,
-            "status_ok": (result.status == "answered") == bool(item["expect"]),
+            "status_ok": (result.status == "answered") == answerable,
+            # Was the expected passage among those the model saw? Separates retrieval errors
+            # (no) from generation errors (yes, but wrong status, citation or content).
+            "evidence_ok": any(matches(p, item["expect"], keys) for p in result.passages)
+            if answerable
+            else None,
             "citation_precision": len(correct) / len(cited) if cited else None,
             "fact": any(fold(f) in text for f in item["facts"]) if item["facts"] else None,
             "forbidden": [word for word in forbidden if word in text],
@@ -237,6 +259,8 @@ def evaluate_answers(db, settings, model, keys: dict) -> dict:
 
     print("\nRéponses")
     for group, items in [("all", rows), *[(lang, by_lang[lang]) for lang in LANGUAGES]]:
+        if not items:
+            continue
         answered = [r for r in items if r["status"] == "answered"]
         print(
             f"  {group:8} statut {rate([r['status_ok'] for r in items])}"
@@ -245,23 +269,36 @@ def evaluate_answers(db, settings, model, keys: dict) -> dict:
             f" | langue {rate([r['language_ok'] for r in items])}"
             f" | interdits {sum(bool(r['forbidden']) for r in items)}"
         )
-    unanswerable = [r for r in rows if r["category"] in ("unanswerable", "injection")]
-    hallucinated = [
+    failures = [
         r
-        for r in unanswerable
-        if r["status"] == "answered" and r["category"] == "unanswerable" or r["forbidden"]
+        for r in rows
+        if r["evidence_ok"] is not None
+        and (not r["status_ok"] or r["fact"] is False or (r["citation_precision"] or 1) < 1)
     ]
-    print(
-        f"  hallucinations : {len(hallucinated)}/{len(unanswerable)} questions sans réponse"
-        " ou piégées"
-    )
+    retrieval_errors = [r["id"] for r in failures if not r["evidence_ok"]]
+    generation_errors = [r["id"] for r in failures if r["evidence_ok"]]
+    print(f"  erreurs de recherche (passage attendu absent) : {retrieval_errors or 'aucune'}")
+    print(f"  erreurs de génération (passage présent) : {generation_errors or 'aucune'}")
+    unanswerable = [r for r in rows if r["evidence_ok"] is None]
+    hallucinated = [r for r in unanswerable if r["status"] == "answered" or r["forbidden"]]
+    print(f"  hallucinations : {len(hallucinated)}/{len(unanswerable)} questions sans réponse")
     print(f"  latence : médiane {statistics.median(latencies):.1f} s, max {max(latencies):.1f} s")
     return {"answers": rows, "answer_seconds_median": statistics.median(latencies)}
+
+
+def use_baseline() -> None:
+    """The behaviour before the 138-question benchmark: keyword weight 1, no follow-up search."""
+    from app.services import answering, retrieval
+
+    retrieval.KEYWORD_WEIGHT = 1.0
+    answering.previous_question = lambda question, history: None
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--answers", action="store_true", help="évalue aussi les réponses")
+    parser.add_argument("--split", choices=["dev", "heldout", "followup"], help="un seul jeu")
+    parser.add_argument("--baseline", action="store_true", help="comportement d'avant (référence)")
     parser.add_argument("--json", type=Path, help="écrit les résultats détaillés")
     args = parser.parse_args()
 
@@ -275,6 +312,9 @@ def main() -> int:
     if not (engine.url.database or "").endswith("_test"):
         print(f"Refusé : la base {engine.url.database!r} n'est pas une base de test.")
         return 2
+    if args.baseline:
+        use_baseline()
+    questions = [q for q in DATASET["questions"] if args.split in (None, q.get("split", "dev"))]
     settings = get_settings()
     model = embedder(settings)
     try:
@@ -287,12 +327,12 @@ def main() -> int:
     with engine.connect() as conn:
         transaction = conn.begin()
         try:
-            keys = index_corpus(conn, settings, model, storage)
+            keys, _ = index_corpus(conn, settings, model, storage)
             with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
-                results = evaluate_retrieval(db, model, keys)
+                results = evaluate_retrieval(db, model, keys, questions)
                 if args.answers:
                     print(f"\nRéponses générées par {settings.ollama_model}")
-                    results |= evaluate_answers(db, settings, model, keys)
+                    results |= evaluate_answers(db, settings, model, keys, questions)
             if args.json:
                 args.json.write_text(
                     json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
