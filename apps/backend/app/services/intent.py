@@ -401,19 +401,28 @@ _EXAMPLES = {
     ],
 }
 SEMANTIC_THRESHOLD = 0.68
+# The examples do not change: embedded once for each model of each server.
+_VECTORS: dict[tuple, list[list[float]]] = {}
 
 
 def nearest_intent(question: str, embed: Embedder) -> str:
     labels = [intent for intent, texts in _EXAMPLES.items() for _ in texts]
-    vectors = embed([question, *[t for texts in _EXAMPLES.values() for t in texts]])
+    examples = [t for texts in _EXAMPLES.values() for t in texts]
+    key = getattr(embed, "cache_key", None)  # a stand-in embedder is never cached
+    if key is not None and key in _VECTORS:
+        vector, known = embed([question])[0], _VECTORS[key]
+    else:
+        vector, *known = embed([question, *examples])
+        if key is not None:
+            _VECTORS[key] = known
 
     def cosine(a: list[float], b: list[float]) -> float:
         norm = math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
         return sum(x * y for x, y in zip(a, b, strict=True)) / (norm or 1.0)
 
     best: dict[str, float] = {}
-    for vector, label in zip(vectors[1:], labels, strict=True):
-        best[label] = max(best.get(label, -1.0), cosine(vectors[0], vector))
+    for example, label in zip(known, labels, strict=True):
+        best[label] = max(best.get(label, -1.0), cosine(vector, example))
     (score, intent), (runner_up, _) = sorted(((v, k) for k, v in best.items()), reverse=True)[:2]
     # Two intents equally close say nothing.
     return intent if score >= SEMANTIC_THRESHOLD and score - runner_up >= 0.01 else "other"

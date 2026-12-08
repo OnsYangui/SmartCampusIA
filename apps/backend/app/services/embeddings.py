@@ -39,6 +39,7 @@ class OllamaEmbedder:
         keep_alive: str | None = None,
     ) -> None:
         self.model = model
+        self.cache_key = (base_url, model, dimension)
         self._batch_size = batch_size
         self._dimension = dimension
         # One client for the embedder's life: a new connection costs 0.4 s, 2.3 s on Windows when
