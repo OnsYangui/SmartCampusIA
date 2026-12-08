@@ -69,6 +69,7 @@ from app.services.replies import (
     LAUGHTER,
     NO_AMOUNT,
     PENDING_PAGE_NOTE,
+    PERIOD_NOTE,
     SOURCE_NOTE,
     THANKS,
     UNCLEAR,
@@ -415,6 +416,70 @@ _MONEY_ASKED = re.compile(
     r"scholarship|discount|pay\b|nkhall|flous|معاليم|رسوم|منحة|تخفيض|نخلص|دفع",
     re.IGNORECASE,
 )
+
+
+# Words that say what period an amount covers. The model must not add one of its own.
+_PERIOD_WORDS = re.compile(
+    r"\s*(?:"
+    r"\bannuel(?:le)?s?\b|\bannual(?:ly)?\b|\byearly\b|\bmensuel(?:le)?s?\b|\bmonthly\b"
+    r"|\b(?:par|chaque) (?:an|année|mois|semestre)\b(?: (?:universitaire|scolaire))?"
+    r"|\b(?:per|each|a) (?:academic )?(?:year|month|semester)\b|/\s?(?:an|mois|year|month)\b"
+    r"|\bau total\b|\ben tout\b|\bin total\b|\btotale?s?\b|\boverall\b"
+    r"|(?:ال)?[إا]جمالي(?:ة|ا|اً)?|(?:ال)?جملي(?:ة)?|بالكامل|في المجموع"
+    r"|(?:ال)?(?:سنوي|شهري)(?:ة|ا|اً)?|كل (?:عام|سنة|شهر)"
+    r"|(?:في |ب|لل)(?:ال)?(?:عام|سنة|شهر)(?!\w)(?: (?:ال)?(?:جامعي|دراسي))?(?!\s*\d{4})"
+    r"|\b(?:fel|fil|bel|kol) ?(?:3am|chhar|char)\b"
+    r")",
+    re.IGNORECASE,
+)
+_PAGE_MONTHS = re.compile(r"/\s*\d+\s*mois")  # "776DT/9 mois", as some pages write it
+
+
+def _figures(text: str) -> set[str]:
+    return {re.sub(r"\D", "", n) for n in re.findall(r"\d{1,3}(?:[ .,  ]?\d{3})*", text)}
+
+
+_PERIOD_KINDS = (  # the same period said in another way or language
+    ("month", re.compile(r"mensu|mois|month|شهر|chh?ar", re.IGNORECASE)),
+    ("semester", re.compile(r"semest", re.IGNORECASE)),
+    ("year", re.compile(r"annu|\ban\b|année|year|سنو|عام|سنة|3am", re.IGNORECASE)),
+)
+
+
+def _period_kind(words: str) -> str:
+    return next((kind for kind, p in _PERIOD_KINDS if p.search(words)), "total")
+
+
+def stated_periods(message: str, sources: Sequence[str], intent: str) -> tuple[str, bool]:
+    """The answer without any period the pages do not write beside the same amount.
+
+    The second value says that the answer gives an amount whose period no page states.
+    """
+    priced = amounts(message)
+    if not priced:
+        return message, False
+    quoted = _figures(" ".join(priced))
+    near: list[tuple[str, set[str]]] = []  # each period of the pages with the figures around it
+    for text in sources:
+        for pattern in (_PERIOD_WORDS, _PAGE_MONTHS):
+            for found in pattern.finditer(text):
+                window = text[max(found.start() - 40, 0) : found.end() + 40]
+                near.append((_period_kind(found.group()), _figures(window)))
+    stated = any(figures & quoted for _, figures in near)
+
+    parts = re.split(f"({_SENTENCE.pattern})", message)
+    for index in range(0, len(parts), 2):
+        sentence = parts[index]
+        if not (intent == "fees" or amounts(sentence) or _PRICE_WORDS.search(sentence)):
+            continue
+        about = _figures(" ".join(amounts(sentence))) or quoted
+
+        def keep(found: re.Match, about: set[str] = about) -> str:
+            kind = _period_kind(found.group())
+            return found.group() if any(k == kind and f & about for k, f in near) else ""
+
+        parts[index] = _PERIOD_WORDS.sub(keep, sentence)
+    return "".join(parts), not stated
 
 
 def consistent(result: GroundedAnswer, intent: str, asked: str) -> GroundedAnswer:
@@ -962,6 +1027,12 @@ async def answer(
             if second.status == "answered" and not wrong_script(second.message, language):
                 result = second
         result = consistent(result, intent, asked)
+        period_unknown = False
+        if result.status == "answered":
+            cited = {c.document_id for c in result.citations}
+            pages = [p.content for p in result.passages if p.document_id in cited]
+            message, period_unknown = stated_periods(result.message, pages, intent)
+            result = replace(result, message=message)
         if result.status == "answered" and settings.claim_verification:
             result = await grounded_claims(settings, result)
         checked = settings.claim_verification and intent in RELEVANCE_CHECKED
@@ -993,6 +1064,8 @@ async def answer(
         urls = [c.source_url for c in result.citations]
         if intent == "fees" or _AMOUNT.search(result.message):
             result = replace(result, message=f"{result.message}\n{fee_notes(language, urls)}")
+        if period_unknown:
+            result = replace(result, message=f"{result.message}\n{PERIOD_NOTE[language]}")
         pages = [c.document_id for c in result.citations if "/contact" in (c.source_url or "")]
         if pages and session is not None:
             note = await run_in_threadpool(knowledge.contact_note, session, pages, language)
