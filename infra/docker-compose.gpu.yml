@@ -1,0 +1,12 @@
+# NVIDIA GPU for the local model server. Add it to the base file:
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.gpu.yml up -d
+# Without an NVIDIA card, use the base file alone: same models, on CPU (much slower).
+services:
+  llm:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
