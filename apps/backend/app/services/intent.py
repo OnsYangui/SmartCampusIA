@@ -219,20 +219,22 @@ _SUBJECTS = {
     "logistics": "logistique",
 }
 _EXTRA_SUBJECTS = {
-    "informatique": r"software|computer engineer|i3lamiya|اعلامية|إعلامية",
-    "gestion": r"\bgestion\b|management|تصرف",
-    "droit": r"\bdroit\b(?! d.inscription)|\bavocat|\blawyer|\bm7ami\b|محامي|القانون|الحقوق",
+    "informatique": r"software|computer engineer|i3lami(?:ya|a)\b|informatik|اعلامي[ةه]|إعلامي[ةه]",
+    "gestion": r"\bgestion\b|management|تصرف|\btasarr?[ou]f\b",
+    "droit": r"\bdroit\b(?! d.inscription)|\bavocat|\blawyer|\bm7ami\b|محامي|القانون(?!ي)|قانون\s+(?:ال)?[أا]عمال|الحقوق",
     "finance": r"المالية",
     "génie des procédés": r"procedes",
     "marketing": r"ماركتينغ|التسويق",
-    "génie civil": r"civil engineer|ingenieurs? civils?|مهندس مدني",
-    "architecture": r"architect",
+    "génie civil": r"civil engineer|ingenieurs? civils?|مهندس مدني|genie mdani",
+    "architecture": r"architect|معمار|\bm[ie]3mar",
+    "génie mécanique": r"\bm[ei]kanik",
+    "audiovisuel": r"سمعي\s*(?:و\s*)?(?:ال)?بصري",
     "audit": r"\baudit\b|التدقيق",
     "industrie 4.0": r"industr(?:ie|y) 4",
     "big data": r"big data|بيانات ضخمة|البيانات الضخمة",
     "médecine": r"medic|medecine|الطب(?!خ)",
     "pharmacie": r"pharmac|صيدلة",
-    "cycle préparatoire": r"preparatoire|preparatory|\bprepa\b|التحضيري",
+    "cycle préparatoire": r"preparatoire|preparatory|\bprepa\b|التحضيري|بريبا",
     "cybersécurité et réseaux": r"cyber|\breseaux?\b|سيبراني|شبكات",
     "mécatronique": r"mecatro|ميكاترون",
     "systèmes embarqués et IoT": r"embarque|\biot\b|المضمنة",
@@ -411,11 +413,69 @@ GLOSSARY: list[dict] = json.loads(
 )
 
 
+# One Arabic name per field. Its consonants are the same however a student spells it in Latin
+# letters (mo7asba, mohasaba) or with or without the article. True marks an adjective ("civil",
+# مدني): the word must end like one, so that مدينة (city) is not it.
+_SOUNDS = {
+    "إعلامية": ("informatique", True),
+    "قانون": ("droit", False),
+    "محاسبة": ("comptabilité", False),
+    "صناعية": ("génie industriel", True),
+    "كهرباء": ("génie électrique et électronique", False),
+    "مدني": ("génie civil", True),
+    "ميكانيك": ("génie mécanique", False),
+    "معمارية": ("architecture", True),
+    "لوجستيك": ("logistique", False),
+    "ماركتينغ": ("marketing", False),
+    "مالية": ("finance", True),
+}
+# The same sounds are everyday words (قانون: a rule): only where studying is what is talked about.
+_STUDY = re.compile(
+    r"na9ra|ye?9ra|9raya|handsa|mohend|mohandes|ikhtisas|licence|master|mastere|ijaza|genie|"
+    r"ingenieur|sho?u?3ba|nod5el|nodkh[ae]l|\biit\b|\bisb\b|"
+    r"نقرا|يقرا|تقرا|قراية|هندسة|مهندس|اختصاص|إجازة|اجازة|ماجستير|ماستر|ندخل|شعبة"
+)
+_CONSONANTS = dict(zip("بتثجحخدذرزسشصضطظعغفقكلمنه", "bttjhhddrzsxsdtd3gfkklmnh", strict=True))
+
+
+def _consonants(word: str) -> str:
+    if re.search("[\u0600-\u06ff]", word):
+        word = re.sub(r"^[وفب]?(?:ال|لل)(?=.{3})", "", word)
+        return "".join(_CONSONANTS.get(c, "") for c in word)
+    for written, sound in (("kh", "5"), ("gh", "g"), ("q", "9"), ("c", "k")):
+        word = word.replace(written, sound)
+    word = re.sub(r"[aeiouy']", "", _squeeze(word))
+    return word.translate(str.maketrans("975", "khh"))
+
+
+def _by_sound(text: str) -> str | None:
+    """The one field a word of the question sounds like; None when none or several do."""
+    if not _STUDY.search(text):
+        return None
+    names = {_consonants(name): entry for name, entry in _SOUNDS.items()}
+    found = set()
+    for word in re.findall(r"[\w']+", text):
+        sound = _consonants(word)
+        if sound not in names:
+            continue
+        field, adjective = names[sound]
+        # Two consonants say very little: the full feminine ending is required (maliya).
+        ending = r"(?:iya|ia|ya|ية)$" if len(sound) == 2 else r"(?:iya|ia|ya|i|y|ي|ية)$"
+        if not adjective or re.search(ending, word):
+            found.add(field)
+    return found.pop() if len(found) == 1 else None
+
+
 def subject_of(question: str) -> str | None:
     """French name of the field of study the question mentions."""
     text = _plain(question)
     for key, french in _SUBJECTS.items():
-        if _TERMS[key].search(question) or _TERMS[key].search(text):
+        # The last form matches French typed without accents: "mecanique".
+        if (
+            _TERMS[key].search(question)
+            or _TERMS[key].search(text)
+            or re.search(_plain(_TERMS[key].pattern), text)
+        ):
             return french
     if found := next((s for s, p in _EXTRA_SUBJECTS.items() if re.search(p, text)), None):
         return found
@@ -430,7 +490,7 @@ def subject_of(question: str) -> str | None:
             )
         ),
         None,
-    )
+    ) or _by_sound(text)
 
 
 def wants_international(question: str) -> bool:

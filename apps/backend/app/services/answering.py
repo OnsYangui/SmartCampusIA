@@ -758,6 +758,28 @@ def relevant(
     ]
 
 
+RANK_SHIFT = 4  # places a programme page moves for what was recognised in the question
+
+
+def preferred(passages: Sequence[Passage], subject: str | None, level: str | None) -> list[Passage]:
+    """Programme pages of the field asked about come forward, those of another level go back.
+
+    Nothing is removed, and pages that are not about one programme keep their place.
+    """
+
+    def place(item: tuple[int, Passage]) -> tuple[int, int]:
+        position, p = item
+        moved = position
+        if knowledge.is_programme_title(p.document_title):
+            if subject and knowledge.in_field(p.document_title, subject):
+                moved -= RANK_SHIFT
+            if level and knowledge.level_of(p) not in (level, "architecture"):
+                moved += RANK_SHIFT
+        return moved, position
+
+    return [p for _, p in sorted(enumerate(passages), key=place)]
+
+
 def one_per_document(passages: Sequence[Passage]) -> list[Passage]:
     """One numbered source per page, with its best chunks together."""
     merged: dict[uuid.UUID, Passage] = {}
@@ -983,7 +1005,13 @@ async def answer(
     await stage("searching")
     passages = await run_in_threadpool(_retrieve, session, embed, asked, history, intent, codes)
     retrieved = time.perf_counter()
-    evidence = select_evidence(relevant(passages, intent, asked, subject))
+    kept = relevant(passages, intent, asked, subject)
+    if intent != "comparison":
+        # A follow-up keeps the level it was about. A stated wish keeps its field here
+        # without leaving the other programmes out.
+        level = knowledge.level_in(asked) or knowledge.level_in(anchor or "")
+        kept = preferred(kept, subject or subject_of(asked), level)
+    evidence = select_evidence(kept)
     if intent != "fees":
         evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
     history = useful_history(question, history)

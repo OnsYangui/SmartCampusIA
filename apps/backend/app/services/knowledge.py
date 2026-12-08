@@ -52,10 +52,10 @@ FIELDS = {
     "systèmes embarqués et IoT": r"embarqu",
 }
 LEVELS = {
-    "prepa": r"preparatoire|preparatory|\bprepa\b|التحضيري|تحضيري",
-    "ingenieur": r"ingenieur|\bengineering degree|مهندس",
+    "prepa": r"preparatoire|preparatory|\bprepa\b|التحضيري|تحضيري|بريبا",
+    "ingenieur": r"ingenieur|\bengineering degree|مهندس|\bm(?:o|ou|u)handes",
     "mastere": r"\bmaste?re?s?\b|\bmba\b|\bmastar\b|ماجستير|ماستر|ماستار",
-    "licence": r"\blicences?\b|\bbachelor'?s?\b(?! tracks?)|إجاز|اجاز|ليسانس",
+    "licence": r"\blicences?\b|\bbachelor'?s?\b(?! tracks?)|إجاز|اجاز|ليسانس|\bij[ae]za\b",
 }
 LEVEL_NAMES = {
     "prepa": "Cycle préparatoire",
