@@ -73,7 +73,7 @@ cp apps/frontend/.env.example apps/frontend/.env.local
 ```
 
 Replace the `change_me_*` placeholders with your own local passwords, using the same value for a
-role in `infra/.env` and in the backend URLs. See [docs/development.md](docs/development.md#configuration-files).
+role in `infra/.env` and in the backend URLs. See [docs/installation.md](docs/installation.md).
 
 **2. Start the local services** (PostgreSQL, Mailpit, Ollama):
 
@@ -81,10 +81,27 @@ role in `infra/.env` and in the backend URLs. See [docs/development.md](docs/dev
 docker compose -f infra/docker-compose.yml up -d
 ```
 
-Pull the configured Qwen model once (the Ollama volume keeps it across restarts):
+With an NVIDIA card (tested: RTX 3050 6 GB, 16 GB RAM), add the GPU file so the models run on it:
+
+```bash
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.gpu.yml up -d
+```
+
+Without it, the same setup runs on CPU, much more slowly.
+
+Pull the answer model and the embedding model once (the Ollama volume keeps them across restarts):
 
 ```bash
 docker compose -f infra/docker-compose.yml exec llm ollama pull qwen3.5:4b
+docker compose -f infra/docker-compose.yml exec llm ollama pull bge-m3
+```
+
+Both stay loaded together on a 6 GB card; the first question takes about 20 s. Right after that
+load, free RAM can be very low on Windows because WSL keeps the model files cached. It comes back
+on its own, or at once with:
+
+```bash
+wsl -d docker-desktop -u root -- sh -c "sync; echo 1 > /proc/sys/vm/drop_caches"
 ```
 
 The backend calls Ollama at `http://localhost:11434` by default using `qwen3.5:4b`. Override
