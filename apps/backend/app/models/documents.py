@@ -1,7 +1,7 @@
 """SA-14 — Documents and synchronisation."""
 
 import uuid
-from datetime import date, datetime
+from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -15,8 +15,6 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    func,
-    or_,
     text,
 )
 from sqlalchemy.dialects.postgresql import TSVECTOR
@@ -30,16 +28,7 @@ EMBEDDING_DIMENSION = 1024  # bge-m3; a change of model dimension needs a migrat
 
 class Document(Timestamped, Base):
     __tablename__ = "documents"
-    __table_args__ = (
-        UniqueConstraint("institution_id", "source_uri"),
-        CheckConstraint(
-            "review_state IN ('pending', 'approved', 'published', 'rejected')", name="review_state"
-        ),
-        CheckConstraint(
-            "published_version IS NULL OR review_basis IN ('bulk', 'admin')",
-            name="publication_basis",
-        ),
-    )
+    __table_args__ = (UniqueConstraint("institution_id", "source_uri"),)
 
     id: Mapped[uuid.UUID] = uuid_pk()
     institution_id: Mapped[uuid.UUID] = mapped_column(
@@ -58,38 +47,6 @@ class Document(Timestamped, Base):
     uploaded_by: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )
-    # T22: past this day the document is no longer searched. The owner is a service or a role.
-    valid_until: Mapped[date | None]
-    owner: Mapped[str | None] = mapped_column(String(120))
-    valid_from: Mapped[date | None]
-    review_due: Mapped[date | None]
-    # Students get `published_version` only; `review_state` is that of the latest version, which
-    # may be a replacement still under review. The basis and the confirmation below describe the
-    # published version: "admin", a person reviewed it; "bulk", loaded without individual review.
-    published_version: Mapped[int | None]
-    review_state: Mapped[str] = mapped_column(String(20), server_default="pending")
-    review_basis: Mapped[str | None] = mapped_column(String(20))
-    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="RESTRICT")
-    )
-    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # A confirmation given by the institution itself, never implied by the review above.
-    institution_confirmed_on: Mapped[date | None]
-    institution_confirmed_by: Mapped[str | None] = mapped_column(String(120))
-
-
-def student_visible() -> list:
-    """The conditions a document must meet before anything of it reaches a student.
-
-    The vector search (services/retrieval.py) states the same rule in SQL.
-    """
-    today = func.current_date()
-    return [
-        Document.status == "active",
-        Document.published_version.is_not(None),
-        or_(Document.valid_from.is_(None), Document.valid_from <= today),
-        or_(Document.valid_until.is_(None), Document.valid_until >= today),
-    ]
 
 
 class DocumentFragment(Timestamped, Base):
@@ -106,15 +63,6 @@ class DocumentFragment(Timestamped, Base):
         ),
         Index("ix_document_fragments_content_tsv", "content_tsv", postgresql_using="gin"),
         Index("ix_document_fragments_institution_id_program_id", "institution_id", "program_id"),
-        CheckConstraint("page_number > 0", name="page_number"),
-        # One version visible to search: a single current fragment per position (SA-50).
-        Index(
-            "uq_document_fragments_current_position",
-            "document_id",
-            "position",
-            unique=True,
-            postgresql_where=text("is_current"),
-        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -125,19 +73,11 @@ class DocumentFragment(Timestamped, Base):
     document_version: Mapped[int] = mapped_column(Integer)
     position: Mapped[int] = mapped_column(Integer)
     section_title: Mapped[str | None] = mapped_column(String(255))
-    # Page of the source PDF (SA-44); empty for sources without pages.
-    page_number: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSION))
-    # 'simple' (French, Arabic and Arabizi mixed), folded by sc_fold, section title weighted A
-    # (migration 0011).
+    # 'simple': the corpus mixes French, Arabic and Arabizi.
     content_tsv: Mapped[str] = mapped_column(
-        TSVECTOR,
-        Computed(
-            "setweight(to_tsvector('simple'::regconfig, sc_fold(coalesce(section_title, ''))),"
-            " 'A') || setweight(to_tsvector('simple'::regconfig, sc_fold(content)), 'D')",
-            persisted=True,
-        ),
+        TSVECTOR, Computed("to_tsvector('simple'::regconfig, content)", persisted=True)
     )
     is_current: Mapped[bool] = mapped_column(server_default=text("false"))
 
@@ -166,8 +106,6 @@ class DocumentSync(Timestamped, Base):
     trigger_type: Mapped[str] = mapped_column(sync_trigger)
     status: Mapped[str] = mapped_column(sync_status, server_default="pending")
     embedding_model: Mapped[str] = mapped_column(String(100))
-    # File indexed by this synchronisation (SA-42 never overwrites files); a citation opens it.
-    source_uri: Mapped[str | None] = mapped_column(String(500))
     fragments_count: Mapped[int | None] = mapped_column(Integer)
     requested_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), index=True

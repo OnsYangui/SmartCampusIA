@@ -6,7 +6,6 @@ import { useState } from "react"
 
 import { ChatPanel } from "@/components/chat/chat-panel"
 import { OrientationSidebar } from "@/components/chat/orientation-sidebar"
-import { useI18n } from "@/components/i18n-provider"
 
 export function OrientationWorkspace({
   title,
@@ -15,7 +14,6 @@ export function OrientationWorkspace({
   title: string
   description: string
 }) {
-  const { t } = useI18n()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const reduceMotion = useReducedMotion()
@@ -35,7 +33,7 @@ export function OrientationWorkspace({
           className="absolute start-4 top-4 z-20 grid size-11 place-items-center rounded-xl border border-border bg-card text-primary shadow-sm transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
         >
           <Menu className="size-5" aria-hidden="true" />
-          <span className="sr-only">{t.chat.expand}</span>
+          <span className="sr-only">Ouvrir le panneau latéral</span>
         </button>
       )}
 
@@ -44,7 +42,7 @@ export function OrientationWorkspace({
           <>
             <motion.button
               type="button"
-              aria-label={t.chat.closeMenu}
+              aria-label="Fermer le menu"
               className="fixed inset-0 z-50 bg-deep/45 lg:hidden"
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -80,7 +78,7 @@ export function OrientationWorkspace({
               className="mt-1 grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-primary focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none lg:hidden"
             >
               <Menu className="size-5" aria-hidden="true" />
-              <span className="sr-only">{t.chat.openMenu}</span>
+              <span className="sr-only">Ouvrir le menu</span>
             </button>
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ochre/20 text-deep shadow-sm">
               <Sparkles className="size-6" aria-hidden="true" />

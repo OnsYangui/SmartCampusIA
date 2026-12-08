@@ -1,24 +1,3 @@
 # Scripts exécutés dans les conteneurs Linux : toujours en LF, même sous Windows.
 *.sh text eol=lf
 *.psql text eol=lf
-
-# Fichiers à empreinte gelée (*.sha256) : mêmes octets sous Windows et Linux, quel que soit
-# core.autocrlf. La fin de ligne est celle des octets au moment du gel.
-apps/backend/scripts/rag_eval/architecture-criteria.md text eol=lf
-apps/backend/scripts/rag_eval/architecture-freeze.md text eol=lf
-apps/backend/scripts/rag_eval/e2e-criteria.md text eol=lf
-apps/backend/scripts/rag_eval/embedding-criteria.md text eol=lf
-apps/backend/scripts/rag_eval/phase3-criteria.md text eol=lf
-apps/backend/scripts/rag_eval/phase3-freeze.json text eol=lf
-apps/backend/scripts/rag_eval/phase3.py text eol=lf
-apps/backend/scripts/rag_eval/questions_dev_official.json text eol=lf
-apps/backend/scripts/rag_eval/questions_locked_v3.json text eol=lf
-apps/backend/scripts/rag_eval/unseen_conversation.json text eol=lf
-apps/backend/scripts/rag_eval/unseen2_conversation.json text eol=lf
-apps/backend/scripts/rag_eval/unseen3_conversation.json text eol=lf
-apps/backend/scripts/rag_eval/validation_report.py text eol=lf
-apps/backend/bench/selection-criteria.md text eol=lf
-docs/validation-humaine.md text eol=lf
-apps/backend/scripts/rag_eval/acceptance.json text eol=crlf
-apps/backend/scripts/rag_eval/questions_locked.json text eol=crlf
-apps/backend/scripts/rag_eval/questions_locked_v2.json text eol=crlf

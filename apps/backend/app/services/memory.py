@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.models import Candidate, Conversation, Message
-from app.services.guards import is_injection
 
 
 class EmptyMessageError(ValueError):
@@ -40,8 +39,7 @@ def add_message(
     clean = content.strip()
     if not clean:
         raise EmptyMessageError("Message vide")
-    # The limit guards what a visitor sends; a list of records may be longer.
-    if sender == "candidate" and len(clean) > settings.message_max_chars:
+    if len(clean) > settings.message_max_chars:
         raise MessageTooLongError(f"Message trop long (maximum {settings.message_max_chars})")
     if sender == "candidate":
         sent = db.scalar(
@@ -69,29 +67,6 @@ def add_message(
     return message
 
 
-SUMMARY_MAX_CHARS = 600  # about 200 tokens: the excerpts keep their room
-SUMMARY_QUESTION_CHARS = 120
-RECENT_QUESTIONS = 2  # still readable in the history itself
-
-
-def summarize(questions: list[str]) -> str | None:
-    """The visitor's earlier questions, newest kept first when space runs out.
-
-    Copied, not rewritten by a model: nothing can be invented, and it costs no generation.
-    """
-    kept: list[str] = []
-    size = 0
-    for question in reversed(questions):
-        line = " ".join(question.split())[:SUMMARY_QUESTION_CHARS]
-        if is_injection(question):
-            continue
-        if size + len(line) > SUMMARY_MAX_CHARS:
-            break
-        kept.append(line)
-        size += len(line) + 3
-    return "Questions posées plus tôt : " + " | ".join(reversed(kept)) if kept else None
-
-
 def get_context(db: Session, conversation: Conversation, settings: Settings) -> dict[str, Any]:
     """Résumé et derniers messages, dans l'ordre chronologique, au format de l'agent."""
     recent = db.scalars(
@@ -100,14 +75,8 @@ def get_context(db: Session, conversation: Conversation, settings: Settings) -> 
         .order_by(Message.created_at.desc())
         .limit(settings.memory_window_messages)
     ).all()
-    # Older questions may fall out of the window or of the token budget: keep their gist.
-    asked = db.scalars(
-        select(Message.content)
-        .where(Message.conversation_id == conversation.id, Message.sender == "candidate")
-        .order_by(Message.created_at)
-    ).all()
     return {
-        "summary": conversation.summary or summarize(list(asked[:-RECENT_QUESTIONS])),
+        "summary": conversation.summary,
         "messages": [
             {"role": "user" if m.sender == "candidate" else "assistant", "content": m.content}
             for m in reversed(recent)

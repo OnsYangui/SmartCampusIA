@@ -1,19 +1,12 @@
 "use client"
 
-import {
-  RefreshCw,
-  SendHorizontal,
-  Sparkles,
-  Square,
-  UserRound,
-} from "lucide-react"
+import { RefreshCw, SendHorizontal, Sparkles, UserRound } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import { useEffect, useRef } from "react"
 
 import { useChat } from "@/components/chat/chat-provider"
 import { useI18n } from "@/components/i18n-provider"
 import { Button } from "@/components/ui/button"
-import { splitCitations } from "@/lib/citations"
 import { cn } from "@/lib/utils"
 
 export function ChatPanel({
@@ -23,9 +16,8 @@ export function ChatPanel({
   className?: string
   autoFocus?: boolean
 }) {
-  const { messages, pending, live, error, send, stop, retry, draft, setDraft } =
-    useChat()
-  const { locale, t } = useI18n()
+  const { messages, pending, error, send, retry, draft, setDraft } = useChat()
+  const { t } = useI18n()
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const reduceMotion = useReducedMotion()
@@ -35,7 +27,7 @@ export function ChatPanel({
       block: "end",
       behavior: reduceMotion ? "auto" : "smooth",
     })
-  }, [messages, pending, live.text, error, reduceMotion])
+  }, [messages, pending, error, reduceMotion])
 
   useEffect(() => {
     const textarea = textareaRef.current
@@ -78,7 +70,7 @@ export function ChatPanel({
                 {t.chat.greeting}
               </div>
               <p className="mt-1.5 px-2 text-xs text-muted-foreground">
-                {t.chat.now}
+                Maintenant
               </p>
             </div>
           </motion.div>
@@ -89,10 +81,11 @@ export function ChatPanel({
                 <Sparkles className="size-7" aria-hidden="true" />
               </span>
               <h2 className="mt-4 font-heading text-xl font-semibold">
-                {t.chat.emptyTitle}
+                Votre espace d’orientation
               </h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {t.chat.emptyText}
+                Posez votre question ci-dessous, ou choisissez un sujet dans les
+                suggestions rapides.
               </p>
             </section>
           )}
@@ -126,8 +119,7 @@ export function ChatPanel({
               <div className="min-w-0">
                 <div
                   className={cn(
-                    // Each line takes its own direction: Arabic sentences and French names.
-                    "overflow-wrap-anywhere rounded-2xl px-5 py-3.5 text-[15px] leading-6 whitespace-pre-wrap [unicode-bidi:plaintext]",
+                    "overflow-wrap-anywhere rounded-2xl px-5 py-3.5 text-[15px] leading-6 whitespace-pre-wrap",
                     message.role === "user"
                       ? "rounded-se-sm bg-primary text-primary-foreground shadow-[0_10px_24px_-16px_rgb(13_58_110/90%)]"
                       : "rounded-ss-sm border border-primary/15 bg-card shadow-sm"
@@ -136,60 +128,23 @@ export function ChatPanel({
                   <span className="sr-only">
                     {message.role === "user" ? t.chat.you : t.chat.assistant}
                   </span>
-                  {splitCitations(
-                    message.content,
-                    message.sources?.flatMap((source) =>
-                      source.href && source.number ? [source.number] : []
-                    ) ?? []
-                  ).map((segment, position) =>
-                    "text" in segment ? (
-                      segment.text
-                    ) : (
-                      <a
-                        key={position}
-                        href={
-                          message.sources?.find(
-                            (source) => source.number === segment.citation
-                          )?.href ?? undefined
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${t.chat.source} ${segment.citation}`}
-                        className="font-semibold text-primary underline underline-offset-2 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
-                      >
-                        [{segment.citation}]
-                      </a>
-                    )
-                  )}
+                  {message.content}
                 </div>
-                {message.status === "no_evidence" ? (
-                  <p className="mt-2 w-fit rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
-                    {t.chat.noSource}
-                  </p>
-                ) : null}
                 {message.sources?.length ? (
                   <ul
-                    aria-label={t.chat.sources}
+                    aria-label="Sources officielles"
                     className="mt-2 grid gap-2 text-start"
                   >
                     {message.sources.map((source) => (
-                      <li key={source.number ?? source.label}>
-                        {source.href ? (
-                          <a
-                            href={source.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="block rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
-                          >
-                            {source.number ? `[${source.number}] ` : null}
-                            {source.label}
-                          </a>
-                        ) : (
-                          <span className="block rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground">
-                            {source.number ? `[${source.number}] ` : null}
-                            {source.label}
-                          </span>
-                        )}
+                      <li key={source.href}>
+                        <a
+                          href={source.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
+                        >
+                          {source.label}
+                        </a>
                       </li>
                     ))}
                   </ul>
@@ -200,12 +155,7 @@ export function ChatPanel({
                     message.role === "user" && "text-end"
                   )}
                 >
-                  {message.at
-                    ? new Date(message.at).toLocaleTimeString(locale, {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
-                    : null}
+                  Maintenant
                 </p>
               </div>
             </motion.div>
@@ -216,47 +166,22 @@ export function ChatPanel({
               <span className="grid size-10 place-items-center rounded-full bg-deep text-ochre">
                 <Sparkles className="size-5" aria-hidden="true" />
               </span>
-              {live.text ? (
-                // Verified sentences, still provisional: the final answer replaces them.
-                <div
-                  data-testid="live-answer"
-                  className="min-w-0 rounded-2xl rounded-ss-sm border border-dashed border-border bg-card px-5 py-4"
-                >
-                  <p dir="auto" className="break-words whitespace-pre-wrap">
-                    {live.text}
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {t.chat.verifying}
-                  </p>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 rounded-2xl rounded-ss-sm border border-border bg-card px-5 py-4">
-                  <span className="sr-only">{t.chat.typing}</span>
-                  {[0, 1, 2].map((dot) => (
-                    <motion.span
-                      key={dot}
-                      aria-hidden="true"
-                      className="size-2 rounded-full bg-primary/65"
-                      animate={reduceMotion ? {} : { opacity: [0.25, 1, 0.25] }}
-                      transition={{
-                        duration: 0.9,
-                        repeat: Infinity,
-                        delay: dot * 0.14,
-                      }}
-                    />
-                  ))}
-                  {(live.stage === "searching" ||
-                    live.stage === "queued" ||
-                    live.stage === "writing") && (
-                    <span
-                      role="status"
-                      className="ms-2 text-xs text-muted-foreground"
-                    >
-                      {t.chat[live.stage]}
-                    </span>
-                  )}
-                </div>
-              )}
+              <div className="flex gap-1.5 rounded-2xl rounded-ss-sm border border-border bg-card px-5 py-4">
+                <span className="sr-only">{t.chat.typing}</span>
+                {[0, 1, 2].map((dot) => (
+                  <motion.span
+                    key={dot}
+                    aria-hidden="true"
+                    className="size-2 rounded-full bg-primary/65"
+                    animate={reduceMotion ? {} : { opacity: [0.25, 1, 0.25] }}
+                    transition={{
+                      duration: 0.9,
+                      repeat: Infinity,
+                      delay: dot * 0.14,
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           )}
           {error && (
@@ -310,35 +235,21 @@ export function ChatPanel({
             dir="auto"
             className="block min-h-11 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-base leading-6 outline-none placeholder:text-muted-foreground"
           />
-          {pending ? (
-            <Button
-              type="button"
-              size="icon-lg"
-              variant="outline"
-              className="size-11 shrink-0 rounded-2xl"
-              onClick={stop}
-              aria-label={t.chat.stop}
-              title={t.chat.stop}
-            >
-              <Square className="size-4 fill-current" aria-hidden="true" />
-            </Button>
-          ) : (
-            <Button
-              type="submit"
-              size="icon-lg"
-              className="size-11 shrink-0 rounded-2xl"
-              disabled={!draft.trim()}
-              aria-label={t.chat.send}
-            >
-              <SendHorizontal
-                className="size-5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Button>
-          )}
+          <Button
+            type="submit"
+            size="icon-lg"
+            className="size-11 shrink-0 rounded-2xl"
+            disabled={pending || !draft.trim()}
+            aria-label={t.chat.send}
+          >
+            <SendHorizontal
+              className="size-5 rtl:rotate-180"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
         <p className="mx-auto mt-2 w-full max-w-5xl px-3 text-xs text-muted-foreground">
-          {t.chat.keyboardHint}
+          Entrée pour envoyer · Maj + Entrée pour un retour à la ligne
         </p>
       </form>
     </div>
