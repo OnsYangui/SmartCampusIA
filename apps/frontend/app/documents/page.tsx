@@ -12,9 +12,18 @@ type DocumentItem = {
   institution_id: string
   program_id: string | null
   title: string
+  source_type: string
   version: number
   status: "active" | "archived"
   created_at: string
+  valid_until: string | null
+  owner: string | null
+  valid_from: string | null
+  review_due: string | null
+  review_state: "pending" | "approved" | "published" | "rejected"
+  review_basis: "bulk" | "admin" | null
+  published_version: number | null
+  institution_confirmed_on: string | null
 }
 
 type Program = {
@@ -55,6 +64,9 @@ function formatDate(value: string): string {
   })
 }
 
+/** Today as the API writes dates (YYYY-MM-DD), in UTC like the database. */
+const today = () => new Date().toISOString().slice(0, 10)
+
 function Status({ version }: { version: number }) {
   if (version > 0) {
     return (
@@ -68,6 +80,38 @@ function Status({ version }: { version: number }) {
     <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning">
       <span className="size-1.5 rounded-full bg-warning" />
       En attente d&apos;indexation
+    </span>
+  )
+}
+
+const REVIEW = {
+  pending: ["À valider", "bg-warning/10 text-warning"],
+  approved: ["Approuvé, non publié", "bg-secondary text-primary"],
+  published: ["Publié", "bg-success/10 text-success"],
+  rejected: ["Rejeté", "bg-destructive/10 text-destructive"],
+} as const
+
+function Review({ doc }: { doc: DocumentItem }) {
+  const [label, tone] = REVIEW[doc.review_state]
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <span
+        data-testid="review-state"
+        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}
+      >
+        {label}
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {doc.published_version && doc.published_version !== doc.version
+          ? `En ligne : version ${doc.published_version} · `
+          : ""}
+        {doc.institution_confirmed_on
+          ? "Confirmé par l'établissement"
+          : doc.review_basis === "bulk"
+            ? "Chargé en lot, jamais relu"
+            : "Non confirmé par l'établissement"}
+        {doc.review_due && doc.review_due <= today() ? " · à revoir" : ""}
+      </span>
     </span>
   )
 }
@@ -324,6 +368,10 @@ function EditModal({
 }) {
   const [title, setTitle] = useState(document.title)
   const [programId, setProgramId] = useState(document.program_id ?? "")
+  const [validUntil, setValidUntil] = useState(document.valid_until ?? "")
+  const [owner, setOwner] = useState(document.owner ?? "")
+  const [validFrom, setValidFrom] = useState(document.valid_from ?? "")
+  const [reviewDue, setReviewDue] = useState(document.review_due ?? "")
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -340,6 +388,10 @@ function EditModal({
       body: JSON.stringify({
         title: title.trim(),
         program_id: programId || null,
+        valid_until: validUntil || null,
+        valid_from: validFrom || null,
+        review_due: reviewDue || null,
+        owner: owner.trim() || null,
       }),
     })
     setBusy(false)
@@ -353,7 +405,7 @@ function EditModal({
   return (
     <Modal
       title="Modifier le document"
-      subtitle="Change le titre ou la formation concernée."
+      subtitle="Titre, formation concernée, validité et responsable."
       onClose={onClose}
     >
       <form onSubmit={submit} className="flex flex-col gap-5">
@@ -372,6 +424,45 @@ function EditModal({
           onChange={setProgramId}
           programs={options}
         />
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          Valable jusqu&apos;au (facultatif)
+          <input
+            type="date"
+            value={validUntil}
+            onChange={(e) => setValidUntil(e.target.value)}
+            className={INPUT}
+          />
+          <span className="font-normal text-muted-foreground">
+            Après cette date, l&apos;assistant n&apos;utilise plus le document.
+          </span>
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          Valable à partir du (facultatif)
+          <input
+            type="date"
+            value={validFrom}
+            onChange={(e) => setValidFrom(e.target.value)}
+            className={INPUT}
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          À revoir le (facultatif)
+          <input
+            type="date"
+            value={reviewDue}
+            onChange={(e) => setReviewDue(e.target.value)}
+            className={INPUT}
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          Service responsable (facultatif)
+          <input
+            value={owner}
+            onChange={(e) => setOwner(e.target.value)}
+            maxLength={120}
+            className={INPUT}
+          />
+        </label>
         <ErrorLine message={error} />
         <Buttons
           busy={busy}
@@ -447,8 +538,8 @@ function DocumentsContent({ user }: { user: User }) {
     () => new Map(programs.map((p) => [p.id, p.name])),
     [programs]
   )
-  const indexed = active.filter((d) => d.version > 0).length
-  const pending = active.length - indexed
+  const published = active.filter((d) => d.published_version !== null).length
+  const waiting = active.filter((d) => d.review_state !== "published").length
 
   const rows = useMemo(() => {
     const list = tab === "active" ? active : archived
@@ -473,6 +564,28 @@ function DocumentsContent({ user }: { user: User }) {
       setError(await readError(response))
       return
     }
+    await reload()
+  }
+
+  async function review(doc: DocumentItem, action: string) {
+    setMenuId(null)
+    const body: Record<string, string> = { action }
+    if (action === "confirm") {
+      const name = window.prompt(
+        "Qui a confirmé ce contenu au nom de l'établissement ?"
+      )
+      if (!name?.trim()) return
+      body.confirmed_by = name.trim()
+    }
+    const response = await apiFetch(`/documents/${doc.id}/review`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) {
+      setError(await readError(response))
+      return
+    }
+    setError(null)
     await reload()
   }
 
@@ -515,13 +628,13 @@ function DocumentsContent({ user }: { user: User }) {
             tone: "bg-secondary text-primary",
           },
           {
-            value: indexed,
-            label: "Indexés, utilisables par l'assistant",
+            value: published,
+            label: "Publiés, utilisables par l'assistant",
             tone: "bg-success/10 text-success",
           },
           {
-            value: pending,
-            label: "En attente d'indexation",
+            value: waiting,
+            label: "En attente de validation ou rejetés",
             tone: "bg-warning/10 text-warning",
           },
         ].map((card) => (
@@ -573,7 +686,7 @@ function DocumentsContent({ user }: { user: User }) {
         <div className="hidden grid-cols-[3fr_2fr_2fr_1.2fr_1.8fr] gap-4 rounded-t-2xl border-b border-border bg-muted px-5 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:grid">
           <span>Document</span>
           <span>Formation</span>
-          <span>Indexation</span>
+          <span>Validation</span>
           <span>Ajouté le</span>
           <span className="text-right">Actions</span>
         </div>
@@ -594,7 +707,7 @@ function DocumentsContent({ user }: { user: User }) {
           >
             <span className="flex items-center gap-3 font-semibold">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-[11px] font-bold text-primary">
-                PDF
+                {doc.source_type === "web_page" ? "WEB" : "PDF"}
               </span>
               {doc.title}
             </span>
@@ -608,8 +721,14 @@ function DocumentsContent({ user }: { user: User }) {
                 <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground">
                   Retiré
                 </span>
-              ) : (
+              ) : doc.valid_until && doc.valid_until < today() ? (
+                <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
+                  Expiré
+                </span>
+              ) : doc.version === 0 ? (
                 <Status version={doc.version} />
+              ) : (
+                <Review doc={doc} />
               )}
             </span>
             <span className="text-muted-foreground">
@@ -618,16 +737,18 @@ function DocumentsContent({ user }: { user: User }) {
             <span className="relative flex items-center justify-end gap-2">
               {doc.status === "active" && (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      versionTarget.current = doc.id
-                      versionInput.current?.click()
-                    }}
-                    className="h-8 rounded-lg bg-secondary px-3 text-[13px] font-semibold text-secondary-foreground hover:bg-accent"
-                  >
-                    Nouvelle version
-                  </button>
+                  {doc.source_type !== "web_page" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        versionTarget.current = doc.id
+                        versionInput.current?.click()
+                      }}
+                      className="h-8 rounded-lg bg-secondary px-3 text-[13px] font-semibold text-secondary-foreground hover:bg-accent"
+                    >
+                      Nouvelle version
+                    </button>
+                  )}
                   <button
                     type="button"
                     aria-label="Plus d'actions"
@@ -638,6 +759,53 @@ function DocumentsContent({ user }: { user: User }) {
                   </button>
                   {menuId === doc.id && (
                     <div className="absolute top-10 right-0 z-10 flex w-44 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+                      {doc.version > 0 && (
+                        <>
+                          <a
+                            href={`/api/v1/documents/${doc.id}/file`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-4 py-2.5 text-left text-sm hover:bg-muted"
+                          >
+                            Lire le contenu
+                          </a>
+                          {(
+                            [
+                              [
+                                "approve",
+                                "Approuver",
+                                doc.review_state !== "approved" &&
+                                  !(
+                                    doc.review_state === "published" &&
+                                    doc.review_basis === "admin"
+                                  ),
+                              ],
+                              [
+                                "publish",
+                                "Publier",
+                                doc.review_state === "approved",
+                              ],
+                              [
+                                "reject",
+                                "Rejeter",
+                                doc.review_state !== "rejected",
+                              ],
+                              ["confirm", "Confirmation reçue", true],
+                            ] as const
+                          )
+                            .filter(([, , shown]) => shown)
+                            .map(([action, label]) => (
+                              <button
+                                key={action}
+                                type="button"
+                                onClick={() => void review(doc, action)}
+                                className="px-4 py-2.5 text-left text-sm hover:bg-muted"
+                              >
+                                {label}
+                              </button>
+                            ))}
+                        </>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
