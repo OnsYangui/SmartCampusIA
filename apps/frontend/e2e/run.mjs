@@ -209,7 +209,7 @@ try {
     async () => {
       await newChat()
       await watch()
-      await ask("Quels sont les frais en informatique ?")
+      await ask("Quels sont les frais en informatique selon le guide ?")
       await browser.until(`${replies}.length === 1`)
       await sleep(600)
       assert.equal(await browser.js(`${replies}[0].status`), "no_evidence")
