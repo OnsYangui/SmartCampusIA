@@ -232,7 +232,7 @@ def published_requirements(program: Program, on: date) -> Requirements | None:
 
 
 def assess_eligibility(
-    requirements: Requirements | None, bac_section: str, bac_average: Decimal
+    requirements: Requirements | None, bac_section: str | None, bac_average: Decimal | None
 ) -> Eligibility:
     """Compares a baccalaureate with published conditions; the admission decision stays human.
 
@@ -245,12 +245,12 @@ def assess_eligibility(
         return Eligibility("undetermined", [])
     checks: list[EligibilityCheck] = []
     unverified: list[UnverifiedCriterion] = []
-    if requirements.bac_sections:
+    if requirements.bac_sections and bac_section is not None:
         accepted = {_normalized(section) for section in requirements.bac_sections}
         checks.append(EligibilityCheck("bac_section", _normalized(bac_section) in accepted))
     else:
         unverified.append("bac_section")
-    if requirements.min_bac_average is not None:
+    if requirements.min_bac_average is not None and bac_average is not None:
         checks.append(
             EligibilityCheck("min_bac_average", bac_average >= requirements.min_bac_average)
         )

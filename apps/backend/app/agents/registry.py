@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.agents.action_log import ActionLog, ConfirmationPreview, ExplicitApproval, arguments_digest
+from app.agents.orientation_profile import OrientationProfile
 from app.agents.policy import (
     VISITOR,
     Actor,
@@ -18,6 +19,7 @@ from app.agents.policy import (
 from app.agents.tools.admission import get_admission_requirements
 from app.agents.tools.consultation import ConsultationArguments, consult_program
 from app.agents.tools.fees import FeeArguments, get_program_fees
+from app.agents.tools.orientation import OrientationResult, compare_programmes
 from app.agents.tools.programs import CatalogueResult, SearchArguments, search_programs
 from app.agents.tools.programs import ProgramArguments as AdmissionArguments
 
@@ -25,6 +27,7 @@ ADMISSION_TOOL = "get_admission_requirements"
 PROGRAM_TOOL = "search_programs"
 FEES_TOOL = "get_program_fees"
 CONSULT_TOOL = "consult_program"
+ORIENTATION_TOOL = "compare_orientation_programmes"
 
 
 class UnknownTool(ValueError):
@@ -54,6 +57,7 @@ TOOLS = {
     PROGRAM_TOOL: Tool(SearchArguments, search_programs, _PUBLIC_VISITOR),
     FEES_TOOL: Tool(FeeArguments, get_program_fees, _PUBLIC_VISITOR),
     CONSULT_TOOL: Tool(ConsultationArguments, consult_program, _PUBLIC_VISITOR),
+    ORIENTATION_TOOL: Tool(OrientationProfile, compare_programmes, _PUBLIC_VISITOR),
 }
 ALLOWED_TOOLS = frozenset(TOOLS)
 
@@ -94,7 +98,7 @@ class TurnTools:
 
     def execute(
         self, name: str, arguments: dict, *, approval: ExplicitApproval | None = None
-    ) -> CatalogueResult:
+    ) -> CatalogueResult | OrientationResult:
         if self.called:
             raise ToolRateLimited(name)
         try:

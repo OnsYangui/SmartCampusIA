@@ -25,8 +25,9 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.orientation_profile import extract_profile, lacks_requested_value, wants_orientation
 from app.agents.policy import Actor
-from app.agents.registry import ToolUnavailable, TurnTools
+from app.agents.registry import ORIENTATION_TOOL, ToolUnavailable, TurnTools
 from app.agents.routing import (
     asks_for_documentary_quote,
     catalogue_choice,
@@ -34,6 +35,7 @@ from app.agents.routing import (
     fee_follow_up,
 )
 from app.agents.tools.discrepancies import contradictory_documents
+from app.agents.tools.orientation import OrientationResult
 from app.agents.tools.programs import CatalogueResult
 from app.core.config import Settings
 from app.models import Institution
@@ -1038,6 +1040,33 @@ def _catalogue_details(
     return answer
 
 
+def _orientation_answer(lookup: OrientationResult, language: str) -> GroundedAnswer:
+    if not lookup.recommendations:
+        return GroundedAnswer(
+            "no_evidence",
+            "Je n’ai trouvé aucune formation publiée pour ce domaine et les préférences indiquées. "
+            "Quel domaine voisin ou quel établissement souhaites-tu explorer ?",
+            language=language,
+        )
+    result = GroundedAnswer(
+        "answered",
+        "Voici les formations repérées et leur compatibilité. "
+        "La décision finale d’admission appartient à l’établissement.",
+        language=language,
+    )
+    for recommendation in lookup.recommendations:
+        result = _with_catalogue(result, recommendation.programme)
+        result = replace(result, message=f"{result.message}\n{recommendation.explanation}")
+        if recommendation.admission is not None:
+            result = _with_catalogue(result, recommendation.admission)
+    if lookup.truncated:
+        result = replace(
+            result,
+            message=f"{result.message}\n\nRésultats partiels. Précise le domaine pour affiner.",
+        )
+    return renumbered(result)
+
+
 async def answer(
     session: Session,
     settings: Settings,
@@ -1063,6 +1092,27 @@ async def answer(
     intent = intent_of(question)
     if intent in SMALL_TALK:
         return GroundedAnswer("smalltalk", SMALL_TALK[intent][language], language=language)
+    if session is not None and wants_orientation(question, intent, history):
+        profile = extract_profile(question, history)
+        if clarification := profile.clarification():
+            if lacks_requested_value(question, history):
+                return GroundedAnswer(
+                    "no_evidence",
+                    "Je peux reprendre l’orientation quand tu auras cette information. "
+                    "Elle est nécessaire pour limiter la recherche à des formations pertinentes.",
+                    language=language,
+                )
+            return GroundedAnswer("clarification", clarification, language=language)
+        await stage("searching")
+        try:
+            lookup = await run_in_threadpool(
+                TurnTools(session, actor).execute, ORIENTATION_TOOL, profile.model_dump(mode="json")
+            )
+        except ToolUnavailable:
+            return GroundedAnswer(
+                "no_evidence", NO_EVIDENCE[language], language=language, guard="tool_unavailable"
+            )
+        return _orientation_answer(lookup, language)
     choice = catalogue_choice(question, history) if session is not None else None
     tool_request = (choice or catalogue_request(question)) if session is not None else None
     nothing_yet = tool_request is None and (
