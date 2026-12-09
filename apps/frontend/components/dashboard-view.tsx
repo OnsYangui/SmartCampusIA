@@ -19,6 +19,7 @@ import { useAuth } from "@/components/auth-provider"
 import { LoginBackdrop } from "@/components/login-scene"
 import { Reveal } from "@/components/motion"
 import { ROLE_LABELS } from "@/lib/auth"
+import { indexingState, type Sync } from "@/lib/documents"
 import { cn } from "@/lib/utils"
 
 export type DocumentItem = {
@@ -26,6 +27,7 @@ export type DocumentItem = {
   title: string
   version: number
   created_at: string
+  last_sync?: Sync | null
 }
 export type DashboardData = {
   documents: DocumentItem[]
@@ -126,8 +128,13 @@ export function DashboardView({
 }) {
   const { user } = useAuth()
   const { documents } = data
-  const indexed = documents.filter((d) => d.version > 0).length
-  const pending = documents.length - indexed
+  // SA-94: a failed run is not "pending" (it waits for a fix or a retry).
+  const failed = documents.filter(
+    (d) => indexingState(d.last_sync) === "failed"
+  ).length
+  const pending = documents.filter((d) =>
+    ["pending", "running", "never"].includes(indexingState(d.last_sync))
+  ).length
   const percent = data.activeTotal
     ? Math.round((data.availableTotal / data.activeTotal) * 100)
     : 0
@@ -260,9 +267,11 @@ export function DashboardView({
             {
               label: "En attente d'indexation",
               value: pending,
-              note: pending
-                ? "Pas encore lus par l'assistant"
-                : "Tout est indexé",
+              note: failed
+                ? `${failed} en échec, voir le suivi ci-dessous`
+                : pending
+                  ? "Pas encore lus par l'assistant"
+                  : "Tout est indexé",
               icon: Clock,
               warning: true,
             },
@@ -367,7 +376,12 @@ export function DashboardView({
                         {new Date(doc.created_at).toLocaleDateString("fr-FR")}
                       </td>
                       <td className="px-6 py-3.5">
-                        {doc.version > 0 ? (
+                        {indexingState(doc.last_sync) === "failed" ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
+                            <span className="size-1.5 rounded-full bg-destructive" />
+                            Échec
+                          </span>
+                        ) : indexingState(doc.last_sync) === "succeeded" ? (
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
                             <span className="size-1.5 rounded-full bg-success" />
                             Indexé (v{doc.version})
