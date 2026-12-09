@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { useAuth } from "@/components/auth-provider"
 import { RequireRole } from "@/components/require-role"
+import { DocumentDetail } from "@/components/document-detail"
 import { StaffShell } from "@/components/staff-shell"
 import { apiFetch, type User } from "@/lib/auth"
 import {
@@ -648,6 +649,7 @@ function DocumentsContent({ user }: { user: User }) {
   const [editing, setEditing] = useState<DocumentItem | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
   const [menuId, setMenuId] = useState<string | null>(null)
+  const [detailId, setDetailId] = useState<string | null>(null)
   const versionInput = useRef<HTMLInputElement>(null)
   const versionTarget = useRef<string | null>(null)
   // Pour recharger la liste, on change ce compteur : l'effet ci-dessous se relance.
@@ -943,7 +945,13 @@ function DocumentsContent({ user }: { user: User }) {
                   {doc.source_type === "web_page" ? "WEB" : "PDF"}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span>{doc.title}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDetailId(doc.id)}
+                    className="text-left hover:text-primary hover:underline"
+                  >
+                    {doc.title}
+                  </button>
                   <span className="text-xs font-normal text-muted-foreground">
                     {doc.program_id
                       ? (programName.get(doc.program_id) ?? "Formation précise")
@@ -1014,6 +1022,16 @@ function DocumentsContent({ user }: { user: User }) {
                     </button>
                     {menuId === doc.id && (
                       <div className="absolute top-10 right-0 z-10 flex w-52 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuId(null)
+                            setDetailId(doc.id)
+                          }}
+                          className="px-4 py-2.5 text-left text-sm hover:bg-muted"
+                        >
+                          Détail et historique
+                        </button>
                         {canRetry && (
                           <button
                             type="button"
@@ -1170,6 +1188,25 @@ function DocumentsContent({ user }: { user: User }) {
           onDone={() => {
             setEditing(null)
             reload()
+          }}
+        />
+      )}
+      {detailId && (
+        <DocumentDetail
+          documentId={detailId}
+          refresh={refresh}
+          onClose={() => setDetailId(null)}
+          onRetry={(id) => {
+            const doc = active.find((d) => d.id === id)
+            if (doc) askRetry(doc)
+          }}
+          onEdit={(id) => {
+            const doc = active.find((d) => d.id === id)
+            if (doc) setEditing(doc)
+          }}
+          onArchive={(id) => {
+            const doc = active.find((d) => d.id === id)
+            if (doc) askArchive(doc)
           }}
         />
       )}
