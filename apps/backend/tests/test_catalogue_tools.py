@@ -307,3 +307,18 @@ def test_tariff_follow_up_inherits_the_year_before_looking_up_the_programme(busi
     business.fee_api.assert_called_once_with(
         business.db, business.program.id, business.today, "2026-2027"
     )
+
+
+def test_new_dossier_question_after_tariff_clarification_keeps_conversation_history(
+    business, monkeypatch
+):
+    _, retrieve = stub_pipeline(monkeypatch, "")
+    monkeypatch.setattr("app.services.answering.official_sites", lambda *_: [])
+    history = (
+        ChatTurn(role="user", content="Quelles sont les conditions en licence informatique ?"),
+        ChatTurn(role="user", content="Et les frais ?"),
+        ChatTurn(role="assistant", content=ASK_FEES["fr"]),
+    )
+    answer(business.db, "Et le dossier ?", history)
+    assert retrieve.called
+    business.fee_api.assert_not_called()

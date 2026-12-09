@@ -1073,7 +1073,18 @@ async def answer(
     if nothing_yet:
         return GroundedAnswer("clarification", UNCLEAR[language], language=language)
     asked = question
-    if intent in ("other", "programmes") and history and history[-1].content in ASK_FEES.values():
+    if (
+        intent in ("other", "programmes")
+        and history
+        and history[-1].content in ASK_FEES.values()
+        and not _LIST_WORDS.search(question)
+        and (
+            session is None
+            or subject_of(question)
+            or knowledge.level_in(question)
+            or re.fullmatch(r"[\w-]+-[\w-]+", question.strip(" .?!؟"))
+        )
+    ):
         # The reply to our own question: searched with the question it completes, asked once.
         before = next((t.content for t in reversed(history) if t.role == "user"), "")
         intent, asked = (
