@@ -484,3 +484,60 @@ def test_available_lists_only_what_the_assistant_may_use(
 
     assert [item["id"] for item in found["items"]] == [str(shown)]
     assert found["total"] == 1
+
+
+# SA-93 — categories
+def test_an_upload_records_its_category(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    response = upload(api, category="frais")
+
+    assert response.status_code == 201
+    assert response.json()["category"] == "frais"
+
+
+def test_an_upload_without_category_is_classified_other(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    response = upload(api)
+
+    assert response.status_code == 201
+    assert response.json()["category"] == "autre"
+
+
+def test_an_unknown_category_is_refused(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    assert upload(api, category="divers").status_code == 422
+
+
+def test_updating_changes_the_category_and_keeps_it_when_left_out(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader)
+    login("academic_manager", catalog["iit"])
+
+    changed = api.put(f"{DOCUMENTS}/{document}", json={"title": "Guide", "category": "calendrier"})
+    kept = api.put(f"{DOCUMENTS}/{document}", json={"title": "Guide 2026"})
+
+    assert changed.json()["category"] == "calendrier"
+    assert kept.json()["category"] == "calendrier"
+
+
+def test_the_list_can_be_filtered_by_category(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    make_document(conn, catalog["iit"], uploader, title="Règlement", category="reglement")
+    make_document(conn, catalog["iit"], uploader, title="Frais", category="frais")
+    login("academic_manager", catalog["iit"])
+
+    response = api.get(DOCUMENTS, params={"category": "frais"})
+
+    assert [item["title"] for item in response.json()["items"]] == ["Frais"]
+    assert api.get(DOCUMENTS, params={"category": "divers"}).status_code == 422

@@ -26,7 +26,7 @@ from app.api.pagination import Page, PageDep
 from app.api.security import CatalogManagerDep, SettingsDep, require_catalog_manager
 from app.core.db import SessionDep
 from app.models import Document
-from app.schemas.documents import DocumentOut, DocumentReview, DocumentUpdate
+from app.schemas.documents import Category, DocumentOut, DocumentReview, DocumentUpdate
 from app.services import documents as service
 from app.services.document_storage import InvalidDocumentError
 from app.services.documents import DocumentFilters, StorageConfig
@@ -75,6 +75,7 @@ def upload_document(
     title: Annotated[str, Form(min_length=1, max_length=200)],
     institution_id: Annotated[uuid.UUID | None, Form()] = None,
     program_id: Annotated[uuid.UUID | None, Form()] = None,
+    category: Annotated[Category, Form()] = "autre",
 ) -> DocumentOut:
     """Stores a PDF and queues its indexing. An administrator must give `institution_id`."""
     target = institution_id or principal.institution_id
@@ -89,6 +90,7 @@ def upload_document(
             title=title,
             institution_id=target,
             program_id=program_id,
+            category=category,
         )
     except InvalidDocumentError as error:
         raise _unprocessable(error) from None
@@ -105,8 +107,9 @@ def list_documents(
     program_id: Annotated[uuid.UUID | None, Query()] = None,
     document_status: Annotated[DocumentStatus | None, Query(alias="status")] = None,
     available: Annotated[bool, Query()] = False,
+    category: Annotated[Category | None, Query()] = None,
 ) -> Page[DocumentOut]:
-    filters = DocumentFilters(institution_id, program_id, document_status, available)
+    filters = DocumentFilters(institution_id, program_id, document_status, available, category)
     items, total = service.list_documents(session, principal, filters, page.offset, page.size)
     return Page.of(DocumentOut, items, total, page)
 
@@ -123,6 +126,8 @@ def update_document(
     try:
         optional = {"valid_from", "valid_until", "review_due", "owner"}
         extra = body.model_dump(include=optional & body.model_fields_set)
+        if body.category is not None:
+            extra["category"] = body.category
         updated = service.update_document(
             session, principal, document, body.title, body.program_id, extra
         )

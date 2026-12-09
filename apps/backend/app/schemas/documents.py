@@ -9,6 +9,10 @@ from pydantic import BaseModel, StringConstraints
 from app.schemas.catalog import Schema
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+# SA-93 — the same list as DOCUMENT_CATEGORIES (app/models/documents.py).
+Category = Literal[
+    "reglement", "fiche_formation", "frais", "calendrier", "admission", "faq", "autre"
+]
 
 
 class DocumentUpdate(BaseModel):
@@ -19,6 +23,7 @@ class DocumentUpdate(BaseModel):
     valid_from: date | None = None
     review_due: date | None = None
     owner: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
+    category: Category | None = None  # left out or null: unchanged
 
 
 class DocumentReview(BaseModel):
@@ -35,6 +40,7 @@ class DocumentOut(Schema):
     institution_id: uuid.UUID
     program_id: uuid.UUID | None
     title: str
+    category: str
     source_type: str
     content_hash: str
     version: int
