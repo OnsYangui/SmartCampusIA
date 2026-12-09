@@ -207,14 +207,12 @@ def test_technical_error_is_translated_by_both_routes(local_catalogue, monkeypat
     assert [call.args[-1] for call in failed.call_args_list] == ["tool_error", "tool_error"]
 
 
-def test_verified_tool_result_grounds_generation_and_preserves_provenance(
-    local_catalogue, monkeypatch
-):
+def test_verified_tool_result_preserves_provenance_without_generation(local_catalogue, monkeypatch):
     session, _ = local_catalogue
     seen, retrieve = stub_pipeline(monkeypatch, "La moyenne minimale au bac est de 12/20 [1].")
     result = answer(session, QUESTION)
     retrieve.assert_not_called()
-    assert "Moyenne minimale au bac : 12/20" in seen[0]
+    assert not seen
     assert "12/20" in result.message and result.status == "answered"
     assert result.citations[0].source_url == "https://iit.tn/admissions"
     assert "01/09/2026" in result.citations[0].document_title
@@ -231,7 +229,9 @@ def test_unpublished_requirements_do_not_trigger_generation(local_catalogue, mon
     retrieve.assert_not_called()
 
 
-def test_an_invented_mark_is_replaced_by_verified_facts(local_catalogue, monkeypatch):
+def test_an_invented_mark_from_the_model_cannot_replace_verified_facts(
+    local_catalogue, monkeypatch
+):
     session, _ = local_catalogue
     stub_pipeline(monkeypatch, "La moyenne minimale au bac est de 16/20 [1].")
     result = answer(session, QUESTION)

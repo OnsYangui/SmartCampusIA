@@ -2,9 +2,10 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from app.agents.registry import ADMISSION_TOOL
+from app.agents.registry import ADMISSION_TOOL, CONSULT_TOOL, FEES_TOOL, PROGRAM_TOOL
+from app.agents.tools.programs import words
 from app.schemas.chat import ChatTurn
-from app.services.intent import intent_of
+from app.services.intent import institutions_in, intent_of
 
 _CONDITIONS = re.compile(
     r"\b(?:conditions? d['’ ](?:admission|accès|entrée)|pr[ée]requis"
@@ -13,7 +14,8 @@ _CONDITIONS = re.compile(
 )
 _JOIN = re.compile(
     r"\s+(?:et|and|و)\s+(?=(?:quels?|quelles?|what|which|les|des|du|the|"
-    r"documents?|pièces?|papiers?|paperwork|conditions?|prérequis)\b)|\s*[;?]\s*",
+    r"documents?|pièces?|papiers?|paperwork|conditions?|prérequis|tarifs?|frais|fees|"
+    r"informations?)\b)|\s*[;?]\s*",
     re.IGNORECASE,
 )
 _LEAD = re.compile(
@@ -24,13 +26,55 @@ _LEAD = re.compile(
 _INSTITUTION = re.compile(r"\s+(?:à|at|chez)\s+(?:[lL]['’])?([A-Z0-9-]{2,10})$")
 _CODE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", re.IGNORECASE)
 _TARGET = re.compile(r"\s+(?:pour|for)\s+", re.IGNORECASE)
+_FEES = re.compile(
+    r"\b(?:combien (?:coûte|coute)|how much (?:is|does)|tarifs?|frais(?: d['’]inscription)?"
+    r"|tuition(?: fees)?|fees?|مصاريف|معاليم)\b",
+    re.IGNORECASE,
+)
+_PROGRAM = re.compile(
+    r"\b(?:fiche|informations?|d[ée]tails?|details|information)\s+(?:sur|about)\s+"
+    r"(?:(?:la|le|les|the)\s+|l['’])?",
+    re.IGNORECASE,
+)
+_BROWSE = re.compile(
+    r"\b(?:(?:quelles?|liste des|chercher|rechercher)\s+(?:les\s+)?(?:formations|programmes)"
+    r"|(?:which|what|list)\s+(?:the\s+)?(?:programs|programmes|degrees))\b",
+    re.IGNORECASE,
+)
+_YEAR = re.compile(r"\b([0-9]{4})\s*[-–/]\s*([0-9]{4})\b")
+_YEAR_LEAD = re.compile(r"\s*(?:(?:pour|en|in|for)\s*)?(?:l['’]ann[ée]e\s+)?$", re.I)
+_ARTICLE = re.compile(r"^(?:(?:la|le|les|the)\s+|l['’])", re.I)
+_PROGRAMME_LEVEL = re.compile(
+    r"\b(?:licence|master|mast[èe]re|bachelor|cycle pr[ée]paratoire|ing[ée]nieur)\b", re.I
+)
+_DOCUMENTARY_QUOTE = re.compile(
+    r"\b(?:selon|dans|d['’]apr[èe]s|according to|in)\s+(?:le|la|les|ce|cette|the|this)\s+"
+    r"(?:document|guide|page|brochure|r[èe]glement)\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
 class ToolRequest:
     name: str
-    arguments: dict[str, str]
+    arguments: dict[str, str | bool | tuple[str, ...]]
     document_question: str | None = None
+    ambiguous_scope: bool = False
+
+
+def _without_institution(query: str) -> tuple[str, str | None]:
+    institution = _INSTITUTION.search(query)
+    if institution:
+        return query[: institution.start()].strip(), institution[1]
+    return query, None
+
+
+def _target_words(value: str) -> tuple[str, ...]:
+    return tuple(word for word in words(value) if word not in {"en", "de", "du", "in"})
+
+
+def asks_for_documentary_quote(question: str) -> bool:
+    return bool(_DOCUMENTARY_QUOTE.search(question))
 
 
 def admission_request(question: str) -> ToolRequest | None:
@@ -51,18 +95,122 @@ def admission_request(question: str) -> ToolRequest | None:
         query = tail[lead.end() :].strip(" .,:?!؟") if lead else tail.strip(" .,:?!؟")
         if lead is None and _CODE.fullmatch(query) is None:
             continue
-        institution = _INSTITUTION.search(query)
+        query, institution = _without_institution(query)
         arguments = {}
         if institution:
-            arguments["institution_code"] = institution[1]
-            query = query[: institution.start()].strip()
+            arguments["institution_code"] = institution
         if 0 < len(query) <= 100 and any(char.isalnum() for char in query):
             arguments["program_query"] = query
             return ToolRequest(ADMISSION_TOOL, arguments, document)
     return None
 
 
-def admission_choice(question: str, history: Sequence[ChatTurn]) -> ToolRequest | None:
+def catalogue_request(question: str) -> ToolRequest | None:
+    parts = [part.strip() for part in _JOIN.split(question) if part.strip()]
+    document = next((part for part in parts if intent_of(part) == "documents"), None)
+    admission = admission_request(question)
+    if len(parts) == 1 and admission and not asks_for_documentary_quote(question):
+        return admission
+    targets, sections = [], []
+    academic_years = set()
+    for part in parts:
+        if part == document or asks_for_documentary_quote(part):
+            continue
+        if request := admission_request(part):
+            sections.append("admission")
+            targets.append(request.arguments)
+        elif (match := _CONDITIONS.search(part)) and not part[match.end() :].strip():
+            sections.append("admission")
+        elif intent_of(part) == "fees" and (match := _FEES.search(part)):
+            sections.append("fees")
+            tail = part[match.end() :].strip(" .,:?!؟")
+            if year := _YEAR.search(tail):
+                academic_years.add(f"{year[1]}-{year[2]}")
+                tail = f"{_YEAR_LEAD.sub('', tail[: year.start()])}{tail[year.end() :]}".strip()
+            lead = _LEAD.match(tail)
+            query = tail[lead.end() :].strip() if lead else _ARTICLE.sub("", tail)
+            # A generic price question stays with the existing clarification path.
+            if query and (
+                lead
+                or match[0].lower().startswith(("combien", "how much"))
+                or _CODE.fullmatch(query)
+            ):
+                query, institution = _without_institution(query)
+                args = {"program_query": query}
+                if institution:
+                    args["institution_code"] = institution
+                targets.append(args)
+        elif match := _PROGRAM.search(part):
+            query, institution = _without_institution(part[match.end() :].strip(" .,:?!؟"))
+            if query:
+                sections.append("program")
+                args = {"program_query": query}
+                if institution:
+                    args["institution_code"] = institution
+                targets.append(args)
+
+    if not targets and admission and sections:
+        targets.append(admission.arguments)
+    if not targets and sections and document and (target := _TARGET.search(document)):
+        query = _LEAD.sub("", document[target.start() :]).strip(" .,:?!؟")
+        query, institution = _without_institution(query)
+        targets.append(
+            {"program_query": query, **({"institution_code": institution} if institution else {})}
+        )
+    if not targets:
+        if (
+            not document
+            and intent_of(question) == "programmes"
+            and (match := _BROWSE.search(question))
+        ):
+            institution_codes = institutions_in(question)
+            if len(institution_codes) > 1:
+                return ToolRequest(PROGRAM_TOOL, {}, ambiguous_scope=True)
+            tail = question[match.end() :].strip(" .,:?!؟")
+            tail, institution = _without_institution(f" {tail}")
+            args = {"browse": True}
+            if institution or institution_codes:
+                args["institution_code"] = institution or institution_codes[0]
+            if field := re.match(r"\s*(?:en|dans|in)\s+(.+)$", tail, re.IGNORECASE):
+                args["program_query"] = field[1]
+            return ToolRequest(PROGRAM_TOOL, args)
+        return None
+
+    sections = tuple(dict.fromkeys(sections))
+    if not sections:
+        return admission
+    tool = {"admission": ADMISSION_TOOL, "fees": FEES_TOOL, "program": PROGRAM_TOOL}[sections[0]]
+    args = dict(targets[0])
+    if len(sections) > 1:
+        tool = CONSULT_TOOL
+        args["sections"] = sections
+    if len(academic_years) == 1 and "fees" in sections:
+        args["academic_year"] = next(iter(academic_years))
+    target_words = {_target_words(str(target["program_query"])) for target in targets}
+    institutions = {
+        target["institution_code"] for target in targets if "institution_code" in target
+    }
+    if document and (mark := _TARGET.search(document)):
+        doc_query, doc_school = _without_institution(
+            _LEAD.sub("", document[mark.start() :]).strip()
+        )
+        if _PROGRAMME_LEVEL.search(doc_query) or _CODE.fullmatch(doc_query):
+            target_words.add(_target_words(doc_query))
+        if doc_school:
+            institutions.add(doc_school)
+    ambiguous_scope = len(target_words) > 1 or len(institutions) > 1 or len(academic_years) > 1
+    if len(institutions) == 1:
+        args["institution_code"] = institutions.pop()
+    return ToolRequest(tool, args, document, ambiguous_scope)
+
+
+def fee_follow_up(question: str, previous: str) -> str:
+    year = _YEAR.search(previous) if _YEAR.search(question) is None else None
+    scope = f" en {year[1]}-{year[2]}" if year else ""
+    return f"Tarifs pour {question.strip(' .?!؟')}{scope}"
+
+
+def catalogue_choice(question: str, history: Sequence[ChatTurn]) -> ToolRequest | None:
     """A candidate can answer the assistant's clarification with one of the listed codes."""
     code = question.strip(" .?!؟").upper()
     if len(history) < 2 or _CODE.fullmatch(code) is None:
@@ -72,7 +220,9 @@ def admission_choice(question: str, history: Sequence[ChatTurn]) -> ToolRequest 
         previous.role == "user"
         and choices.role == "assistant"
         and f"({code}, " in choices.content
-        and (request := admission_request(previous.content))
+        and (request := catalogue_request(previous.content))
     ):
-        return ToolRequest(ADMISSION_TOOL, {"program_query": code}, request.document_question)
+        return ToolRequest(
+            request.name, request.arguments | {"program_query": code}, request.document_question
+        )
     return None
