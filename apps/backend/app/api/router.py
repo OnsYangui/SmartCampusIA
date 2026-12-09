@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    applications,
     auth,
     catalog,
     catalog_admin,
@@ -19,6 +20,7 @@ api_v1_router.include_router(auth.router)
 api_v1_router.include_router(catalog.router)
 api_v1_router.include_router(catalog_admin.router)
 api_v1_router.include_router(sessions.router)
+api_v1_router.include_router(applications.router)
 api_v1_router.include_router(chat.router)
 api_v1_router.include_router(chat.stream_router)
 api_v1_router.include_router(documents.router)

@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException
 
-from app.core.errors import ConflictError, ForbiddenError
+from app.core.errors import ConflictError, ForbiddenError, IncompleteError
 
 ERROR_CODES = {
     400: "bad_request",
@@ -42,6 +42,14 @@ async def _forbidden(_request: Request, exc: ForbiddenError) -> JSONResponse:
     return _error(403, str(exc))
 
 
+async def _incomplete(_request: Request, exc: IncompleteError) -> JSONResponse:
+    details = [{"field": field, "message": "Champ obligatoire ou invalide"} for field in exc.fields]
+    return JSONResponse(
+        status_code=422,
+        content={"code": "validation_error", "message": str(exc), "details": details},
+    )
+
+
 async def _integrity_error(_request: Request, exc: IntegrityError) -> JSONResponse:
     if getattr(exc.orig, "sqlstate", None) in CONFLICT_STATES:
         return _error(409, "Conflit avec une ressource existante")
@@ -71,5 +79,6 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(ConflictError, _conflict)
     app.add_exception_handler(ForbiddenError, _forbidden)
+    app.add_exception_handler(IncompleteError, _incomplete)
     app.add_exception_handler(IntegrityError, _integrity_error)
     app.add_exception_handler(Exception, _unexpected_error)
