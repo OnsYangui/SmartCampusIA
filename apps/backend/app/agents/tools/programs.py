@@ -129,7 +129,7 @@ def catalogue_passage(
     return Passage(None, None, title, 0, None, section, content, 1.0, None, public_url)
 
 
-def programme_passage(program: Program) -> Passage:
+def programme_passage(program: Program, *, include_careers: bool = False) -> Passage:
     summary = ProgramSummary.model_validate(program)
     facts = [
         f"Formation : {summary.name} ({summary.code})",
@@ -139,6 +139,8 @@ def programme_passage(program: Program) -> Passage:
     ]
     if summary.field:
         facts.append(f"Domaine : {summary.field}")
+    if include_careers and program.career_outcomes:
+        facts.append(f"Débouchés publiés : {program.career_outcomes}")
     if program.description:
         facts.append(program.description)
     # Programme records have no per-record external URL or verified_on timestamp.
@@ -160,10 +162,16 @@ def search_programs(session: Session, args: SearchArguments) -> CatalogueResult:
             status="verified", program=resolved(found), evidence=programme_passage(found)
         )
     filters = catalog.ProgramFilters(institution=args.institution_code, q=args.program_query)
-    rows, total = catalog.list_programs(session, filters, offset=0, limit=5)
+    rows, total = published_programmes(session, filters)
     if not rows:
         return CatalogueResult(status="not_found")
     first, *rest = map(programme_passage, rows)
     return CatalogueResult(
         status="verified", evidence=first, additional=tuple(rest), truncated=total > len(rows)
     )
+
+
+def published_programmes(
+    session: Session, filters: catalog.ProgramFilters
+) -> tuple[list[Program], int]:
+    return catalog.list_programs(session, filters, offset=0, limit=5)
