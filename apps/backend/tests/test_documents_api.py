@@ -541,3 +541,81 @@ def test_the_list_can_be_filtered_by_category(
 
     assert [item["title"] for item in response.json()["items"]] == ["Frais"]
     assert api.get(DOCUMENTS, params={"category": "divers"}).status_code == 422
+
+
+# SA-94 — indexing follow-up
+def add_sync(conn: Connection, document: uuid.UUID, version: int, status: str, **values) -> None:
+    values = {"fragments_count": 3} | values if status == "succeeded" else values
+    if status == "failed":
+        values = {"error_message": "Le PDF ne contient aucun texte exploitable"} | values
+    insert(
+        conn,
+        "document_syncs",
+        document_id=document,
+        document_version=version,
+        trigger_type="upload",
+        status=status,
+        embedding_model="bge-m3",
+        **values,
+    )
+
+
+def test_a_document_shows_its_latest_indexing_run(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1)
+    add_sync(conn, document, 1, "succeeded")
+    add_sync(conn, document, 2, "failed")
+    never = make_document(conn, catalog["iit"], uploader, title="Jamais indexé")
+    login("academic_manager", catalog["iit"])
+
+    listed = {item["title"]: item for item in api.get(DOCUMENTS).json()["items"]}
+    alone = api.get(f"{DOCUMENTS}/{document}").json()
+
+    assert listed["Guide"]["last_sync"]["document_version"] == 2
+    assert listed["Guide"]["last_sync"]["status"] == "failed"
+    assert listed["Guide"]["last_sync"]["error_message"].startswith("Le PDF")
+    assert alone["last_sync"] == listed["Guide"]["last_sync"]
+    assert listed["Jamais indexé"]["last_sync"] is None
+    assert api.get(f"{DOCUMENTS}/{never}").json()["last_sync"] is None
+
+
+def test_an_upload_answers_with_its_pending_run(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    body = upload(api).json()
+
+    assert body["last_sync"]["status"] == "pending"
+    assert body["last_sync"]["document_version"] == 1
+
+
+def test_the_history_merges_runs_and_decisions_newest_first(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1, review_state="pending")
+    # The run happened before the review (the test transaction gives both the same now()).
+    add_sync(
+        conn, document, 1, "succeeded", requested_by=uploader, created_at="2026-09-01T08:00:00Z"
+    )
+    login("academic_manager", catalog["iit"], uploader)
+    assert api.post(f"{DOCUMENTS}/{document}/review", json={"action": "approve"}).is_success
+
+    history = api.get(f"{DOCUMENTS}/{document}/history").json()
+
+    assert [(event["kind"], event["action"]) for event in history] == [
+        ("decision", "approve"),
+        ("sync", "succeeded"),
+    ]
+    assert history[1]["fragments_count"] == 3
+    assert history[1]["actor_email"] == "depot@test.tn"
+
+
+def test_the_history_of_another_institution_answers_404(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["isb"], uploader)
+    login("academic_manager", catalog["iit"])
+
+    assert api.get(f"{DOCUMENTS}/{document}/history").status_code == 404
