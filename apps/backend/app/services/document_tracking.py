@@ -12,6 +12,8 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, aliased
 
+from app.core.errors import ConflictError
+from app.core.security import Principal
 from app.models import AuditLog, Document, DocumentSync, User
 
 
@@ -99,3 +101,99 @@ def history(session: Session, document_id: uuid.UUID, limit: int = 50) -> list[H
     ]
     events.sort(key=lambda event: event.at, reverse=True)
     return events[:limit]
+
+
+# Retrying (the only write of this module)
+def retry_indexing(
+    session: Session, principal: Principal, document: Document, embedding_model: str
+) -> DocumentSync:
+    """Queues a new run for a document whose latest run failed (SA-94).
+
+    Same rule as `indexing.queue_reindex(mode="failed")`, for one document and with the name of
+    the manager who asked: a new version number, the same file, trigger "update".
+    """
+    if document.status != "active":
+        raise ConflictError("Un document archivé ne peut pas être réindexé")
+    last = last_syncs(session, [document.id]).get(document.id)
+    if last is None or last.status != "failed":
+        raise ConflictError("Seul un traitement en échec peut être relancé")
+    sync = DocumentSync(
+        document_id=document.id,
+        document_version=max(document.version, last.document_version) + 1,
+        trigger_type="update",
+        status="pending",
+        embedding_model=embedding_model,
+        # A web page's address is not a file: its last collected PDF is indexed again.
+        source_uri=document.source_uri if document.source_type == "pdf" else last.source_uri,
+        requested_by=principal.user_id,
+    )
+    session.add(sync)
+    session.add(
+        AuditLog(
+            entity_type="document",
+            entity_id=document.id,
+            action="retry_indexing",
+            actor_type="human",
+            actor_user_id=principal.user_id,
+            details={"version": sync.document_version, "failed_error": last.error_message},
+        )
+    )
+    session.commit()
+    session.refresh(sync)
+    return sync
+
+
+# Dashboard
+@dataclass(frozen=True)
+class RecentRun:
+    document_id: uuid.UUID
+    title: str
+    version: int
+    status: str
+    trigger: str
+    fragments_count: int | None
+    error_message: str | None
+    at: datetime
+
+
+def summary(
+    session: Session, institution_id: uuid.UUID | None, recent_limit: int = 8
+) -> tuple[dict[str, int], list[RecentRun], list[RecentRun]]:
+    """Counts by state of the latest run, the documents whose latest run failed, recent runs.
+
+    Active documents only; `institution_id` limits everything to one institution (a manager).
+    """
+    documents = select(Document.id, Document.title).where(Document.status == "active")
+    if institution_id is not None:
+        documents = documents.where(Document.institution_id == institution_id)
+    titles = {row.id: row.title for row in session.execute(documents)}
+    latest = last_syncs(session, list(titles))
+    counts = {"succeeded": 0, "running": 0, "pending": 0, "failed": 0, "never": 0}
+    for document_id in titles:
+        sync = latest.get(document_id)
+        counts[sync.status if sync else "never"] += 1
+
+    def run(sync: DocumentSync) -> RecentRun:
+        return RecentRun(
+            document_id=sync.document_id,
+            title=titles[sync.document_id],
+            version=sync.document_version,
+            status=sync.status,
+            trigger=sync.trigger_type,
+            fragments_count=sync.fragments_count,
+            error_message=sync.error_message,
+            at=sync.finished_at or sync.started_at or sync.created_at,
+        )
+
+    failures = sorted(
+        (run(sync) for sync in latest.values() if sync.status == "failed"),
+        key=lambda item: item.at,
+        reverse=True,
+    )
+    recent_rows = session.scalars(
+        select(DocumentSync)
+        .where(DocumentSync.document_id.in_(list(titles)))
+        .order_by(func.coalesce(DocumentSync.finished_at, DocumentSync.created_at).desc())
+        .limit(recent_limit)
+    )
+    return counts, failures, [run(sync) for sync in recent_rows]

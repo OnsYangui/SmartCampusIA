@@ -619,3 +619,88 @@ def test_the_history_of_another_institution_answers_404(
     login("academic_manager", catalog["iit"])
 
     assert api.get(f"{DOCUMENTS}/{document}/history").status_code == 404
+
+
+# SA-94 — retrying a failed run and the dashboard summary
+def test_a_manager_retries_a_failed_indexing(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1)
+    add_sync(conn, document, 1, "succeeded")
+    add_sync(conn, document, 2, "failed")
+    login("academic_manager", catalog["iit"], uploader)
+
+    response = api.post(f"{DOCUMENTS}/{document}/reindex")
+
+    assert response.status_code == 202
+    assert response.json()["last_sync"]["status"] == "pending"
+    assert response.json()["last_sync"]["document_version"] == 3
+    assert syncs(conn, document)[-1] == (3, "update", "pending")
+    action = conn.execute(
+        text("SELECT action FROM audit_logs WHERE entity_id = :d"), {"d": document}
+    ).scalar_one()
+    assert action == "retry_indexing"
+
+
+def test_only_a_failed_run_can_be_retried(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1)
+    add_sync(conn, document, 1, "succeeded")
+    never = make_document(conn, catalog["iit"], uploader, title="Jamais indexé")
+    login("academic_manager", catalog["iit"], uploader)
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 409
+    assert api.post(f"{DOCUMENTS}/{never}/reindex").status_code == 409
+
+
+def test_an_archived_document_cannot_be_retried(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, status="archived")
+    add_sync(conn, document, 1, "failed")
+    login("academic_manager", catalog["iit"], uploader)
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 409
+
+
+@pytest.mark.parametrize("role", ["candidate", "interview_manager"])
+def test_retrying_is_reserved_to_authorised_managers(
+    api: TestClient, login, conn: Connection, catalog, uploader, role: str
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader)
+    add_sync(conn, document, 1, "failed")
+    login(role, catalog["iit"])
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 403
+
+
+def test_a_manager_cannot_retry_another_institution(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["isb"], uploader)
+    add_sync(conn, document, 1, "failed")
+    login("academic_manager", catalog["iit"])
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 404
+
+
+def test_the_indexing_summary_counts_the_latest_run_of_each_document(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    indexed = make_document(conn, catalog["iit"], uploader, title="Indexé", version=1)
+    add_sync(conn, indexed, 1, "succeeded")
+    broken = make_document(conn, catalog["iit"], uploader, title="Cassé")
+    add_sync(conn, broken, 1, "failed")
+    make_document(conn, catalog["iit"], uploader, title="Jamais")
+    other = make_document(conn, catalog["isb"], uploader, title="Autre établissement")
+    add_sync(conn, other, 1, "failed")
+    login("academic_manager", catalog["iit"])
+
+    body = api.get("/api/v1/stats/indexing").json()
+
+    assert body["embedding_model"] == get_settings().embedding_model
+    assert body["counts"] == {"succeeded": 1, "running": 0, "pending": 0, "failed": 1, "never": 1}
+    assert [item["title"] for item in body["failures"]] == ["Cassé"]
+    assert body["failures"][0]["error_message"].startswith("Le PDF")
+    assert {item["title"] for item in body["recent"]} == {"Indexé", "Cassé"}

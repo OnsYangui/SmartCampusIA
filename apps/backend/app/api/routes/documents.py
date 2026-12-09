@@ -141,6 +141,23 @@ def document_history(session: SessionDep, document: DocumentDep) -> list[History
     return [HistoryEventOut.model_validate(event) for event in events]
 
 
+@router.post("/{document_id}/reindex", status_code=status.HTTP_202_ACCEPTED)
+def retry_indexing(
+    session: SessionDep,
+    principal: CatalogManagerDep,
+    settings: SettingsDep,
+    document: DocumentDep,
+) -> DocumentOut:
+    """SA-94 — requeues a document whose latest indexing failed.
+
+    Authorised managers only: the router admits academic managers (their institution, else 404)
+    and administrators.
+    """
+    document_tracking.retry_indexing(session, principal, document, settings.embedding_model)
+    indexing_worker.wake()
+    return _out(session, document)
+
+
 @router.put("/{document_id}")
 def update_document(
     session: SessionDep, principal: CatalogManagerDep, document: DocumentDep, body: DocumentUpdate
