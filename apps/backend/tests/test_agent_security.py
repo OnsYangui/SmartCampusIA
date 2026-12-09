@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.dialects.postgresql.dml import Insert
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.agents import action_log, registry
+from app.agents import action_log, configuration, registry
 from app.agents.action_log import ExplicitApproval
 from app.agents.policy import (
     Actor,
@@ -24,12 +24,18 @@ from app.agents.policy import (
 )
 from app.api.routes import chat
 from app.core.security import ACADEMIC_MANAGER, CANDIDATE, Principal
+from app.schemas.agent_config import AgentState
 from tests.test_agent_tools import ARGUMENTS, QUESTION, client, streamed, visitor_actor
 
 
 @pytest.fixture(scope="session")
 def migrated_database():
     """All storage here is isolated from PostgreSQL."""
+
+
+@pytest.fixture(autouse=True)
+def default_configuration(monkeypatch):
+    monkeypatch.setattr(configuration, "read_configuration", lambda _: AgentState())
 
 
 class WriteArguments(BaseModel):

@@ -9,9 +9,10 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from app.agents import registry
+from app.agents import configuration, registry
 from app.agents.orientation_profile import extract_profile
 from app.agents.policy import ToolPermissionDenied, ToolRateLimited
+from app.schemas.agent_config import AgentState
 from app.schemas.chat import ChatTurn
 from app.services import catalog
 from app.services.retrieval import Passage
@@ -39,6 +40,7 @@ def migrated_database():
 
 @pytest.fixture
 def orientation(monkeypatch):
+    monkeypatch.setattr(configuration, "read_configuration", lambda _: AgentState())
     now = date.today()
     db = Mock()
     institution = SimpleNamespace(

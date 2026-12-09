@@ -25,9 +25,18 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents import configuration
 from app.agents.orientation_profile import extract_profile, lacks_requested_value, wants_orientation
-from app.agents.policy import Actor
-from app.agents.registry import ORIENTATION_TOOL, ToolUnavailable, TurnTools
+from app.agents.policy import VISITOR, Actor
+from app.agents.registry import (
+    ADMISSION_TOOL,
+    FEES_TOOL,
+    ORIENTATION_TOOL,
+    PROGRAM_TOOL,
+    ToolUnavailable,
+    TurnTools,
+    tool_available,
+)
 from app.agents.routing import (
     asks_for_documentary_quote,
     catalogue_choice,
@@ -40,6 +49,7 @@ from app.agents.tools.programs import CatalogueResult
 from app.core.config import Settings
 from app.models import Institution
 from app.models.documents import Document, DocumentFragment, student_visible
+from app.schemas.agent_config import AgentState
 from app.schemas.chat import ChatTurn
 from app.services import knowledge, verification
 from app.services.chat import SYSTEM_PROMPT, reply, room_for_history, stream_reply
@@ -1085,6 +1095,20 @@ async def answer(
             await emit("stage", {"name": name})
 
     language = language_of(question)
+    state = (
+        await run_in_threadpool(configuration.read_configuration, session)
+        if session is not None
+        else AgentState()
+    )
+    role = actor.principal.role if actor is not None and actor.principal is not None else VISITOR
+    if not state.permits(role):
+        return GroundedAnswer(
+            "no_evidence",
+            "L’assistant est désactivé pour cette session.",
+            guard="agent_disabled",
+            language=language,
+        )
+    rag_enabled = state.source_enabled("rag_documents")
     if is_injection(question):
         return GroundedAnswer(
             "no_evidence", NO_EVIDENCE[language], guard="injection", language=language
@@ -1118,7 +1142,13 @@ async def answer(
     nothing_yet = tool_request is None and (
         intent == "unclear" or (not history and is_incomplete(question))
     )
-    if tool_request is None and not nothing_yet and intent == "other" and not history:
+    if (
+        rag_enabled
+        and tool_request is None
+        and not nothing_yet
+        and intent == "other"
+        and not history
+    ):
         nothing_yet = await run_in_threadpool(unknown_words, session, question)
     if nothing_yet:
         return GroundedAnswer("clarification", UNCLEAR[language], language=language)
@@ -1148,7 +1178,7 @@ async def answer(
     if asked_back and intent in ("other", "programmes") and not _LIST_WORDS.search(question):
         before = next((t.content for t in reversed(history) if t.role == "user"), "")
         intent, asked = "documents", f"{before} {question}".strip()
-    if intent == "other" and embed is not None and tool_request is None:
+    if rag_enabled and intent == "other" and embed is not None and tool_request is None:
         try:
             intent = await run_in_threadpool(nearest_intent, question, embed)
         except (EmbeddingUnavailableError, EmbeddingError) as exc:
@@ -1213,6 +1243,13 @@ async def answer(
     if intent == "orientation" and _NO_IDEA.search(asked) and not subject_of(asked):
         return GroundedAnswer("clarification", ASK_PROFILE[language], language=language)
     if intent == "contact":
+        if not rag_enabled:
+            return GroundedAnswer(
+                "no_evidence",
+                "La consultation des documents est désactivée.",
+                guard="source_disabled",
+                language=language,
+            )
         if session is not None:
             found = await run_in_threadpool(
                 knowledge.contacts, session, subject_of(question), codes, language
@@ -1232,12 +1269,33 @@ async def answer(
     # A comparison or a profile names several fields: none of them filters the others out.
     if intent == "orientation" or (intent == "comparison" and compared_sides(asked)):
         subject = None
-    documentary_fee = session is not None and intent == "fees" and asks_for_documentary_quote(asked)
+    documentary_quote = session is not None and asks_for_documentary_quote(asked)
+    documentary_fee = documentary_quote and intent == "fees"
+    legacy_tool = {
+        "admission": ADMISSION_TOOL,
+        "fees": FEES_TOOL,
+        "programmes": PROGRAM_TOOL,
+        "comparison": PROGRAM_TOOL,
+        "orientation": ORIENTATION_TOOL,
+    }.get(intent)
+    if (
+        session is not None
+        and not documentary_quote
+        and legacy_tool
+        and not tool_available(state, legacy_tool)
+    ):
+        return GroundedAnswer(
+            "no_evidence",
+            "Cette consultation du catalogue est désactivée.",
+            guard="source_disabled",
+            language=language,
+        )
     if session is not None and intent == "fees" and not documentary_fee:
         return GroundedAnswer("clarification", ASK_FEES[language], language=language)
     if (
-        document_program is None
-        and not documentary_fee
+        rag_enabled
+        and document_program is None
+        and not documentary_quote
         and (
             records := await run_in_threadpool(
                 structured, session, asked, intent, subject, codes, language
@@ -1263,6 +1321,18 @@ async def answer(
         and not (history and history[-1].content in ASK_FEES.values())
     ):
         return GroundedAnswer("clarification", ASK_FEES[language], language=language)
+    if not rag_enabled:
+        unavailable = GroundedAnswer(
+            "no_evidence",
+            "La consultation des documents est désactivée.",
+            guard="source_disabled",
+            language=language,
+        )
+        return (
+            renumbered(_catalogue_details(unavailable, tool_result))
+            if document_program is not None and tool_result is not None
+            else unavailable
+        )
     started = time.perf_counter()
     await stage("searching")
     scope = {"program_id": document_program.id} if document_program else {}
@@ -1282,6 +1352,8 @@ async def answer(
     if intent != "fees":
         evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
     history = useful_history(question, history)
+    if any(not state.source_enabled(source) for source in configuration.SOURCES):
+        history = [turn for turn in history if turn.role == "user"]
     summary = summary if history else None
     instruction = REPLY_IN[language]
     if intent == "programmes":

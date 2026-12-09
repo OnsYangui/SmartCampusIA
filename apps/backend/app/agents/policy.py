@@ -50,6 +50,18 @@ class Resource:
     owner_id: UUID | None = None
 
 
+def current_role(db: Session, principal: Principal) -> str:
+    user = db.get(User, principal.user_id, populate_existing=True)
+    if (
+        user is None
+        or not user.is_active
+        or user.role != principal.role
+        or user.institution_id != principal.institution_id
+    ):
+        raise ToolPermissionDenied
+    return user.role
+
+
 def authorize_actor(db: Session, actor: Actor | None, roles: frozenset[str]) -> str:
     if actor is None:
         raise ToolPermissionDenied
@@ -58,16 +70,7 @@ def authorize_actor(db: Session, actor: Actor | None, roles: frozenset[str]) -> 
             raise ToolPermissionDenied
         role = VISITOR
     else:
-        principal = actor.principal
-        user = db.get(User, principal.user_id, populate_existing=True)
-        if (
-            user is None
-            or not user.is_active
-            or user.role != principal.role
-            or user.institution_id != principal.institution_id
-        ):
-            raise ToolPermissionDenied
-        role = user.role
+        role = current_role(db, actor.principal)
     if role not in roles:
         raise ToolPermissionDenied
     return role

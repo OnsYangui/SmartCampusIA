@@ -14,13 +14,15 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.agents import registry
+from app.agents import configuration, registry
 from app.agents.policy import Actor, ToolRateLimited
 from app.agents.routing import admission_request
 from app.api import visitor
+from app.api.rate_limit import window
 from app.api.routes import chat
 from app.core.config import Settings, get_settings
 from app.core.db import get_session
+from app.schemas.agent_config import AgentState
 from app.schemas.chat import ChatTurn
 from app.services import answering, catalog
 from app.services.retrieval import Passage
@@ -39,6 +41,7 @@ def migrated_database():
 @pytest.fixture(autouse=True)
 def stub_audit_log(monkeypatch):
     monkeypatch.setattr(registry, "ActionLog", Mock())
+    monkeypatch.setattr(configuration, "read_configuration", lambda _: AgentState())
 
 
 def visitor_actor():
@@ -116,6 +119,7 @@ def document():
 
 
 def client(monkeypatch, session):
+    window.clear()
     app = FastAPI()
     app.include_router(chat.router)
     app.include_router(chat.stream_router)
