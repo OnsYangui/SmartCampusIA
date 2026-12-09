@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from sqlalchemy.orm import Session
 
 from app.models import Program
@@ -27,13 +27,23 @@ class ProgramArguments(BaseModel):
     institution_code: InstitutionCode | None = None
 
 
-class SearchArguments(BaseModel):
+class ProgramSearch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     program_query: ProgramQuery | None = None
     institution_code: InstitutionCode | None = None
     browse: bool = False
     program_type: ProgramType | None = None
+
+
+class SearchArguments(ProgramSearch):
+    searches: Annotated[tuple[ProgramSearch, ...], Field(min_length=2, max_length=3)] | None = None
+
+    @model_validator(mode="after")
+    def separate_searches(self):
+        if self.searches is not None and self.model_fields_set - {"searches"}:
+            raise ValueError("Les recherches groupées doivent porter leurs propres filtres.")
+        return self
 
 
 class ProgramChoice(BaseModel):
@@ -50,6 +60,7 @@ class CatalogueResult(BaseModel):
     status: Literal["verified", "unavailable", "ambiguous", "not_found"]
     choices: tuple[ProgramChoice, ...] = ()
     program: ResolvedProgram | None = None
+    matched_programs: tuple[ResolvedProgram, ...] = ()
     evidence: Passage | None = None
     additional: tuple[Passage, ...] = ()
     missing: tuple[Section, ...] = ()
@@ -57,6 +68,7 @@ class CatalogueResult(BaseModel):
     admission_average: str | None = None
     conflicts: tuple[Passage, ...] = ()
     truncated: bool = False
+    incomplete_searches: bool = False
 
     @property
     def passages(self) -> tuple[Passage, ...]:
@@ -155,6 +167,23 @@ def programme_passage(program: Program, *, include_careers: bool = False) -> Pas
 
 
 def search_programs(session: Session, args: SearchArguments) -> CatalogueResult:
+    if args.searches is None:
+        return _search_programs(session, args)
+    results = [_search_programs(session, search) for search in args.searches]
+    passages = list(dict.fromkeys(passage for result in results for passage in result.passages))
+    choices = tuple(choice for result in results for choice in result.choices)
+    return CatalogueResult(
+        status="verified" if passages else ("ambiguous" if choices else "not_found"),
+        choices=choices,
+        evidence=passages[0] if passages else None,
+        additional=tuple(passages[1:]),
+        matched_programs=tuple(result.program for result in results if result.program is not None),
+        truncated=any(result.truncated for result in results),
+        incomplete_searches=any(result.status != "verified" for result in results),
+    )
+
+
+def _search_programs(session: Session, args: ProgramSearch) -> CatalogueResult:
     if args.program_query and not args.browse:
         found = resolve_program(session, args.program_query, args.institution_code)
         if isinstance(found, CatalogueResult):

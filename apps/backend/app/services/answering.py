@@ -42,7 +42,9 @@ from app.agents.routing import (
     asks_for_documentary_quote,
     catalogue_choice,
     catalogue_request,
+    document_scope,
     fee_follow_up,
+    matches_document_programme,
 )
 from app.agents.tools.discrepancies import contradictory_documents
 from app.agents.tools.orientation import OrientationResult
@@ -877,6 +879,8 @@ def _retrieve(
         logger.warning("Retrieval skipped: %s", exc)
         return []
     ids = {code: key for key, code in session.execute(select(Institution.id, Institution.code))}
+    if len(codes) == 1 and codes[0] not in ids:
+        return []  # An unknown explicit institution cannot become an unscoped search.
     if compare is not None:  # each school gets its own search, so neither is crowded out
         sides = [
             one_per_document(
@@ -975,7 +979,13 @@ def _catalogue_details(
 ) -> GroundedAnswer:
     for evidence in lookup.passages:
         answer = _with_catalogue(answer, evidence)
-    if lookup.missing or lookup.truncated or lookup.conflicts or document_conflicts:
+    if (
+        lookup.missing
+        or lookup.truncated
+        or lookup.conflicts
+        or document_conflicts
+        or lookup.incomplete_searches
+    ):
         notes = []
         if "admission" in lookup.missing:
             notes.append(
@@ -987,6 +997,8 @@ def _catalogue_details(
             )
         if lookup.truncated:
             notes.append("Résultats partiels. Précisez la recherche ou l’année universitaire.")
+        if lookup.incomplete_searches:
+            notes.append("Certaines recherches n’ont pas pu être confirmées dans le catalogue.")
         if lookup.conflicts:
             notes.append(
                 "Des tarifs publiés se contredisent. "
@@ -1169,6 +1181,7 @@ async def answer(
         except (EmbeddingUnavailableError, EmbeddingError) as exc:
             logger.warning("Intent left to the plain search: %s", exc)
     document_program = None
+    document_schools = None
     tool_result = None
     document_conflicts = []
     not_found, _ = _ADMISSION_MESSAGES.get(
@@ -1212,11 +1225,35 @@ async def answer(
             return GroundedAnswer(
                 "clarification", f"{ASK_PROGRAMME[language]}\n{choices}", language=language
             )
-        if tool_result.status == "not_found":
+        if tool_result.status == "not_found" and not tool_request.document_question:
             return GroundedAnswer("no_evidence", not_found, language=language, guard="not_found")
-        if tool_request.document_question and tool_result.program is not None:
-            document_program = tool_result.program
-            question = asked = f"{tool_request.document_question} ({document_program.name})"
+        if tool_request.document_question:
+            document_question = tool_request.document_question
+            document_schools, target = document_scope(document_question)
+            programmes = tool_result.matched_programs
+            if tool_result.program is not None:
+                programmes = (*programmes, tool_result.program)
+            catalogue_scoped = bool(
+                tool_request.arguments.get("institution_code")
+                or tool_request.arguments.get("searches")
+            )
+            matches = {
+                program.id: program
+                for program in programmes
+                if matches_document_programme(
+                    program, document_schools, target, catalogue_scoped=catalogue_scoped
+                )
+            }
+            if len(matches) == 1:
+                document_program = next(iter(matches.values()))
+            elif len(document_schools) != 1 or len(matches) > 1:
+                return renumbered(
+                    _catalogue_details(
+                        GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language),
+                        tool_result,
+                    )
+                )
+            question = asked = document_question
             intent = "documents"
             history = ()
         else:
@@ -1224,18 +1261,21 @@ async def answer(
                 _catalogue_details(
                     GroundedAnswer(
                         "no_evidence",
-                        ASK_PROGRAMME[language] if tool_request.document_question else "",
+                        "",
                         language=language,
                         guard="unavailable" if tool_result.status == "unavailable" else None,
                     ),
                     tool_result,
                 )
             )
-    codes = (
-        [document_program.institution_code]
-        if document_program
-        else institution_for(asked, intent, history)
-    )
+    if document_program is not None:
+        codes = [document_program.institution_code]
+    elif document_schools is not None:
+        codes = document_schools
+    else:
+        codes = institution_for(asked, intent, history)
+    if intent == "documents" and len(codes) > 1:
+        return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
     if intent == "orientation" and _NO_IDEA.search(asked) and not subject_of(asked):
         return GroundedAnswer("clarification", ASK_PROFILE[language], language=language)
     if intent == "contact":
@@ -1312,7 +1352,12 @@ async def answer(
         and not asked_back
         and not _OCCASION.search(asked)
     ):
-        return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
+        clarification = GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
+        return (
+            renumbered(_catalogue_details(clarification, tool_result))
+            if tool_result
+            else clarification
+        )
     if subject and subject not in asked:
         asked = f"{asked} ({subject})"
     if (
@@ -1333,7 +1378,7 @@ async def answer(
         )
         return (
             renumbered(_catalogue_details(unavailable, tool_result))
-            if document_program is not None and tool_result is not None
+            if document_schools is not None and tool_result is not None
             else unavailable
         )
     scope = {"program_id": document_program.id} if document_program else {}
@@ -1369,7 +1414,7 @@ async def answer(
         instruction = f"{AMOUNT_RULE}\n{instruction}"
     if intent in ("admission", "documents"):
         instruction = f"{ENTRY_RULE}\n{instruction}"
-    if document_program is not None:
+    if document_schools is not None:
         instruction = (
             "Réponds uniquement sur les pièces demandées. "
             "Les informations du catalogue sont traitées séparément.\n"
@@ -1452,7 +1497,11 @@ async def answer(
             result = replace(result, message=f"{result.message}\n{note}")
     if result.guard == "no_amount":
         result = replace(result, message=NO_AMOUNT[language])
-    if document_program is not None and tool_result is not None:
+    if document_schools is not None and tool_result is not None:
+        if tool_result.status == "not_found":
+            result = replace(
+                result, message=f"{result.message}\n\nRecherche dans le catalogue — {not_found}"
+            )
         result = _catalogue_details(result, tool_result, document_conflicts)
     elif (
         session is not None

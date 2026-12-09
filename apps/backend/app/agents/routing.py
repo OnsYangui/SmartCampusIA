@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from app.agents.registry import ADMISSION_TOOL, CONSULT_TOOL, FEES_TOOL, PROGRAM_TOOL
-from app.agents.tools.programs import words
+from app.agents.tools.programs import ResolvedProgram, words
 from app.schemas.chat import ChatTurn
 from app.services.intent import institutions_in, intent_of
 
@@ -69,7 +69,7 @@ _DOCUMENTARY_QUOTE = re.compile(
 @dataclass(frozen=True)
 class ToolRequest:
     name: str
-    arguments: dict[str, str | bool | tuple[str, ...]]
+    arguments: dict
     document_question: str | None = None
     ambiguous_scope: bool = False
 
@@ -83,6 +83,35 @@ def _without_institution(query: str) -> tuple[str, str | None]:
 
 def _target_words(value: str) -> tuple[str, ...]:
     return tuple(word for word in words(value) if word not in {"en", "de", "du", "in"})
+
+
+def document_scope(question: str) -> tuple[list[str], tuple[str, ...]]:
+    codes = institutions_in(question)
+    target = _TARGET.search(question)
+    if not target:
+        return codes, ()
+    query, institution = _without_institution(
+        _LEAD.sub("", question[target.start() :]).strip(" .,:?!؟")
+    )
+    if institution and institution not in codes:
+        codes.append(institution)
+    return codes, _target_words(query) if _PROGRAMME_LEVEL.search(query) or _CODE.fullmatch(
+        query
+    ) else ()
+
+
+def matches_document_programme(
+    program: ResolvedProgram,
+    schools: list[str],
+    target: tuple[str, ...],
+    *,
+    catalogue_scoped: bool,
+) -> bool:
+    if schools and schools != [program.institution_code]:
+        return False
+    if target == _target_words(program.code):
+        return True  # Public programme codes are unique across institutions.
+    return (bool(schools) or not catalogue_scoped) and target == _target_words(program.name)
 
 
 def asks_for_documentary_quote(question: str) -> bool:
@@ -119,7 +148,19 @@ def admission_request(question: str) -> ToolRequest | None:
 
 def catalogue_request(question: str) -> ToolRequest | None:
     parts = [part.strip() for part in _JOIN.split(question) if part.strip()]
-    document = next((part for part in parts if intent_of(part) == "documents"), None)
+    documents = [part for part in parts if intent_of(part) == "documents"]
+    if len(documents) > 1:
+        return ToolRequest(PROGRAM_TOOL, {}, ambiguous_scope=True)
+    document = documents[0] if documents else None
+    business = [part for part in parts if intent_of(part) != "documents"]
+    if len(business) > 1:
+        requests = [catalogue_request(part) for part in business]
+        if all(request and request.name == PROGRAM_TOOL for request in requests):
+            if len(requests) > 3 or any(request.ambiguous_scope for request in requests):
+                return ToolRequest(PROGRAM_TOOL, {}, ambiguous_scope=True)
+            return ToolRequest(
+                PROGRAM_TOOL, {"searches": [request.arguments for request in requests]}, document
+            )
     admission = admission_request(question)
     if len(parts) == 1 and admission and not asks_for_documentary_quote(question):
         return admission
@@ -226,14 +267,10 @@ def catalogue_request(question: str) -> ToolRequest | None:
     institutions = {
         target["institution_code"] for target in targets if "institution_code" in target
     }
-    if document and (mark := _TARGET.search(document)):
-        doc_query, doc_school = _without_institution(
-            _LEAD.sub("", document[mark.start() :]).strip()
-        )
-        if _PROGRAMME_LEVEL.search(doc_query) or _CODE.fullmatch(doc_query):
-            target_words.add(_target_words(doc_query))
-        if doc_school:
-            institutions.add(doc_school)
+    if document:
+        doc_schools, doc_target = document_scope(document)
+        if not doc_schools and doc_target:
+            target_words.add(doc_target)
     ambiguous_scope = len(target_words) > 1 or len(institutions) > 1 or len(academic_years) > 1
     if len(institutions) == 1:
         args["institution_code"] = institutions.pop()
