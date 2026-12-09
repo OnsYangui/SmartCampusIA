@@ -37,15 +37,27 @@ _PROGRAM = re.compile(
     re.IGNORECASE,
 )
 _BROWSE = re.compile(
-    r"\b(?:(?:quelles?|liste des|chercher|rechercher)\s+(?:les\s+)?(?:formations|programmes)"
+    r"\b(?:(?:quelles?|liste des|chercher|rechercher)\s+(?:les\s+)?"
+    r"(?:formations|fili[èe]res|programmes|sp[ée]cialit[ée]s|licences|mast[èe]res|masters)"
     r"|(?:which|what|list)\s+(?:the\s+)?(?:programs|programmes|degrees))\b",
     re.IGNORECASE,
+)
+_OFFER = re.compile(
+    r"\b(?:proposez[- ]vous|offrez[- ]vous|avez[- ]vous|y a[- ]t[- ]il|existe[- ]t[- ]il|"
+    r"do you (?:offer|have))\s+(?:(?:une?|des|la|le|a|an|the)\s+|l['’])?",
+    re.I,
 )
 _YEAR = re.compile(r"\b([0-9]{4})\s*[-–/]\s*([0-9]{4})\b")
 _YEAR_LEAD = re.compile(r"\s*(?:(?:pour|en|in|for)\s*)?(?:l['’]ann[ée]e\s+)?$", re.I)
 _ARTICLE = re.compile(r"^(?:(?:la|le|les|the)\s+|l['’])", re.I)
 _PROGRAMME_LEVEL = re.compile(
     r"\b(?:licence|master|mast[èe]re|bachelor|cycle pr[ée]paratoire|ing[ée]nieur)\b", re.I
+)
+_AVAILABILITY = re.compile(
+    r"^(?:est-ce que\s+)?(?:(?:la|le|une?)\s+)?(.+?)\s+"
+    r"(?:(?:est\s+)?(?:disponible|propos[ée]e?)|existe)"
+    r"(\s+(?:à|at|chez)\s+.+)?$",
+    re.I,
 )
 _DOCUMENTARY_QUOTE = re.compile(
     r"\b(?:selon|dans|d['’]apr[èe]s|according to|in)\s+(?:le|la|les|ce|cette|the|this)\s+"
@@ -148,6 +160,21 @@ def catalogue_request(question: str) -> ToolRequest | None:
                 if institution:
                     args["institution_code"] = institution
                 targets.append(args)
+        elif match := _OFFER.search(part):
+            query, institution = _without_institution(part[match.end() :].strip(" .,:?!؟"))
+            if _PROGRAMME_LEVEL.search(query) or _CODE.fullmatch(query):
+                sections.append("program")
+                args = {"program_query": query}
+                if institution:
+                    args["institution_code"] = institution
+                targets.append(args)
+        elif (match := _AVAILABILITY.fullmatch(part)) and _PROGRAMME_LEVEL.search(match[1]):
+            query, institution = _without_institution(f"{match[1]}{match[2] or ''}")
+            sections.append("program")
+            args = {"program_query": query}
+            if institution:
+                args["institution_code"] = institution
+            targets.append(args)
 
     if not targets and admission and sections:
         targets.append(admission.arguments)
@@ -158,22 +185,31 @@ def catalogue_request(question: str) -> ToolRequest | None:
             {"program_query": query, **({"institution_code": institution} if institution else {})}
         )
     if not targets:
-        if (
-            not document
-            and intent_of(question) == "programmes"
-            and (match := _BROWSE.search(question))
-        ):
-            institution_codes = institutions_in(question)
+        listing = next(
+            (
+                part
+                for part in parts
+                if not asks_for_documentary_quote(part) and _BROWSE.search(part)
+            ),
+            None,
+        )
+        if listing and (match := _BROWSE.search(listing)):
+            institution_codes = institutions_in(listing)
             if len(institution_codes) > 1:
                 return ToolRequest(PROGRAM_TOOL, {}, ambiguous_scope=True)
-            tail = question[match.end() :].strip(" .,:?!؟")
+            tail = listing[match.end() :].strip(" .,:?!؟")
             tail, institution = _without_institution(f" {tail}")
             args = {"browse": True}
+            noun = match[0].casefold().split()[-1]
+            if noun == "licences":
+                args["program_type"] = "licence"
+            elif noun in {"mastères", "masteres", "masters"}:
+                args["program_type"] = "mastere"
             if institution or institution_codes:
                 args["institution_code"] = institution or institution_codes[0]
             if field := re.match(r"\s*(?:en|dans|in)\s+(.+)$", tail, re.IGNORECASE):
                 args["program_query"] = field[1]
-            return ToolRequest(PROGRAM_TOOL, args)
+            return ToolRequest(PROGRAM_TOOL, args, document)
         return None
 
     sections = tuple(dict.fromkeys(sections))

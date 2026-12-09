@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy.orm import Session
 
 from app.models import Program
-from app.schemas.catalog import FeeOut, ProgramSummary
+from app.schemas.catalog import FeeOut, ProgramSummary, ProgramType
 from app.services import catalog
 from app.services.retrieval import Passage
 
@@ -33,6 +33,7 @@ class SearchArguments(BaseModel):
     program_query: ProgramQuery | None = None
     institution_code: InstitutionCode | None = None
     browse: bool = False
+    program_type: ProgramType | None = None
 
 
 class ProgramChoice(BaseModel):
@@ -161,13 +162,19 @@ def search_programs(session: Session, args: SearchArguments) -> CatalogueResult:
         return CatalogueResult(
             status="verified", program=resolved(found), evidence=programme_passage(found)
         )
-    filters = catalog.ProgramFilters(institution=args.institution_code, q=args.program_query)
+    filters = catalog.ProgramFilters(
+        institution=args.institution_code, q=args.program_query, type=args.program_type
+    )
     rows, total = published_programmes(session, filters)
     if not rows:
         return CatalogueResult(status="not_found")
     first, *rest = map(programme_passage, rows)
     return CatalogueResult(
-        status="verified", evidence=first, additional=tuple(rest), truncated=total > len(rows)
+        status="verified",
+        program=resolved(rows[0]) if total == 1 else None,
+        evidence=first,
+        additional=tuple(rest),
+        truncated=total > len(rows),
     )
 
 

@@ -38,6 +38,7 @@ from app.agents.registry import (
     tool_available,
 )
 from app.agents.routing import (
+    ToolRequest,
     asks_for_documentary_quote,
     catalogue_choice,
     catalogue_request,
@@ -50,6 +51,7 @@ from app.core.config import Settings
 from app.models import Institution
 from app.models.documents import Document, DocumentFragment, student_visible
 from app.schemas.agent_config import AgentState
+from app.schemas.catalog import ProgramType
 from app.schemas.chat import ChatTurn
 from app.services import knowledge, verification
 from app.services.chat import SYSTEM_PROMPT, reply, room_for_history, stream_reply
@@ -764,23 +766,12 @@ def structured(
     if intent != "fees" and (wants_international(question) or _INSIDE.search(question)):
         return None
     found = None
-    if intent == "comparison" and compared_sides(question):
-        return None  # two programmes: their pages are read side by side
-    if intent == "comparison":
-        found = knowledge.overview(session, language)
-    elif intent == "admission":
+    if intent == "admission":
         found = knowledge.admission(session, subject, level, codes, language)
     elif intent == "fees":
         found = knowledge.fees(session, subject, level, codes, language) or knowledge.page_fees(
             session, subject, level, codes, language
         )
-    elif intent == "programmes" and (subject or level or _LIST_WORDS.search(question)):
-        if not (subject or level or codes):
-            return None
-        found = knowledge.programme_list(session, subject, level, codes, language)
-        # A field no school teaches (medicine…): say so rather than search around it.
-        if found is None and subject and subject not in knowledge.FIELDS:
-            return GroundedAnswer("no_evidence", NO_EVIDENCE[language], language=language)
     if found is None:
         return None
     message, sources = found
@@ -944,23 +935,6 @@ def official_sites(session: Session | None, question: str) -> list[str]:
     return [f"{code} : {website}" for code, website in asked or sites]
 
 
-def advice_fallback(
-    session: Session, question: str, refused: GroundedAnswer, language: str
-) -> GroundedAnswer:
-    """No advice survived the checks: the published programmes of the field, else a question."""
-    subject = subject_of(question)
-    found = subject and knowledge.programme_list(
-        session, subject, knowledge.level_in(question), [], language
-    )
-    if not found:
-        return replace(refused, status="clarification", message=ASK_PROFILE[language], citations=[])
-    message, sources = found
-    citations = [_citation(n, p) for n, p in enumerate(sources, start=1)]
-    return replace(
-        refused, status="answered", message=message, citations=citations, passages=sources
-    )
-
-
 async def grounded_claims(settings: Settings, result: GroundedAnswer) -> GroundedAnswer:
     """Removes the sentences their own source does not state; refuses when nothing is left."""
     wrong = await verification.unsupported(
@@ -1108,7 +1082,13 @@ async def answer(
             guard="agent_disabled",
             language=language,
         )
-    rag_enabled = state.source_enabled("rag_documents")
+
+    async def documents_enabled() -> bool:
+        if session is None:
+            return True
+        current = await run_in_threadpool(configuration.read_configuration, session)
+        return current.permits(role) and current.source_enabled("rag_documents")
+
     if is_injection(question):
         return GroundedAnswer(
             "no_evidence", NO_EVIDENCE[language], guard="injection", language=language
@@ -1143,11 +1123,11 @@ async def answer(
         intent == "unclear" or (not history and is_incomplete(question))
     )
     if (
-        rag_enabled
-        and tool_request is None
+        tool_request is None
         and not nothing_yet
         and intent == "other"
         and not history
+        and await documents_enabled()
     ):
         nothing_yet = await run_in_threadpool(unknown_words, session, question)
     if nothing_yet:
@@ -1178,7 +1158,12 @@ async def answer(
     if asked_back and intent in ("other", "programmes") and not _LIST_WORDS.search(question):
         before = next((t.content for t in reversed(history) if t.role == "user"), "")
         intent, asked = "documents", f"{before} {question}".strip()
-    if rag_enabled and intent == "other" and embed is not None and tool_request is None:
+    if (
+        intent == "other"
+        and embed is not None
+        and tool_request is None
+        and await documents_enabled()
+    ):
         try:
             intent = await run_in_threadpool(nearest_intent, question, embed)
         except (EmbeddingUnavailableError, EmbeddingError) as exc:
@@ -1191,6 +1176,17 @@ async def answer(
     )
     if session is not None and tool_request is None and asked != question:
         tool_request = catalogue_request(asked)
+    if session is not None and tool_request is None and not asks_for_documentary_quote(asked):
+        schools = institution_for(asked, intent, history)
+        if intent == "programmes" or (intent == "comparison" and len(schools) > 1):
+            arguments = {"browse": True}
+            if subject := subject_of(asked):
+                arguments["program_query"] = subject
+            if (level := knowledge.level_in(asked)) in ProgramType:
+                arguments["program_type"] = level
+            if len(schools) == 1:
+                arguments["institution_code"] = schools[0]
+            tool_request = ToolRequest(PROGRAM_TOOL, arguments, ambiguous_scope=len(schools) > 1)
     if tool_request is not None:
         if tool_request.ambiguous_scope:
             return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
@@ -1228,7 +1224,7 @@ async def answer(
                 _catalogue_details(
                     GroundedAnswer(
                         "no_evidence",
-                        "",
+                        ASK_PROGRAMME[language] if tool_request.document_question else "",
                         language=language,
                         guard="unavailable" if tool_result.status == "unavailable" else None,
                     ),
@@ -1243,7 +1239,7 @@ async def answer(
     if intent == "orientation" and _NO_IDEA.search(asked) and not subject_of(asked):
         return GroundedAnswer("clarification", ASK_PROFILE[language], language=language)
     if intent == "contact":
-        if not rag_enabled:
+        if not await documents_enabled():
             return GroundedAnswer(
                 "no_evidence",
                 "La consultation des documents est désactivée.",
@@ -1260,7 +1256,11 @@ async def answer(
                 return GroundedAnswer(
                     "answered", message, citations=cited, passages=sources, language=language
                 )
-        sites = await run_in_threadpool(official_sites, session, " ".join(codes))
+        sites = (
+            await run_in_threadpool(official_sites, session, " ".join(codes))
+            if await documents_enabled()
+            else []
+        )
         message = "\n".join([CONTACT[language], *sites])
         return GroundedAnswer("no_evidence", message, language=language)
     anchor = previous_question(question, history)
@@ -1293,9 +1293,10 @@ async def answer(
     if session is not None and intent == "fees" and not documentary_fee:
         return GroundedAnswer("clarification", ASK_FEES[language], language=language)
     if (
-        rag_enabled
-        and document_program is None
+        document_program is None
         and not documentary_quote
+        and intent == "admission"
+        and await documents_enabled()
         and (
             records := await run_in_threadpool(
                 structured, session, asked, intent, subject, codes, language
@@ -1321,7 +1322,9 @@ async def answer(
         and not (history and history[-1].content in ASK_FEES.values())
     ):
         return GroundedAnswer("clarification", ASK_FEES[language], language=language)
-    if not rag_enabled:
+    started = time.perf_counter()
+    await stage("searching")
+    if not await documents_enabled():
         unavailable = GroundedAnswer(
             "no_evidence",
             "La consultation des documents est désactivée.",
@@ -1333,8 +1336,6 @@ async def answer(
             if document_program is not None and tool_result is not None
             else unavailable
         )
-    started = time.perf_counter()
-    await stage("searching")
     scope = {"program_id": document_program.id} if document_program else {}
     passages = await run_in_threadpool(
         _retrieve, session, embed, asked, history, intent, codes, **scope
@@ -1358,6 +1359,12 @@ async def answer(
     instruction = REPLY_IN[language]
     if intent == "programmes":
         instruction = f"{LIST_RULE}\n{instruction}"
+    if intent in {"programmes", "comparison"} and document_program is None:
+        instruction = (
+            "Présente uniquement ce que les documents indiquent. "
+            "Ne présente aucune formation comme actuellement proposée sur cette seule base.\n"
+            f"{instruction}"
+        )
     if intent == "fees":
         instruction = f"{AMOUNT_RULE}\n{instruction}"
     if intent in ("admission", "documents"):
@@ -1440,16 +1447,26 @@ async def answer(
         if period_unknown:
             result = replace(result, message=f"{result.message}\n{PERIOD_NOTE[language]}")
         pages = [c.document_id for c in result.citations if "/contact" in (c.source_url or "")]
-        if pages and session is not None:
+        if pages and session is not None and await documents_enabled():
             note = await run_in_threadpool(knowledge.contact_note, session, pages, language)
             result = replace(result, message=f"{result.message}\n{note}")
-    if intent == "orientation" and result.status == "no_evidence" and session is not None:
-        result = await run_in_threadpool(advice_fallback, session, question, result, language)
     if result.guard == "no_amount":
         result = replace(result, message=NO_AMOUNT[language])
     if document_program is not None and tool_result is not None:
         result = _catalogue_details(result, tool_result, document_conflicts)
-    if result.status == "no_evidence":
+    elif (
+        session is not None
+        and result.status == "answered"
+        and intent in {"programmes", "comparison"}
+    ):
+        result = replace(
+            result,
+            message=(
+                "Informations documentaires. Disponibilité actuelle non vérifiée dans le catalogue."
+                f"\n\n{result.message}"
+            ),
+        )
+    if result.status == "no_evidence" and await documents_enabled():
         sites = await run_in_threadpool(official_sites, session, question)
         if sites:
             result = replace(result, message="\n".join([result.message, *sites]))
