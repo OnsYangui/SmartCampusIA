@@ -1,13 +1,14 @@
 """SA-13 — Users and applications."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
     CHAR,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -79,6 +80,9 @@ class Candidate(Timestamped, Base):
     last_name: Mapped[str | None] = mapped_column(String(100))
     phone: Mapped[str | None] = mapped_column(String(20))
     preferred_language: Mapped[str | None] = mapped_column(String(10))
+    # SA-74: asked by the pre-registration form
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    city: Mapped[str | None] = mapped_column(String(100))
     last_activity_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
@@ -86,7 +90,10 @@ class Candidate(Timestamped, Base):
 
 class Profile(Timestamped, Base):
     __tablename__ = "profiles"
-    __table_args__ = (CheckConstraint("bac_average BETWEEN 0 AND 20", name="bac_average"),)
+    __table_args__ = (
+        CheckConstraint("bac_average BETWEEN 0 AND 20", name="bac_average"),
+        CheckConstraint("bac_year BETWEEN 1990 AND 2100", name="bac_year"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     # CASCADE (C1): the anonymous row is deleted when a known candidate logs in on a new device.
@@ -94,6 +101,7 @@ class Profile(Timestamped, Base):
     version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     bac_section: Mapped[str | None] = mapped_column(String(50))
     bac_average: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
+    bac_year: Mapped[int | None] = mapped_column(SmallInteger)  # SA-74
     preferred_subjects: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     interests: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     career_goals: Mapped[str | None] = mapped_column(Text)
@@ -178,14 +186,30 @@ class Recommendation(Timestamped, Base):
 
 class Application(Timestamped, Base):
     __tablename__ = "applications"
-    __table_args__ = (UniqueConstraint("candidate_id", "campaign_id"),)
+    __table_args__ = (
+        UniqueConstraint("candidate_id", "campaign_id"),
+        # SA-74: a draft may be incomplete; once submitted, everything is mandatory.
+        CheckConstraint(
+            "status = 'BROUILLON' OR (program_id IS NOT NULL AND campaign_id IS NOT NULL "
+            "AND consent_id IS NOT NULL)",
+            name="submitted",
+        ),
+        # One draft at a time per candidate.
+        Index(
+            "uq_applications_one_draft",
+            "candidate_id",
+            unique=True,
+            postgresql_where=text("status = 'BROUILLON'"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     candidate_id: Mapped[uuid.UUID] = mapped_column(fk("candidates.id"))
-    program_id: Mapped[uuid.UUID] = mapped_column(fk("programs.id"), index=True)
-    campaign_id: Mapped[uuid.UUID] = mapped_column(fk("admission_campaigns.id"), index=True)
-    consent_id: Mapped[uuid.UUID] = mapped_column(fk("consents.id"), index=True)
+    program_id: Mapped[uuid.UUID | None] = mapped_column(fk("programs.id"), index=True)
+    campaign_id: Mapped[uuid.UUID | None] = mapped_column(fk("admission_campaigns.id"), index=True)
+    consent_id: Mapped[uuid.UUID | None] = mapped_column(fk("consents.id"), index=True)
     status: Mapped[str] = mapped_column(application_status, server_default="PREINSCRIT", index=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class StateTransition(Timestamped, Base):

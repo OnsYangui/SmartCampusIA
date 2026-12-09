@@ -18,6 +18,7 @@ user_role = _enum("user_role", "candidate", "academic_manager", "interview_manag
 candidate_status = _enum("candidate_status", "VISITEUR", "EN_PROFILAGE", "ORIENTE", "ABANDONNE")
 application_status = _enum(
     "application_status",
+    "BROUILLON",  # SA-74: pre-registration saved but not submitted yet
     "PREINSCRIT",
     "QCM_TERMINE",
     "ORIENTATION_VALIDEE",
