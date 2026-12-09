@@ -1,4 +1,4 @@
-"""Request and response bodies of catalogue management (SA-20, SA-21)."""
+"""Request and response bodies of catalogue management (SA-20, SA-21, SA-96)."""
 
 import uuid
 from datetime import date
@@ -35,7 +35,20 @@ class Provenance(BaseModel):
         return self
 
 
-class ProgramIn(BaseModel):
+class Validity(BaseModel):
+    """SA-96: period during which a program, a specialty or a subject is offered."""
+
+    valid_from: date | None = None
+    valid_until: date | None = None
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.valid_until and (not self.valid_from or self.valid_until < self.valid_from):
+            raise ValueError("valid_until must follow valid_from")
+        return self
+
+
+class ProgramIn(Validity):
     institution_id: uuid.UUID
     code: Annotated[Code, Field(max_length=30)]
     name: Annotated[Name, Field(max_length=200)]
@@ -58,9 +71,12 @@ class ProgramManaged(Schema):
     description: str | None
     career_outcomes: str | None
     is_active: bool
+    status: PublicationStatus
+    valid_from: date | None
+    valid_until: date | None
 
 
-class SpecialtyIn(BaseModel):
+class SpecialtyIn(Validity):
     code: Annotated[Code, Field(max_length=20)]
     name: Annotated[Name, Field(max_length=150)]
     description: str | None = None
@@ -74,9 +90,12 @@ class SpecialtyManaged(Schema):
     name: str
     description: str | None
     is_active: bool
+    status: PublicationStatus
+    valid_from: date | None
+    valid_until: date | None
 
 
-class SubjectIn(BaseModel):
+class SubjectIn(Validity):
     name: Annotated[Name, Field(max_length=200)]
     study_year: Annotated[int, Field(ge=1, le=6)]
     semester: Annotated[int, Field(ge=1, le=12)] | None = None
@@ -94,6 +113,9 @@ class SubjectManaged(Schema):
     semester: int | None
     credits: Decimal | None
     is_active: bool
+    status: PublicationStatus
+    valid_from: date | None
+    valid_until: date | None
 
 
 class FeeIn(Provenance):
