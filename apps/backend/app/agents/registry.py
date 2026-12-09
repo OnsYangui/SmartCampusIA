@@ -5,6 +5,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.agents import configuration
 from app.agents.action_log import ActionLog, ConfirmationPreview, ExplicitApproval, arguments_digest
 from app.agents.orientation_profile import OrientationProfile
 from app.agents.policy import (
@@ -22,6 +23,7 @@ from app.agents.tools.fees import FeeArguments, get_program_fees
 from app.agents.tools.orientation import OrientationResult, compare_programmes
 from app.agents.tools.programs import CatalogueResult, SearchArguments, search_programs
 from app.agents.tools.programs import ProgramArguments as AdmissionArguments
+from app.schemas.agent_config import AgentState, SourceId
 
 ADMISSION_TOOL = "get_admission_requirements"
 PROGRAM_TOOL = "search_programs"
@@ -49,17 +51,74 @@ class Tool:
     roles: frozenset[str]
     resource: Callable[[Session, BaseModel], Resource | None] | None = None
     write_label: str | None = None
+    name: str = ""
+    description: str = ""
+    category: str = "catalogue"
+    sources: tuple[SourceId, ...] = ()
 
 
 _PUBLIC_VISITOR = frozenset({VISITOR})
 TOOLS = {
-    ADMISSION_TOOL: Tool(AdmissionArguments, get_admission_requirements, _PUBLIC_VISITOR),
-    PROGRAM_TOOL: Tool(SearchArguments, search_programs, _PUBLIC_VISITOR),
-    FEES_TOOL: Tool(FeeArguments, get_program_fees, _PUBLIC_VISITOR),
-    CONSULT_TOOL: Tool(ConsultationArguments, consult_program, _PUBLIC_VISITOR),
-    ORIENTATION_TOOL: Tool(OrientationProfile, compare_programmes, _PUBLIC_VISITOR),
+    ADMISSION_TOOL: Tool(
+        AdmissionArguments,
+        get_admission_requirements,
+        _PUBLIC_VISITOR,
+        name="Conditions d’admission",
+        description="Consulte les prérequis publiés d’une formation.",
+        sources=("catalogue", "admission"),
+    ),
+    PROGRAM_TOOL: Tool(
+        SearchArguments,
+        search_programs,
+        _PUBLIC_VISITOR,
+        name="Recherche de formations",
+        description="Recherche les formations publiées du catalogue.",
+        sources=("catalogue",),
+    ),
+    FEES_TOOL: Tool(
+        FeeArguments,
+        get_program_fees,
+        _PUBLIC_VISITOR,
+        name="Tarifs publiés",
+        description="Consulte les tarifs valides d’une formation.",
+        sources=("catalogue", "fees"),
+    ),
+    CONSULT_TOOL: Tool(
+        ConsultationArguments,
+        consult_program,
+        _PUBLIC_VISITOR,
+        name="Consultation groupée",
+        description="Consulte plusieurs rubriques d’une formation.",
+        sources=("catalogue", "admission", "fees"),
+    ),
+    ORIENTATION_TOOL: Tool(
+        OrientationProfile,
+        compare_programmes,
+        _PUBLIC_VISITOR,
+        name="Orientation personnalisée",
+        description="Compare le profil aux prérequis publiés.",
+        category="orientation",
+        sources=("catalogue", "admission"),
+    ),
 }
 ALLOWED_TOOLS = frozenset(TOOLS)
+
+
+def tool_available(state: AgentState, name: str, parsed: BaseModel | None = None) -> bool:
+    tool = TOOLS[name]
+    if name not in ALLOWED_TOOLS or not state.tool_enabled(name):
+        return False
+    if not any(state.permits(role) for role in tool.roles):
+        return False
+    if isinstance(parsed, ConsultationArguments) and name == CONSULT_TOOL:
+        return state.source_enabled("catalogue") and all(
+            state.source_enabled(section) for section in parsed.sections if section != "program"
+        )
+    if parsed is None and name == CONSULT_TOOL:
+        return state.source_enabled("catalogue") and (
+            state.source_enabled("admission") or state.source_enabled("fees")
+        )
+    return all(state.source_enabled(source) for source in tool.sources)
 
 
 class TurnTools:
@@ -81,6 +140,9 @@ class TurnTools:
         parsed = tool.arguments.model_validate(arguments)
         actor = self.actor
         role = authorize_actor(self.session, actor, tool.roles)
+        state = configuration.read_configuration(self.session)
+        if not state.permits(role) or not tool_available(state, name, parsed):
+            raise ToolUnavailable(name)
         assert actor is not None  # authorization refuses a missing actor
         resource = tool.resource(self.session, parsed) if tool.resource else None
         if tool.resource is not None or tool.write_label is not None:

@@ -10,8 +10,9 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.agents import registry
+from app.agents import configuration, registry
 from app.agents.routing import catalogue_request
+from app.schemas.agent_config import AgentState
 from app.schemas.chat import ChatTurn
 from app.services import catalog
 from app.services.replies import ASK_FEES
@@ -34,6 +35,7 @@ def migrated_database():
 
 @pytest.fixture
 def business(monkeypatch):
+    monkeypatch.setattr(configuration, "read_configuration", lambda _: AgentState())
     today = date.today()
     db = Mock()
     school = SimpleNamespace(id=uuid4(), code="IIT", name="Institut International de Technologie")
