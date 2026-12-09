@@ -24,6 +24,8 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.registry import ToolUnavailable, TurnTools
+from app.agents.routing import admission_choice, admission_request
 from app.core.config import Settings
 from app.models import Institution
 from app.models.documents import Document, DocumentFragment, student_visible
@@ -37,6 +39,7 @@ from app.services.guards import (
     is_injection,
     leaks_prompt,
     passage_values,
+    stated_values,
     unsupported_claims,
     unsupported_terms,
     unsupported_values,
@@ -158,6 +161,21 @@ NO_EVIDENCE = {
     "Ettasel directement bel IIT walla ISB.",
 }
 
+_ADMISSION_MESSAGES = {
+    "fr": (
+        "Cette formation est introuvable dans le catalogue publié.",
+        "Les conditions d’admission de cette formation ne sont pas publiées ou disponibles.",
+    ),
+    "en": (
+        "This programme was not found in the published catalogue.",
+        "Published admission requirements for this programme are unavailable.",
+    ),
+    "ar": (
+        "لم أجد هذا الاختصاص في الدليل المنشور.",
+        "شروط القبول المنشورة لهذا الاختصاص غير متاحة.",
+    ),
+}
+
 
 @dataclass(frozen=True)
 class Citation:
@@ -254,7 +272,9 @@ def says_absent(text: str) -> bool:
     return bool(_ABSENT.search(opening) or _NEVER_MENTIONED.search(text))
 
 
-def parse_answer(content: str, evidence: list[Passage], question: str) -> GroundedAnswer:
+def parse_answer(
+    content: str, evidence: list[Passage], question: str, *, catalogue: bool = False
+) -> GroundedAnswer:
     """Keeps only citations of passages the model was shown; refuses uncited grounded claims."""
     try:
         data = json.loads(content)
@@ -281,9 +301,14 @@ def parse_answer(content: str, evidence: list[Passage], question: str) -> Ground
         return result("no_evidence", NO_EVIDENCE[language], guard="prompt_leak")
     if grounded and says_absent(text):
         return result("no_evidence", NO_EVIDENCE[language], guard="off_topic")
-    if unsupported_values(text, question, evidence):
+    if catalogue:
+        source_values = set().union(*(stated_values(p.content) for p in evidence))
+        unsupported = stated_values(text) - source_values
+    else:
+        unsupported = unsupported_values(text, question, evidence)
+    if unsupported:
         return result("no_evidence", NO_EVIDENCE[language], guard="unsupported_value")
-    if unsupported_terms(text, question, evidence):
+    if unsupported_terms(text, "" if catalogue else question, evidence):
         return result("no_evidence", NO_EVIDENCE[language], guard="unsupported_term")
     trimmed = None
     if grounded and unsupported_claims(text, question, evidence):
@@ -825,6 +850,8 @@ def _retrieve(
     history: Sequence[ChatTurn],
     intent: str = "other",
     codes: Sequence[str] = (),
+    *,
+    program_id: uuid.UUID | None = None,
 ) -> list[Passage]:
     try:
         vector = query_vector(embed, question, history)
@@ -873,7 +900,12 @@ def _retrieve(
     if intent == "orientation":
         return suited(search(session, question, vector, institution_id=only, limit=60), question)
     return search(
-        session, f"{question} {extra}".strip(), vector, institution_id=only, limit=SEARCH_LIMIT * 2
+        session,
+        f"{question} {extra}".strip(),
+        vector,
+        institution_id=only,
+        program_id=program_id,
+        limit=SEARCH_LIMIT * 2,
     )
 
 
@@ -938,6 +970,18 @@ async def grounded_claims(settings: Settings, result: GroundedAnswer) -> Grounde
     return replace(result, message=kept, citations=citations, guard="claims_removed")
 
 
+def _with_catalogue(result: GroundedAnswer, evidence: Passage) -> GroundedAnswer:
+    number = len(result.passages) + 1
+    facts = f"{evidence.document_title} [{number}]\n{evidence.content}"
+    return replace(
+        result,
+        status="answered",
+        message=f"{result.message}\n\n{facts}" if result.message else facts,
+        citations=[*result.citations, _citation(number, evidence)],
+        passages=[*result.passages, evidence],
+    )
+
+
 async def answer(
     session: Session,
     settings: Settings,
@@ -961,7 +1005,10 @@ async def answer(
     intent = intent_of(question)
     if intent in SMALL_TALK:
         return GroundedAnswer("smalltalk", SMALL_TALK[intent][language], language=language)
-    nothing_yet = intent == "unclear" or (not history and is_incomplete(question))
+    choice = admission_choice(question, history) if session is not None else None
+    nothing_yet = choice is None and (
+        intent == "unclear" or (not history and is_incomplete(question))
+    )
     if not nothing_yet and intent == "other" and not history:
         nothing_yet = await run_in_threadpool(unknown_words, session, question)
     if nothing_yet:
@@ -976,12 +1023,59 @@ async def answer(
     if asked_back and intent in ("other", "programmes") and not _LIST_WORDS.search(question):
         before = next((t.content for t in reversed(history) if t.role == "user"), "")
         intent, asked = "documents", f"{before} {question}".strip()
-    if intent == "other" and embed is not None:
+    if intent == "other" and embed is not None and choice is None:
         try:
             intent = await run_in_threadpool(nearest_intent, question, embed)
         except (EmbeddingUnavailableError, EmbeddingError) as exc:
             logger.warning("Intent left to the plain search: %s", exc)
-    codes = institution_for(asked, intent, history)
+    catalogue = None
+    document_program = None
+    missing_catalogue = False
+    not_found, unavailable = _ADMISSION_MESSAGES.get(
+        "ar" if language == "derja" else language, _ADMISSION_MESSAGES["fr"]
+    )
+    tool_request = (choice or admission_request(asked)) if session is not None else None
+    if tool_request is not None:
+        try:
+            tool_result = await run_in_threadpool(
+                TurnTools(session).execute, tool_request.name, tool_request.arguments
+            )
+        except ToolUnavailable:
+            return GroundedAnswer(
+                "no_evidence", NO_EVIDENCE[language], language=language, guard="tool_unavailable"
+            )
+        if tool_result.status == "ambiguous":
+            choices = " · ".join(
+                f"{item.name} ({item.code}, {item.institution_code})"
+                for item in tool_result.choices
+            )
+            return GroundedAnswer(
+                "clarification", f"{ASK_PROGRAMME[language]}\n{choices}", language=language
+            )
+        catalogue = tool_result.evidence
+        if tool_request.document_question and tool_result.program is not None:
+            document_program = tool_result.program
+            question = asked = f"{tool_request.document_question} ({document_program.name})"
+            intent = "documents"
+            missing_catalogue = catalogue is None
+            history = ()
+        elif catalogue is None:
+            return GroundedAnswer(
+                "no_evidence",
+                not_found if tool_result.status == "not_found" else unavailable,
+                language=language,
+                guard=tool_result.status,
+            )
+        else:
+            intent = "admission"
+            if choice and tool_result.program:
+                program_name = tool_result.program.name
+                question = asked = f"{history[-2].content} ({program_name})"
+    codes = (
+        [document_program.institution_code]
+        if document_program
+        else institution_for(asked, intent, history)
+    )
     if intent == "orientation" and _NO_IDEA.search(asked) and not subject_of(asked):
         return GroundedAnswer("clarification", ASK_PROFILE[language], language=language)
     if intent == "contact":
@@ -1004,12 +1098,24 @@ async def answer(
     # A comparison or a profile names several fields: none of them filters the others out.
     if intent == "orientation" or (intent == "comparison" and compared_sides(asked)):
         subject = None
-    if records := await run_in_threadpool(
-        structured, session, asked, intent, subject, codes, language
+    if (
+        catalogue is None
+        and document_program is None
+        and (
+            records := await run_in_threadpool(
+                structured, session, asked, intent, subject, codes, language
+            )
+        )
     ):
         return pending_pages(renumbered(records), language)
     vague = not (subject or wants_international(asked) or knowledge.level_in(asked))
-    if intent == "documents" and vague and not asked_back and not _OCCASION.search(asked):
+    if (
+        intent == "documents"
+        and vague
+        and document_program is None
+        and not asked_back
+        and not _OCCASION.search(asked)
+    ):
         return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
     if subject and subject not in asked:
         asked = f"{asked} ({subject})"
@@ -1021,17 +1127,24 @@ async def answer(
         return GroundedAnswer("clarification", ASK_FEES[language], language=language)
     started = time.perf_counter()
     await stage("searching")
-    passages = await run_in_threadpool(_retrieve, session, embed, asked, history, intent, codes)
-    retrieved = time.perf_counter()
-    kept = relevant(passages, intent, asked, subject)
-    if intent != "comparison":
-        # A follow-up keeps the level it was about. A stated wish keeps its field here
-        # without leaving the other programmes out.
-        level = knowledge.level_in(asked) or knowledge.level_in(anchor or "")
-        kept = preferred(kept, subject or subject_of(asked), level)
-    evidence = select_evidence(kept)
-    if intent != "fees":
-        evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
+    if intent == "admission" and catalogue is not None:
+        evidence = [catalogue]
+        retrieved = time.perf_counter()
+    else:
+        scope = {"program_id": document_program.id} if document_program else {}
+        passages = await run_in_threadpool(
+            _retrieve, session, embed, asked, history, intent, codes, **scope
+        )
+        retrieved = time.perf_counter()
+        kept = relevant(passages, intent, asked, subject)
+        if intent != "comparison":
+            # A follow-up keeps the level it was about. A stated wish keeps its field here
+            # without leaving the other programmes out.
+            level = knowledge.level_in(asked) or knowledge.level_in(anchor or "")
+            kept = preferred(kept, subject or subject_of(asked), level)
+        evidence = select_evidence(kept)
+        if intent != "fees":
+            evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
     history = useful_history(question, history)
     summary = summary if history else None
     instruction = REPLY_IN[language]
@@ -1041,6 +1154,13 @@ async def answer(
         instruction = f"{AMOUNT_RULE}\n{instruction}"
     if intent in ("admission", "documents"):
         instruction = f"{ENTRY_RULE}\n{instruction}"
+    if catalogue is not None or document_program is not None:
+        scope = (
+            "Réponds uniquement sur les pièces demandées. Les conditions sont traitées séparément."
+            if intent == "documents"
+            else "Utilise seulement les conditions publiées de cet extrait du catalogue."
+        )
+        instruction = f"{scope}\n{instruction}"
     if intent == "orientation":
         instruction = f"{ORIENT_RULE}\n{instruction}"
     elif intent == "comparison" and compared_sides(asked):
@@ -1064,12 +1184,13 @@ async def answer(
             content = ""
             async for piece in stream_reply(settings, question, list(history), summary, context):
                 content += piece
-        result = parse_answer(content, evidence, question)
+        uses_catalogue = catalogue is not None and intent == "admission"
+        result = parse_answer(content, evidence, question, catalogue=uses_catalogue)
         if result.status == "answered" and wrong_script(result.message, language):
             # One more try, without any history that might have pulled the language.
             insist = f"{instruction}\n\n{context}"
             content = await reply(settings, question, [], None, insist)
-            second = parse_answer(content, evidence, question)
+            second = parse_answer(content, evidence, question, catalogue=uses_catalogue)
             if second.status == "answered" and not wrong_script(second.message, language):
                 result = second
         result = consistent(result, intent, asked)
@@ -1120,6 +1241,12 @@ async def answer(
         result = await run_in_threadpool(advice_fallback, session, question, result, language)
     if result.guard == "no_amount":
         result = replace(result, message=NO_AMOUNT[language])
+    if catalogue is not None and intent == "admission" and result.status != "answered":
+        result = _with_catalogue(replace(result, message="", passages=[]), catalogue)
+    elif catalogue is not None and intent == "documents":
+        result = _with_catalogue(result, catalogue)
+    if missing_catalogue:
+        result = replace(result, message=f"{result.message}\n\n{unavailable}")
     if result.status == "no_evidence":
         sites = await run_in_threadpool(official_sites, session, question)
         if sites:

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.registry import ToolExecutionError
 from app.api.rate_limit import limit_chat
 from app.api.routes.sources import document_link
 from app.api.visitor import VisitorDep
@@ -106,6 +107,12 @@ def _response(result: GroundedAnswer, settings: Settings) -> ChatResponse:
 
 # Answer to each failure of the model: HTTP status, message, trace code, headers.
 FAILURES: dict[type[Exception], tuple[int, str, str, dict[str, str]]] = {
+    ToolExecutionError: (
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "Le catalogue est temporairement indisponible.",
+        "tool_error",
+        {},
+    ),
     LLMTimeoutError: (
         status.HTTP_504_GATEWAY_TIMEOUT,
         "Le modèle IA n'a pas répondu dans le délai imparti.",
