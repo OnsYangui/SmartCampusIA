@@ -24,6 +24,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.policy import Actor
 from app.agents.registry import ToolUnavailable, TurnTools
 from app.agents.routing import admission_choice, admission_request
 from app.core.config import Settings
@@ -990,6 +991,8 @@ async def answer(
     history: Sequence[ChatTurn] = (),
     summary: str | None = None,
     emit: Emit | None = None,
+    *,
+    actor: Actor | None = None,
 ) -> GroundedAnswer:
     """With `emit`, progress is reported; the answer itself is only returned once checked."""
 
@@ -1038,7 +1041,7 @@ async def answer(
     if tool_request is not None:
         try:
             tool_result = await run_in_threadpool(
-                TurnTools(session).execute, tool_request.name, tool_request.arguments
+                TurnTools(session, actor).execute, tool_request.name, tool_request.arguments
             )
         except ToolUnavailable:
             return GroundedAnswer(
