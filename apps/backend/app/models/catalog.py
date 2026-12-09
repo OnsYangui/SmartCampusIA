@@ -25,6 +25,17 @@ from app.models.base import Base, Timestamped, uuid_pk
 from app.models.enums import campaign_status, program_type, publication_status
 
 
+def _publication_rules() -> tuple[CheckConstraint, CheckConstraint]:
+    """SA-96: published entries have a start of validity, and validity periods are ordered."""
+    return (
+        CheckConstraint("status <> 'published' OR valid_from IS NOT NULL", name="publication"),
+        CheckConstraint(
+            "valid_until IS NULL OR (valid_from IS NOT NULL AND valid_until >= valid_from)",
+            name="validity",
+        ),
+    )
+
+
 class Institution(Timestamped, Base):
     __tablename__ = "institutions"
 
@@ -54,6 +65,7 @@ class Program(Timestamped, Base):
             "AND admission_valid_until >= admission_valid_from)",
             name="admission_validity",
         ),
+        *_publication_rules(),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -71,6 +83,10 @@ class Program(Timestamped, Base):
     prerequisites: Mapped[str | None] = mapped_column(Text)
     career_outcomes: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
+    # SA-96: the program itself is a draft until published, and shown only within its validity.
+    status: Mapped[str] = mapped_column(publication_status, server_default="draft", index=True)
+    valid_from: Mapped[date | None] = mapped_column(Date)
+    valid_until: Mapped[date | None] = mapped_column(Date)
     # Official document the admission conditions were checked against (SA-21).
     admission_source_url: Mapped[str | None] = mapped_column(String(500))
     admission_verified_on: Mapped[date | None] = mapped_column(Date)
@@ -151,6 +167,7 @@ class ProgramSpecialty(Timestamped, Base):
     __table_args__ = (
         UniqueConstraint("program_id", "code"),
         UniqueConstraint("id", "program_id"),
+        *_publication_rules(),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -161,6 +178,9 @@ class ProgramSpecialty(Timestamped, Base):
     name: Mapped[str] = mapped_column(String(150))
     description: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
+    status: Mapped[str] = mapped_column(publication_status, server_default="draft", index=True)
+    valid_from: Mapped[date | None] = mapped_column(Date)
+    valid_until: Mapped[date | None] = mapped_column(Date)
 
 
 class Subject(Timestamped, Base):
@@ -184,6 +204,7 @@ class Subject(Timestamped, Base):
         CheckConstraint("study_year BETWEEN 1 AND 6", name="study_year"),
         CheckConstraint("semester BETWEEN 1 AND 12", name="semester"),
         CheckConstraint("credits > 0", name="positive_credits"),
+        *_publication_rules(),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -196,6 +217,9 @@ class Subject(Timestamped, Base):
     semester: Mapped[int | None] = mapped_column(SmallInteger)
     credits: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
+    status: Mapped[str] = mapped_column(publication_status, server_default="draft", index=True)
+    valid_from: Mapped[date | None] = mapped_column(Date)
+    valid_until: Mapped[date | None] = mapped_column(Date)
 
 
 class ProgramPathway(Timestamped, Base):

@@ -5,6 +5,7 @@ import {
   CalendarClock,
   FileText,
   Globe,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   MessagesSquare,
@@ -19,7 +20,14 @@ import { ThemeMenu } from "@/components/preferences"
 import { ROLE_LABELS, type Role } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
-type NavItem = { href: string; label: string; icon: LucideIcon; roles: Role[] }
+type NavItem = {
+  href: string
+  label: string
+  icon: LucideIcon
+  roles: Role[]
+  /** Also active on the sub-pages (/catalogue/<id>). */
+  prefix?: boolean
+}
 
 const STAFF: Role[] = ["academic_manager", "interview_manager", "admin"]
 
@@ -43,6 +51,13 @@ const NAV: NavItem[] = [
     roles: ["academic_manager", "admin"],
   },
   {
+    href: "/catalogue",
+    label: "Formations et tarifs",
+    icon: GraduationCap,
+    roles: ["academic_manager", "admin"],
+    prefix: true,
+  },
+  {
     href: "/entretiens",
     label: "Entretiens",
     icon: CalendarClock,
@@ -51,6 +66,13 @@ const NAV: NavItem[] = [
   { href: "/chat", label: "Assistant", icon: MessagesSquare, roles: STAFF },
   { href: "/", label: "Site public", icon: Globe, roles: STAFF },
 ]
+
+function isActive(pathname: string, item: NavItem): boolean {
+  return (
+    pathname === item.href ||
+    (!!item.prefix && pathname.startsWith(`${item.href}/`))
+  )
+}
 
 /** Navy navigation of the staff spaces, the same identity as the public site header. */
 export function StaffShell({
@@ -110,7 +132,7 @@ export function StaffShell({
           className="relative flex flex-col gap-1 px-3"
         >
           {items.map((item) => {
-            const active = pathname === item.href
+            const active = isActive(pathname, item)
             return (
               <Link
                 key={item.href}
@@ -195,7 +217,7 @@ export function StaffShell({
             className="flex gap-1 overflow-x-auto px-3 pb-2"
           >
             {items.map((item) => {
-              const active = pathname === item.href
+              const active = isActive(pathname, item)
               return (
                 <Link
                   key={item.href}

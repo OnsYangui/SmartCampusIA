@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.models import Institution
 from app.models.catalog import Program, ProgramFee
 from app.models.documents import Document, DocumentFragment, student_visible
+from app.services.catalog import offered
 from app.services.replies import (
     ADMISSION_LEAD,
     CONTACT_CONFIRMED_NOTE,
@@ -232,7 +233,7 @@ def admission(
         select(Institution.code, Program)
         .join(Program, Program.institution_id == Institution.id)
         .where(
-            Program.is_active,
+            offered(Program),
             Program.admission_status == "published",
             Program.admission_is_demo.is_(False),
             Program.prerequisites.is_not(None),
@@ -311,7 +312,7 @@ def fees(
         .join(Program, Program.institution_id == Institution.id)
         .join(ProgramFee, ProgramFee.program_id == Program.id)
         .where(
-            Program.is_active,
+            offered(Program),
             ProgramFee.status == "published",
             ProgramFee.is_demo.is_(False),
             ProgramFee.source_url.is_not(None),

@@ -1,8 +1,9 @@
-"""Catalogue management for academic managers and administrators (SA-20, SA-21).
+"""Catalogue management for academic managers and administrators (SA-20, SA-21, SA-96).
 
-Nothing is physically deleted: programs, specialties and subjects are deactivated, fees and
-admission conditions archived (the backend role has no DELETE privilege, migration 0003).
-Any change to fees or conditions returns them to draft, so only reviewed data is published.
+Nothing is physically deleted: programs, specialties, subjects, fees and admission conditions
+are archived (the backend role has no DELETE privilege, migration 0003). Any change to fees or
+conditions returns them to draft, so only reviewed data is published. Programs, specialties and
+subjects (SA-96) are drafts until published; editing an archived one reopens it as a draft.
 """
 
 import uuid
@@ -75,6 +76,39 @@ def _archived(status: str) -> str:
     return "archived"
 
 
+# Publication of programs, specialties and subjects (SA-96)
+type Entry = Program | ProgramSpecialty | Subject
+
+
+def _edited[T: Entry](entry: T, values: dict[str, Any]) -> dict[str, Any]:
+    """An archived entry comes back as a draft; a published one keeps a start of validity."""
+    if entry.status == "archived":
+        return values | {"status": "draft", "is_active": True}
+    if entry.status == "published" and values.get("valid_from") is None:
+        raise ConflictError("Une entrée publiée garde un début de validité")
+    return values
+
+
+def _publish[T: Entry](session: Session, entry: T) -> T:
+    if entry.status != "draft":
+        raise ConflictError("Seul un brouillon peut être publié")
+    if entry.valid_from is None:
+        raise ConflictError("Indiquez un début de validité avant de publier")
+    if entry.valid_until is not None and entry.valid_until < date.today():
+        raise ConflictError("La période de validité est déjà terminée")
+    return _save(session, _assign(entry, {"status": "published", "is_active": True}))
+
+
+def _archive[T: Entry](session: Session, entry: T) -> T:
+    status = _archived(entry.status)
+    return _save(session, _assign(entry, {"status": status, "is_active": False}))
+
+
+def _close(session: Session, entry: Entry) -> None:
+    """DELETE keeps its meaning: the entry is archived, and archiving twice changes nothing."""
+    _save(session, _assign(entry, {"status": "archived", "is_active": False}))
+
+
 # Programs
 def list_programs(
     session: Session, principal: Principal, filters: ProgramFilters, offset: int, limit: int
@@ -103,11 +137,19 @@ def update_program(
     session: Session, principal: Principal, program: Program, values: dict[str, Any]
 ) -> Program:
     _check_institution(principal, values["institution_id"])
-    return _save(session, _assign(program, values))
+    return _save(session, _assign(program, _edited(program, values)))
 
 
 def deactivate_program(session: Session, program: Program) -> None:
-    _save(session, _assign(program, {"is_active": False}))
+    _close(session, program)
+
+
+def publish_program(session: Session, program: Program) -> Program:
+    return _publish(session, program)
+
+
+def archive_program(session: Session, program: Program) -> Program:
+    return _archive(session, program)
 
 
 # Specialties
@@ -133,11 +175,19 @@ def create_specialty(
 def update_specialty(
     session: Session, specialty: ProgramSpecialty, values: dict[str, Any]
 ) -> ProgramSpecialty:
-    return _save(session, _assign(specialty, values))
+    return _save(session, _assign(specialty, _edited(specialty, values)))
 
 
 def deactivate_specialty(session: Session, specialty: ProgramSpecialty) -> None:
-    _save(session, _assign(specialty, {"is_active": False}))
+    _close(session, specialty)
+
+
+def publish_specialty(session: Session, specialty: ProgramSpecialty) -> ProgramSpecialty:
+    return _publish(session, specialty)
+
+
+def archive_specialty(session: Session, specialty: ProgramSpecialty) -> ProgramSpecialty:
+    return _archive(session, specialty)
 
 
 # Subjects
@@ -157,11 +207,19 @@ def create_subject(session: Session, program: Program, values: dict[str, Any]) -
 
 
 def update_subject(session: Session, subject: Subject, values: dict[str, Any]) -> Subject:
-    return _save(session, _assign(subject, values))
+    return _save(session, _assign(subject, _edited(subject, values)))
 
 
 def deactivate_subject(session: Session, subject: Subject) -> None:
-    _save(session, _assign(subject, {"is_active": False}))
+    _close(session, subject)
+
+
+def publish_subject(session: Session, subject: Subject) -> Subject:
+    return _publish(session, subject)
+
+
+def archive_subject(session: Session, subject: Subject) -> Subject:
+    return _archive(session, subject)
 
 
 # Fees

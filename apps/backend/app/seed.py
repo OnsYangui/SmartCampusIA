@@ -264,6 +264,8 @@ def record_official_admission(conn: Connection) -> None:
                 "code": specialty,
                 "name": name,
                 "description": description,
+                "status": "published",
+                "valid_from": OFFICIAL_ADMISSION_CHECKED_ON,
             }
             for code, specialties in OFFICIAL_SPECIALTIES.items()
             for specialty, name, description in specialties
@@ -278,6 +280,8 @@ def record_official_admission(conn: Connection) -> None:
                 "program_id": uid("program", "ISB-LIC-GEST"),
                 "name": name,
                 "study_year": 1,
+                "status": "published",
+                "valid_from": OFFICIAL_ADMISSION_CHECKED_ON,
             }
             for name in ISB_GESTION_FIRST_YEAR
         ),
@@ -326,6 +330,8 @@ def seed_reference(conn: Connection) -> None:
                 "duration_years": years,
                 "prerequisites": prerequisites,
                 "admission_is_demo": True,
+                "status": "published",
+                "valid_from": OFFICIAL_ADMISSION_CHECKED_ON,
             }
             for inst, code, name, kind, field, years, prerequisites in PROGRAMS
         ),
