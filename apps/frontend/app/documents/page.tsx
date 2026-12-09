@@ -581,15 +581,6 @@ function EditModal({
         />
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
-            Valable à partir du
-            <input
-              type="date"
-              value={validFrom}
-              onChange={(e) => setValidFrom(e.target.value)}
-              className={INPUT}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Valable jusqu&apos;au
             <input
               type="date"
@@ -598,7 +589,17 @@ function EditModal({
               className={INPUT}
             />
           </label>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            Valable à partir du
+            <input
+              type="date"
+              value={validFrom}
+              onChange={(e) => setValidFrom(e.target.value)}
+              className={INPUT}
+            />
+          </label>
         </div>
+
         <p className="-mt-3 text-xs text-muted-foreground">
           Dates facultatives. Après la date de fin, l&apos;assistant
           n&apos;utilise plus le document.
