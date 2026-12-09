@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -15,13 +15,16 @@ from app.agents.policy import (
     authorize_actor,
     authorize_resource,
 )
-from app.agents.tools.admission import (
-    AdmissionArguments,
-    AdmissionResult,
-    get_admission_requirements,
-)
+from app.agents.tools.admission import get_admission_requirements
+from app.agents.tools.consultation import ConsultationArguments, consult_program
+from app.agents.tools.fees import FeeArguments, get_program_fees
+from app.agents.tools.programs import CatalogueResult, SearchArguments, search_programs
+from app.agents.tools.programs import ProgramArguments as AdmissionArguments
 
 ADMISSION_TOOL = "get_admission_requirements"
+PROGRAM_TOOL = "search_programs"
+FEES_TOOL = "get_program_fees"
+CONSULT_TOOL = "consult_program"
 
 
 class UnknownTool(ValueError):
@@ -45,8 +48,14 @@ class Tool:
     write_label: str | None = None
 
 
-TOOLS = {ADMISSION_TOOL: Tool(AdmissionArguments, get_admission_requirements, frozenset({VISITOR}))}
-ALLOWED_TOOLS = frozenset({ADMISSION_TOOL})
+_PUBLIC_VISITOR = frozenset({VISITOR})
+TOOLS = {
+    ADMISSION_TOOL: Tool(AdmissionArguments, get_admission_requirements, _PUBLIC_VISITOR),
+    PROGRAM_TOOL: Tool(SearchArguments, search_programs, _PUBLIC_VISITOR),
+    FEES_TOOL: Tool(FeeArguments, get_program_fees, _PUBLIC_VISITOR),
+    CONSULT_TOOL: Tool(ConsultationArguments, consult_program, _PUBLIC_VISITOR),
+}
+ALLOWED_TOOLS = frozenset(TOOLS)
 
 
 class TurnTools:
@@ -85,7 +94,7 @@ class TurnTools:
 
     def execute(
         self, name: str, arguments: dict, *, approval: ExplicitApproval | None = None
-    ) -> AdmissionResult:
+    ) -> CatalogueResult:
         if self.called:
             raise ToolRateLimited(name)
         try:
@@ -102,7 +111,11 @@ class TurnTools:
                 write_resource=write_resource,
                 approval=approval,
             )
-            return tool.handler(self.session, parsed)
+            try:
+                return tool.handler(self.session, parsed)
+            except ValidationError as error:
+                # Invalid catalogue records are provider errors, not invalid user arguments.
+                raise ToolExecutionError(name) from error
         except SQLAlchemyError as error:
             # The chat routes record the error using the request's database session.
             self.session.rollback()
