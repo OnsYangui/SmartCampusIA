@@ -8,10 +8,11 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy import and_, func, select
 
-from app.api.security import require_roles
+from app.api.security import SettingsDep, require_roles
 from app.core.db import SessionDep
 from app.core.security import Principal
 from app.models import ChatTrace, Document, DocumentFragment
+from app.services import document_tracking
 from app.services.guards import is_injection
 from app.services.quality import Issue, SourceText, quality_issues
 
@@ -142,3 +143,35 @@ def document_quality(session: SessionDep, staff: StaffDep) -> list[DocumentQuali
         for key, d in documents.items()
         if str(key) in issues
     ]
+
+
+class IndexingRun(BaseModel):
+    document_id: UUID
+    title: str
+    version: int
+    status: str
+    trigger: str
+    fragments_count: int | None
+    error_message: str | None
+    at: datetime
+
+
+class IndexingSummary(BaseModel):
+    embedding_model: str
+    counts: dict[str, int]  # succeeded, running, pending, failed, never
+    failures: list[IndexingRun]  # documents whose latest run failed, newest first
+    recent: list[IndexingRun]  # latest runs of any status
+
+
+@router.get("/indexing")
+def indexing_summary(
+    session: SessionDep, staff: StaffDep, settings: SettingsDep
+) -> IndexingSummary:
+    """SA-94 — where the active documents stand in the vector store (a manager: their own)."""
+    counts, failures, recent = document_tracking.summary(session, staff.institution_id)
+    return IndexingSummary(
+        embedding_model=settings.embedding_model,
+        counts=counts,
+        failures=[IndexingRun.model_validate(item, from_attributes=True) for item in failures],
+        recent=[IndexingRun.model_validate(item, from_attributes=True) for item in recent],
+    )

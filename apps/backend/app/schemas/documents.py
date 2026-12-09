@@ -9,6 +9,10 @@ from pydantic import BaseModel, StringConstraints
 from app.schemas.catalog import Schema
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+# SA-93 — the same list as DOCUMENT_CATEGORIES (app/models/documents.py).
+Category = Literal[
+    "reglement", "fiche_formation", "frais", "calendrier", "admission", "faq", "autre"
+]
 
 
 class DocumentUpdate(BaseModel):
@@ -19,6 +23,7 @@ class DocumentUpdate(BaseModel):
     valid_from: date | None = None
     review_due: date | None = None
     owner: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
+    category: Category | None = None  # left out or null: unchanged
 
 
 class DocumentReview(BaseModel):
@@ -30,11 +35,42 @@ class DocumentReview(BaseModel):
     ) = None
 
 
+class SyncOut(Schema):
+    """One run of the indexing (SA-94): where the document stands in the vector store."""
+
+    id: uuid.UUID
+    document_version: int
+    trigger_type: str
+    status: str  # pending, running, succeeded or failed
+    embedding_model: str
+    fragments_count: int | None
+    error_message: str | None
+    started_at: datetime | None
+    finished_at: datetime | None
+    created_at: datetime
+
+
+class HistoryEventOut(Schema):
+    """One line of a document's update history (SA-94)."""
+
+    kind: Literal["sync", "decision"]
+    at: datetime
+    version: int | None
+    action: str
+    trigger: str | None
+    fragments_count: int | None
+    error_message: str | None
+    embedding_model: str | None
+    actor_email: str | None
+    reason: str | None
+
+
 class DocumentOut(Schema):
     id: uuid.UUID
     institution_id: uuid.UUID
     program_id: uuid.UUID | None
     title: str
+    category: str
     source_type: str
     content_hash: str
     version: int
@@ -52,3 +88,4 @@ class DocumentOut(Schema):
     institution_confirmed_by: str | None
     created_at: datetime
     updated_at: datetime
+    last_sync: SyncOut | None = None  # SA-94: the latest indexing run, empty if never queued
