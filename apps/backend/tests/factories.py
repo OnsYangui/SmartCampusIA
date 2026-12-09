@@ -1,11 +1,13 @@
 """Rows shared by the catalogue tests."""
 
 import uuid
+from datetime import date
 from typing import Any
 
 from sqlalchemy import Connection, text
 
 UNKNOWN_ID = "00000000-0000-0000-0000-000000000000"
+CATALOG_ENTRIES = {"programs", "program_specialties", "subjects"}
 
 
 def insert(conn: Connection, table: str, **values: Any) -> uuid.UUID:
@@ -13,6 +15,9 @@ def insert(conn: Connection, table: str, **values: Any) -> uuid.UUID:
         values = {"review_state": "published", "review_basis": "admin"} | values
         if values["review_state"] == "published":
             values = {"published_version": values.get("version") or 1} | values
+    if table in CATALOG_ENTRIES:  # SA-96: an active entry is published unless the test says so
+        status = "published" if values.get("is_active", True) else "archived"
+        values = {"status": status, "valid_from": date(2020, 1, 1)} | values
     columns = ", ".join(values)
     params = ", ".join(f":{name}" for name in values)
     return conn.execute(
