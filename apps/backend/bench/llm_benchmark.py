@@ -29,6 +29,9 @@ MODELES = [
 ]
 
 
+FIN_REFLEXION = "</ifm|think>"  # balise de fin de réflexion de Jais
+
+
 def normaliser(texte):
     """Minuscules et sans accents."""
     texte = unicodedata.normalize("NFKD", texte.replace("’", "'").lower())
@@ -76,8 +79,9 @@ def poser_question(client, modele, question, contexte, think=False):
     if think is not None:
         corps["think"] = think
     debut = time.perf_counter()
-    premier_mot = None
-    morceaux = []
+    premier_mot = None  # 1er mot écrit (réflexion comprise)
+    premier_mot_reponse = None  # 1er mot après la réflexion (modèles comme Jais)
+    texte = ""
     fin = {}
     with client.stream("POST", "/api/chat", json=corps) as r:
         if r.status_code >= 400:
@@ -89,17 +93,25 @@ def poser_question(client, modele, question, contexte, think=False):
             if not ligne:
                 continue
             bloc = json.loads(ligne)
-            mot = bloc.get("message", {}).get("content", "")
-            if mot:
-                if premier_mot is None:
-                    premier_mot = time.perf_counter() - debut
-                morceaux.append(mot)
+            texte += bloc.get("message", {}).get("content", "")
+            if premier_mot is None and texte.strip():
+                premier_mot = time.perf_counter() - debut
+            if (
+                premier_mot_reponse is None
+                and FIN_REFLEXION in texte
+                and texte.split(FIN_REFLEXION)[-1].strip()
+            ):
+                premier_mot_reponse = time.perf_counter() - debut
             if bloc.get("done"):
                 fin = bloc
+    if FIN_REFLEXION in texte:
+        # Jais écrit d'abord sa réflexion en anglais : on garde seulement la vraie réponse.
+        texte = texte.split(FIN_REFLEXION)[-1]
+        premier_mot = premier_mot_reponse
     tokens = fin.get("eval_count") or 0
     duree_gen = (fin.get("eval_duration") or 0) / 1e9
     return {
-        "reponse": "".join(morceaux).strip(),
+        "reponse": texte.strip(),
         "premier_mot": premier_mot,
         "total": time.perf_counter() - debut,
         "tokens_s": tokens / duree_gen if duree_gen else None,
