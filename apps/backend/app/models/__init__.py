@@ -11,6 +11,7 @@ from app.models.catalog import (
     Subject,
 )
 from app.models.documents import Document, DocumentFragment, DocumentSync
+from app.models.equivalences import EquivalenceCourse, EquivalenceFile, EquivalenceRequest
 from app.models.people import (
     Application,
     Appointment,
@@ -45,6 +46,9 @@ __all__ = [
     "Document",
     "DocumentFragment",
     "DocumentSync",
+    "EquivalenceCourse",
+    "EquivalenceFile",
+    "EquivalenceRequest",
     "Institution",
     "InterviewSlot",
     "Message",

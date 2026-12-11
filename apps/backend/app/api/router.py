@@ -8,6 +8,7 @@ from app.api.routes import (
     catalog_admin,
     chat,
     documents,
+    equivalences,
     follow_up,
     health,
     sessions,
@@ -25,6 +26,7 @@ api_v1_router.include_router(sessions.router)
 api_v1_router.include_router(applications.router)
 api_v1_router.include_router(follow_up.router)
 api_v1_router.include_router(appointments.router)
+api_v1_router.include_router(equivalences.router)
 api_v1_router.include_router(chat.router)
 api_v1_router.include_router(chat.stream_router)
 api_v1_router.include_router(documents.router)
