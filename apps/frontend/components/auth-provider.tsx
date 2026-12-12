@@ -9,20 +9,12 @@ import {
   useState,
 } from "react"
 
-import {
-  fetchCurrentUser,
-  login,
-  logout,
-  register,
-  type User,
-} from "@/lib/auth"
+import { fetchCurrentUser, login, logout, type User } from "@/lib/auth"
 
 type AuthState = {
   user: User | null
   loading: boolean
   signIn: (email: string, password: string) => Promise<User>
-  /** SA-84: creates a candidate account and signs it in. */
-  signUp: (email: string, password: string) => Promise<User>
   signOut: () => Promise<void>
 }
 
@@ -53,12 +45,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return signedIn
   }, [])
 
-  const signUp = useCallback(async (email: string, password: string) => {
-    const created = await register(email, password)
-    setUser(created)
-    return created
-  }, [])
-
   const signOut = useCallback(async () => {
     try {
       await logout()
@@ -68,8 +54,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, signIn, signUp, signOut }),
-    [user, loading, signIn, signUp, signOut]
+    () => ({ user, loading, signIn, signOut }),
+    [user, loading, signIn, signOut]
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

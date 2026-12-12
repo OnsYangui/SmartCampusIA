@@ -12,7 +12,7 @@ from sqlalchemy import select, update
 
 from app.api.rate_limit import limit_sessions
 from app.api.security import PrincipalDep
-from app.api.visitor import ChatOwnerDep, VisitorDep
+from app.api.visitor import VisitorDep
 from app.core.config import Settings, get_settings
 from app.core.db import SessionDep
 from app.models import Candidate, Consent, Conversation
@@ -57,7 +57,7 @@ def create_session(response: Response, db: SessionDep, settings: SettingsDep) ->
 
 @router.get("/{session_id}")
 def read_session(
-    session_id: uuid.UUID, visitor: ChatOwnerDep, db: SessionDep, settings: SettingsDep
+    session_id: uuid.UUID, visitor: VisitorDep, db: SessionDep, settings: SettingsDep
 ) -> SessionOut:
     """Vérifie qu'une session est encore valide et appartient bien au visiteur."""
     conversation = db.scalar(

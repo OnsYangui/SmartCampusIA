@@ -37,23 +37,3 @@ export function formatDate(locale: Locale, date: string): string {
     new Date(date)
   )
 }
-
-/** An amount in the visitor's language (Tunisian dinar: up to 3 decimals, none when round). */
-export function formatAmount(
-  locale: Locale,
-  amount: string,
-  currency: string
-): string {
-  const tag =
-    locale === "ar" ? "ar-TN-u-nu-latn" : locale === "en" ? "en-GB" : "fr-FR"
-  try {
-    return new Intl.NumberFormat(tag, {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 3,
-    }).format(Number(amount))
-  } catch {
-    return `${amount} ${currency}`
-  }
-}
