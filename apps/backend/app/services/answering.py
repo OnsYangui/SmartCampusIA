@@ -164,15 +164,19 @@ NO_EVIDENCE = {
 _ADMISSION_MESSAGES = {
     "fr": (
         "Cette formation est introuvable dans le catalogue publié.",
-        "Les conditions d’admission de cette formation ne sont pas publiées ou disponibles.",
+        "Les conditions d’admission de cette formation ne sont pas publiées.",
+        "Les conditions d’admission sont publiées, "
+        "mais aucune information exploitable n’est renseignée.",
     ),
     "en": (
         "This programme was not found in the published catalogue.",
-        "Published admission requirements for this programme are unavailable.",
+        "The admission requirements for this programme have not been published.",
+        "The admission requirements are published, but contain no usable information.",
     ),
     "ar": (
         "لم أجد هذا الاختصاص في الدليل المنشور.",
-        "شروط القبول المنشورة لهذا الاختصاص غير متاحة.",
+        "شروط القبول لهذا الاختصاص غير منشورة.",
+        "شروط القبول منشورة لكن لا تتضمن معلومات قابلة للاستخدام.",
     ),
 }
 
@@ -1030,8 +1034,8 @@ async def answer(
             logger.warning("Intent left to the plain search: %s", exc)
     catalogue = None
     document_program = None
-    missing_catalogue = False
-    not_found, unavailable = _ADMISSION_MESSAGES.get(
+    missing_catalogue = None
+    not_found, not_published, no_data = _ADMISSION_MESSAGES.get(
         "ar" if language == "derja" else language, _ADMISSION_MESSAGES["fr"]
     )
     tool_request = (choice or admission_request(asked)) if session is not None else None
@@ -1053,16 +1057,23 @@ async def answer(
                 "clarification", f"{ASK_PROGRAMME[language]}\n{choices}", language=language
             )
         catalogue = tool_result.evidence
+        if tool_result.status == "not_found":
+            catalogue_notice = not_found
+        elif tool_result.status == "not_published":
+            catalogue_notice = not_published
+        else:
+            catalogue_notice = no_data
         if tool_request.document_question and tool_result.program is not None:
             document_program = tool_result.program
             question = asked = f"{tool_request.document_question} ({document_program.name})"
             intent = "documents"
-            missing_catalogue = catalogue is None
+            if catalogue is None:
+                missing_catalogue = catalogue_notice
             history = ()
         elif catalogue is None:
             return GroundedAnswer(
                 "no_evidence",
-                not_found if tool_result.status == "not_found" else unavailable,
+                catalogue_notice,
                 language=language,
                 guard=tool_result.status,
             )
@@ -1246,7 +1257,7 @@ async def answer(
     elif catalogue is not None and intent == "documents":
         result = _with_catalogue(result, catalogue)
     if missing_catalogue:
-        result = replace(result, message=f"{result.message}\n\n{unavailable}")
+        result = replace(result, message=f"{result.message}\n\n{missing_catalogue}")
     if result.status == "no_evidence":
         sites = await run_in_threadpool(official_sites, session, question)
         if sites:

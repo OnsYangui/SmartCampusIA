@@ -32,7 +32,7 @@ class ResolvedProgram(ProgramChoice):
 
 
 class AdmissionResult(BaseModel):
-    status: Literal["verified", "unavailable", "ambiguous", "not_found"]
+    status: Literal["verified", "not_published", "no_data", "ambiguous", "not_found"]
     choices: tuple[ProgramChoice, ...] = ()
     program: ResolvedProgram | None = None
     evidence: Passage | None = None
@@ -81,16 +81,16 @@ def get_admission_requirements(session: Session, args: AdmissionArguments) -> Ad
     )
     requirements = catalog.published_requirements(program, date.today())
     if requirements is None or program.admission_is_demo:
-        return AdmissionResult(status="unavailable", program=resolved)
+        return AdmissionResult(status="not_published", program=resolved)
     facts = []
     if requirements.bac_sections:
         facts.append(f"Sections du bac : {', '.join(requirements.bac_sections)}")
     if requirements.min_bac_average is not None:
         facts.append(f"Moyenne minimale au bac : {requirements.min_bac_average:g}/20")
-    if requirements.prerequisites:
-        facts.append(f"Prérequis : {requirements.prerequisites}")
+    if requirements.prerequisites and requirements.prerequisites.strip():
+        facts.append(f"Prérequis : {requirements.prerequisites.strip()}")
     if not facts:
-        return AdmissionResult(status="unavailable", program=resolved)
+        return AdmissionResult(status="no_data", program=resolved)
 
     title = f"Catalogue officiel {program.institution.code} · {program.name}"
     if requirements.verified_on is not None:

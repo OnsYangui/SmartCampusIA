@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
@@ -102,7 +103,7 @@ def document():
     )
 
 
-def client(monkeypatch, session):
+def client(monkeypatch, session, *, owner=None, open_conversation=True):
     app = FastAPI()
     app.include_router(chat.router)
     app.include_router(chat.stream_router)
@@ -110,17 +111,31 @@ def client(monkeypatch, session):
         {
             get_settings: settings,
             get_session: lambda: session,
-            visitor.get_visitor: lambda: SimpleNamespace(id=uuid4()),
             chat.get_query_embedder: lambda: None,
         }
     )
-    monkeypatch.setattr(chat, "_open", lambda *_: (None, [], None))
+    token = str(uuid4())
+
+    def find_owner(_db, cookie, _settings):
+        return owner if cookie == token else None
+
+    monkeypatch.setattr(visitor, "find_active_visitor", find_owner)
+    if open_conversation:
+        monkeypatch.setattr(chat, "_open", lambda *_: (None, [], None))
     monkeypatch.setattr(
         chat,
         "_record",
         lambda _db, config, _visitor, _conv, result, _q: chat._response(result, config),
     )
-    return TestClient(app)
+    cookies = {settings().session_cookie_name: token} if owner is not None else None
+    return TestClient(app, cookies=cookies)
+
+
+def request_both(api, question=QUESTION, *, conversation=None):
+    conversation = conversation or uuid4()
+    response = api.post("/chat", json={"conversation_id": str(conversation), "message": question})
+    stream = api.post(f"/sessions/{conversation}/messages", json={"message": question})
+    return response, stream, conversation
 
 
 def streamed(response):
@@ -177,11 +192,12 @@ def test_technical_error_is_translated_by_both_routes(local_catalogue, monkeypat
     session.scalars.side_effect = SQLAlchemyError("offline")
     failed = Mock()
     monkeypatch.setattr(chat, "_failed", failed)
-    api = client(monkeypatch, session)
-    conversation = uuid4()
-    response = api.post("/chat", json={"conversation_id": str(conversation), "message": QUESTION})
-    stream = api.post(f"/sessions/{conversation}/messages", json={"message": QUESTION})
-    assert response.status_code == streamed(stream)["error"]["status"] == 503
+    api = client(monkeypatch, session, owner=SimpleNamespace(id=uuid4()))
+    response, stream, _ = request_both(api)
+    error = streamed(stream)["error"]
+    assert response.status_code == error["status"] == 503
+    assert response.json()["detail"] == error["message"]
+    assert error["message"] == "Le catalogue est temporairement indisponible."
     assert session.rollback.call_count == 2
     assert [call.args[-1] for call in failed.call_args_list] == ["tool_error", "tool_error"]
 
@@ -205,7 +221,7 @@ def test_unpublished_requirements_do_not_trigger_generation(local_catalogue, mon
     session, _ = local_catalogue
     monkeypatch.setattr(catalog, "published_requirements", Mock(return_value=None))
     seen, retrieve = stub_pipeline(monkeypatch, "")
-    assert answer(session, QUESTION).guard == "unavailable"
+    assert answer(session, QUESTION).guard == "not_published"
     assert not seen
     retrieve.assert_not_called()
 
@@ -297,13 +313,91 @@ def test_mixed_request_keeps_document_when_conditions_are_unpublished(local_cata
 def test_json_and_sse_expose_the_same_checked_sources(local_catalogue, monkeypatch):
     session, _ = local_catalogue
     stub_pipeline(monkeypatch, "La moyenne minimale au bac est de 12/20 [1].")
-    api = client(monkeypatch, session)
-    conversation = uuid4()
-    response = api.post("/chat", json={"conversation_id": str(conversation), "message": QUESTION})
-    stream = api.post(f"/sessions/{conversation}/messages", json={"message": QUESTION})
+    api = client(monkeypatch, session, owner=SimpleNamespace(id=uuid4()))
+    response, stream, _ = request_both(api)
     assert response.status_code == stream.status_code == 200
     assert "delta" not in streamed(stream)
     assert response.json() == streamed(stream)["final"]
+
+
+@pytest.mark.parametrize(
+    ("status", "expected_message"),
+    [
+        ("not_found", "introuvable dans le catalogue publié"),
+        ("not_published", "ne sont pas publiées"),
+        ("no_data", "aucune information exploitable"),
+    ],
+)
+def test_missing_catalogue_states_match_in_json_and_sse(
+    local_catalogue, monkeypatch, status, expected_message
+):
+    session, _ = local_catalogue
+    question = QUESTION
+    if status == "not_found":
+        question = "Prérequis pour IIT-LIC-INCONNUE ?"
+    elif status == "not_published":
+        catalog.published_requirements.return_value = None
+    else:
+        catalog.published_requirements.return_value = replace(
+            catalog.published_requirements.return_value,
+            bac_sections=[],
+            min_bac_average=None,
+            prerequisites="  ",
+        )
+    seen, retrieve = stub_pipeline(monkeypatch, "La moyenne minimale au bac est de 16/20 [1].")
+    assert answer(session, question).guard == status
+    api = client(monkeypatch, session, owner=SimpleNamespace(id=uuid4()))
+    response, stream, _ = request_both(api, question)
+    assert response.status_code == stream.status_code == 200
+    payload = response.json()
+    assert payload == streamed(stream)["final"]
+    assert expected_message in payload["message"]
+    assert not payload["citations"]
+    assert not seen
+    retrieve.assert_not_called()
+
+
+def test_chat_routes_require_authentication(local_catalogue, monkeypatch):
+    session, _ = local_catalogue
+    response, stream, _ = request_both(client(monkeypatch, session, open_conversation=False))
+    assert response.status_code == stream.status_code == 401
+    session.scalar.assert_not_called()
+    session.scalars.assert_not_called()
+
+
+@pytest.mark.parametrize("owns_conversation", [True, False])
+def test_chat_routes_scope_conversation_to_owner(local_catalogue, monkeypatch, owns_conversation):
+    session, _ = local_catalogue
+    owner = SimpleNamespace(id=uuid4())
+    conversation = SimpleNamespace(
+        id=uuid4(),
+        candidate_id=owner.id if owns_conversation else uuid4(),
+    )
+
+    def find_conversation(statement):
+        params = set(statement.compile().params.values())
+        assert params == {conversation.id, owner.id}
+        if conversation.candidate_id == owner.id:
+            return conversation
+        return None
+
+    session.scalar.side_effect = find_conversation
+    monkeypatch.setattr(chat, "get_context", lambda *_: {"messages": [], "summary": None})
+    add_message = Mock()
+    monkeypatch.setattr(chat, "add_message", add_message)
+    stub_pipeline(monkeypatch, "La moyenne minimale au bac est de 12/20 [1].")
+    api = client(monkeypatch, session, owner=owner, open_conversation=False)
+    response, stream, _ = request_both(api, conversation=conversation.id)
+    assert session.scalar.call_count == 2
+    if owns_conversation:
+        assert response.status_code == stream.status_code == 200
+        assert response.json() == streamed(stream)["final"]
+        assert response.json()["citations"]
+        assert add_message.call_count == 2
+    else:
+        assert response.status_code == stream.status_code == 404
+        add_message.assert_not_called()
+        session.scalars.assert_not_called()
 
 
 def test_call_budget_is_consumed_after_one_tool_call(local_catalogue):
