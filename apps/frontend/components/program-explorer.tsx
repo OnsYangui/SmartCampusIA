@@ -1,8 +1,9 @@
 "use client"
 
-import { ChevronDown, ExternalLink, Search, X } from "lucide-react"
+import { ArrowRight, ChevronDown, ExternalLink, Search, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import Image from "next/image"
+import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useId, useState } from "react"
 
@@ -156,6 +157,13 @@ function ProgramCard({ program }: { program: ProgramWithRequirements }) {
           )}
         </AnimatePresence>
       </div>
+      <Link
+        href={`/formations/${program.id}`}
+        className="flex items-center justify-between gap-2 border-t px-6 py-3.5 text-sm font-semibold text-primary transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+      >
+        {t.programs.sheet}
+        <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+      </Link>
     </motion.li>
   )
 }
