@@ -26,7 +26,6 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }]
   },
   turbopack: { root: PROJECT_ROOT },
-  experimental: { proxyTimeout: 120000 },
   async rewrites() {
     return [
       {
@@ -34,6 +33,10 @@ const nextConfig: NextConfig = {
         destination: `${API_INTERNAL_URL}/api/v1/:path*`,
       },
     ]
+  },
+
+  experimental: {
+    proxyTimeout: 180_000,
   },
 }
 
