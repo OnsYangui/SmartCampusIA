@@ -34,7 +34,12 @@ export class ApiError extends Error {
   }
 }
 
-const AUTH_PATHS = new Set(["/auth/login", "/auth/refresh", "/auth/logout"])
+const AUTH_PATHS = new Set([
+  "/auth/login",
+  "/auth/register",
+  "/auth/refresh",
+  "/auth/logout",
+])
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"])
 
 // The only cookie JavaScript can read: its value goes back in the X-CSRF-Token header (SA-5).
@@ -110,6 +115,35 @@ export async function login(email: string, password: string): Promise<User> {
   }
   if (!response.ok) throw await errorOf(response)
   return response.json()
+}
+
+/** SA-84 — creates a candidate account; the visitor is signed in at once. */
+export async function register(email: string, password: string): Promise<User> {
+  let response: Response
+  try {
+    response = await send("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    })
+  } catch {
+    throw new ApiError(0, "Impossible de joindre le serveur.")
+  }
+  if (!response.ok) throw await errorOf(response)
+  return response.json()
+}
+
+/** SA-84 — with the visitor's consent, ties the conversation to the signed-in candidate. */
+export async function linkConversation(conversationId: string): Promise<void> {
+  let response: Response
+  try {
+    response = await apiFetch(`/sessions/${conversationId}/link`, {
+      method: "POST",
+      body: JSON.stringify({ consent: true }),
+    })
+  } catch {
+    throw new ApiError(0, "Impossible de joindre le serveur.")
+  }
+  if (!response.ok) throw await errorOf(response)
 }
 
 export async function logout(): Promise<void> {
