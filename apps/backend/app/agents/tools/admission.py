@@ -16,19 +16,32 @@ from app.services import catalog
 
 def admission_for(program: Program, today: date) -> CatalogueResult:
     target = resolved(program)
-    requirements = AdmissionRequirementsOut.from_requirements(
+    published = (
         None if program.admission_is_demo else catalog.published_requirements(program, today)
     )
+    if published is None:
+        return CatalogueResult(
+            status="unavailable",
+            program=target,
+            missing=("admission",),
+            admission_missing_reason="not_published",
+        )
+    requirements = AdmissionRequirementsOut.from_requirements(published)
     facts = []
     if requirements.bac_sections:
         facts.append(f"Sections du bac : {', '.join(requirements.bac_sections)}")
     average = requirements.min_bac_average
     if average is not None:
         facts.append(f"Moyenne minimale au bac : {average:g}/20")
-    if requirements.prerequisites:
-        facts.append(f"Prérequis : {requirements.prerequisites}")
+    if requirements.prerequisites and requirements.prerequisites.strip():
+        facts.append(f"Prérequis : {requirements.prerequisites.strip()}")
     if not facts:
-        return CatalogueResult(status="unavailable", program=target, missing=("admission",))
+        return CatalogueResult(
+            status="unavailable",
+            program=target,
+            missing=("admission",),
+            admission_missing_reason="no_data",
+        )
     return CatalogueResult(
         status="verified",
         program=target,

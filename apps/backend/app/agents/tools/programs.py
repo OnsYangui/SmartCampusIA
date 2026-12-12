@@ -52,6 +52,7 @@ class CatalogueResult(BaseModel):
     evidence: Passage | None = None
     additional: tuple[Passage, ...] = ()
     missing: tuple[Section, ...] = ()
+    admission_missing_reason: Literal["not_published", "no_data"] | None = None
     fees: tuple[FeeOut, ...] = ()
     admission_average: str | None = None
     conflicts: tuple[Passage, ...] = ()
