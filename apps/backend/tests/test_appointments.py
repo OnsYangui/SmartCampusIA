@@ -1,4 +1,4 @@
-"""SA-90 — Interview appointment: free slots, booking, confirmation, conflicts."""
+"""SA-75 — Interview slots and appointments: record, consult, confirm, block a booked slot."""
 
 import uuid
 from collections.abc import Callable, Iterator
@@ -12,213 +12,284 @@ from app.api.security import Principal, get_principal
 from app.main import app
 from tests.factories import UNKNOWN_ID, insert
 
-APPLICATIONS = "/api/v1/applications"
-OVERVIEW = "/api/v1/appointments/overview"
-BOOK = "/api/v1/appointments"
-COMPLETE = {
-    "first_name": "Nour",
-    "last_name": "Exemple",
-    "phone": "+216 20 000 000",
-    "birth_date": "2007-05-14",
-    "city": "Sfax",
-    "bac_section": "Mathématiques",
-    "bac_average": 14.25,
-    "bac_year": 2026,
-}
+NOW = datetime.now(UTC)
+TOMORROW_9H = (NOW + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+
+
+def at(hours: float) -> str:
+    """A date `hours` after tomorrow 9:00, in the ISO format the API reads."""
+    return (TOMORROW_9H + timedelta(hours=hours)).isoformat()
 
 
 @pytest.fixture
-def login(conn: Connection) -> Iterator[Callable[..., uuid.UUID]]:
-    def as_user(role: str = "candidate") -> uuid.UUID:
-        user = insert(
-            conn, "users", email=f"{uuid.uuid4()}@example.com", password_hash="x", role=role
-        )
-        principal = Principal(user_id=user, role=role, institution_id=None)
+def login() -> Iterator[Callable[..., None]]:
+    def as_user(user: uuid.UUID, role: str, institution: uuid.UUID | None = None) -> None:
+        principal = Principal(user_id=user, role=role, institution_id=institution)
         app.dependency_overrides[get_principal] = lambda: principal
-        return user
 
     yield as_user
     app.dependency_overrides.pop(get_principal, None)
 
 
 @pytest.fixture
-def campaign(conn: Connection, catalog) -> uuid.UUID:
-    return insert(
-        conn,
-        "admission_campaigns",
-        institution_id=catalog["iit"],
-        name="Admissions IIT 2026-2027",
-        academic_year="2026-2027",
-        starts_on="2026-06-01",
-        ends_on="2037-06-30",
-        status="open",
-    )
+def world(conn: Connection, catalog) -> dict[str, uuid.UUID]:
+    """Interview managers of IIT and ISB; three candidates ready for an interview, one not yet."""
+    ids = dict(catalog)
 
-
-def manager(conn: Connection, institution: uuid.UUID) -> uuid.UUID:
-    return insert(
-        conn,
-        "users",
-        email=f"{uuid.uuid4()}@example.com",
-        password_hash="x",
-        role="interview_manager",
-        institution_id=institution,
-    )
-
-
-def slot(conn: Connection, owner: uuid.UUID, days: float = 3, **values) -> uuid.UUID:
-    start = datetime.now(UTC) + timedelta(days=days)
-    row = {
-        "published_by": owner,
-        "starts_at": start,
-        "ends_at": start + timedelta(minutes=30),
-        "location": "IIT, bureau 12",
-        "is_published": True,
-    }
-    return insert(conn, "interview_slots", **row | values)
-
-
-def candidate(
-    api: TestClient, conn: Connection, login, catalog, status: str | None = "ORIENTATION_VALIDEE"
-) -> uuid.UUID:
-    """A new candidate account with a submitted application, moved to `status`."""
-    user = login()
-    created = api.post(APPLICATIONS, json=COMPLETE | {"program_id": str(catalog["info"])})
-    assert created.status_code == 201, created.text
-    application = created.json()["id"]
-    sent = api.post(f"{APPLICATIONS}/{application}/submit", json={"consent": True})
-    assert sent.status_code == 200, sent.text
-    if status:
-        conn.execute(
-            text("UPDATE applications SET status = :status WHERE id = :id"),
-            {"status": status, "id": application},
+    def user(role: str, institution: uuid.UUID | None = None) -> uuid.UUID:
+        return insert(
+            conn,
+            "users",
+            email=f"{uuid.uuid4()}@example.com",
+            password_hash="x",
+            role=role,
+            institution_id=institution,
         )
-    return user
+
+    for code in ("iit", "isb"):
+        ids[f"manager_{code}"] = user("interview_manager", catalog[code])
+        ids[f"campaign_{code}"] = insert(
+            conn,
+            "admission_campaigns",
+            institution_id=catalog[code],
+            name=f"Admissions {code}",
+            academic_year="2026-2027",
+            starts_on="2026-06-01",
+            ends_on="2027-06-30",
+            status="open",
+        )
+
+    def candidate(name: str, program: str, campaign: str, status="ORIENTATION_VALIDEE") -> None:
+        ids[f"user_{name}"] = user("candidate")
+        person = insert(
+            conn,
+            "candidates",
+            user_id=ids[f"user_{name}"],
+            session_id_hash=uuid.uuid4().hex * 2,
+            first_name=name.title(),
+            last_name="Exemple",
+        )
+        consent = insert(conn, "consents", candidate_id=person, text_version="v1", accepted_at=NOW)
+        ids[f"app_{name}"] = insert(
+            conn,
+            "applications",
+            candidate_id=person,
+            program_id=catalog[program],
+            campaign_id=ids[campaign],
+            consent_id=consent,
+            status=status,
+            submitted_at=NOW,
+        )
+
+    candidate("ines", "info", "campaign_iit")
+    candidate("mehdi", "genie", "campaign_iit")
+    candidate("salma", "gestion", "campaign_isb")
+    candidate("nour", "info", "campaign_iit", status="PREINSCRIT")
+    return ids
 
 
-def test_routes_require_a_candidate_account(api: TestClient, login) -> None:
-    assert api.get(OVERVIEW).status_code == 401
-    login("admin")
-    assert api.get(OVERVIEW).status_code == 403
-    assert api.post(BOOK, json={"slot_id": UNKNOWN_ID}).status_code == 403
+def slot(conn: Connection, manager: uuid.UUID, start: float, published: bool = True) -> uuid.UUID:
+    return insert(
+        conn,
+        "interview_slots",
+        published_by=manager,
+        starts_at=at(start),
+        ends_at=at(start + 0.5),
+        location="Salle B12",
+        is_published=published,
+    )
 
 
-def test_without_a_submitted_application_there_is_nothing_to_book(api: TestClient, login) -> None:
-    login()
-    api.post(APPLICATIONS, json={})  # a draft is not a submitted application
-
-    body = api.get(OVERVIEW).json()
-
-    assert body == {"state": "no_application", "appointment": None, "slots": []}
-    assert api.post(BOOK, json={"slot_id": UNKNOWN_ID}).status_code == 409
+@pytest.fixture
+def manager(api: TestClient, login, world) -> TestClient:
+    login(world["manager_iit"], "interview_manager", world["iit"])
+    return api
 
 
-def test_before_the_orientation_is_validated_no_slot_is_offered(
-    api: TestClient, conn: Connection, login, catalog, campaign
-) -> None:
-    owner = manager(conn, catalog["iit"])
-    free = slot(conn, owner)
-    candidate(api, conn, login, catalog, status=None)  # PREINSCRIT
-
-    body = api.get(OVERVIEW).json()
-
-    assert body["state"] == "not_ready"
-    assert body["slots"] == []
-    assert api.post(BOOK, json={"slot_id": str(free)}).status_code == 409
+def as_candidate(api: TestClient, login, world, name: str) -> TestClient:
+    login(world[f"user_{name}"], "candidate")
+    return api
 
 
-def test_only_published_future_free_slots_of_the_institution_are_offered(
-    api: TestClient, conn: Connection, login, catalog, campaign
-) -> None:
-    iit, isb = manager(conn, catalog["iit"]), manager(conn, catalog["isb"])
-    later = slot(conn, iit, days=5)
-    sooner = slot(conn, iit, days=2)
-    slot(conn, iit, days=4, is_published=False)  # not published (RM-06)
-    slot(conn, iit, days=-1)  # already past
-    slot(conn, isb, days=3)  # another institution
-    candidate(api, conn, login, catalog)
-
-    body = api.get(OVERVIEW).json()
-
-    assert body["state"] == "open"
-    assert [item["id"] for item in body["slots"]] == [str(sooner), str(later)]
-    assert body["slots"][0]["location"] == "IIT, bureau 12"
+def reserve(api: TestClient, application: uuid.UUID, slot_id: uuid.UUID):
+    return api.post(
+        "/api/v1/appointments", json={"application_id": str(application), "slot_id": str(slot_id)}
+    )
 
 
-def test_booking_confirms_the_appointment_and_plans_the_interview(
-    api: TestClient, conn: Connection, login, catalog, campaign
-) -> None:
-    free = slot(conn, manager(conn, catalog["iit"]))
-    user = candidate(api, conn, login, catalog)
+# Roles
+def test_routes_check_the_role(api: TestClient, login, world) -> None:
+    assert api.get("/api/v1/slots").status_code == 401
+    login(world["user_ines"], "candidate")
+    assert api.post("/api/v1/slots", json={}).status_code == 403
+    login(world["manager_iit"], "interview_manager", world["iit"])
+    assert reserve(api, world["app_ines"], uuid.uuid4()).status_code == 403
+    login(world["manager_iit"], "admin")
+    assert api.get("/api/v1/slots").status_code == 403
 
-    response = api.post(BOOK, json={"slot_id": str(free)})
 
+# Recording slots
+def test_the_manager_records_an_available_slot(manager: TestClient) -> None:
+    response = manager.post(
+        "/api/v1/slots", json={"starts_at": at(0), "ends_at": at(0.5), "location": "Salle B12"}
+    )
+
+    body = response.json()
     assert response.status_code == 201, response.text
-    booked = response.json()
-    assert booked["status"] == "accepted"
-    assert booked["slot"]["id"] == str(free)
-    overview = api.get(OVERVIEW).json()
-    assert overview["state"] == "booked"
-    assert overview["appointment"]["id"] == booked["id"]
-    assert overview["slots"] == []
-    assert api.get(APPLICATIONS).json()[0]["status"] == "ENTRETIEN_PLANIFIE"
-    trace = conn.execute(
-        text(
-            "SELECT from_state, to_state FROM state_transitions "
-            "WHERE actor_user_id = :user AND to_state = 'ENTRETIEN_PLANIFIE'"
-        ),
-        {"user": user},
+    assert (body["location"], body["state"], body["appointment"]) == ("Salle B12", "free", None)
+
+
+def test_a_slot_must_end_after_it_starts_and_be_in_the_future(manager: TestClient) -> None:
+    backwards = manager.post("/api/v1/slots", json={"starts_at": at(1), "ends_at": at(0)})
+    past = manager.post(
+        "/api/v1/slots",
+        json={"starts_at": (NOW - timedelta(hours=2)).isoformat(), "ends_at": NOW.isoformat()},
+    )
+
+    assert backwards.status_code == 422
+    assert past.status_code == 422
+    assert past.json()["details"][0]["field"] == "starts_at"
+
+
+def test_two_slots_of_the_same_manager_cannot_overlap(manager: TestClient) -> None:
+    assert manager.post("/api/v1/slots", json={"starts_at": at(0), "ends_at": at(1)}).is_success
+
+    response = manager.post("/api/v1/slots", json={"starts_at": at(0.5), "ends_at": at(1.5)})
+
+    assert response.status_code == 409
+
+
+# Consulting slots
+def test_the_manager_sees_the_slots_of_their_institution_only(
+    manager: TestClient, conn: Connection, world
+) -> None:
+    mine = slot(conn, world["manager_iit"], 0)
+    slot(conn, world["manager_isb"], 1)
+
+    response = manager.get("/api/v1/slots")
+
+    assert [row["id"] for row in response.json()] == [str(mine)]
+
+
+def test_the_candidate_sees_free_future_published_slots_of_their_institution(
+    api: TestClient, login, conn: Connection, world
+) -> None:
+    free = slot(conn, world["manager_iit"], 0)
+    taken = slot(conn, world["manager_iit"], 1)
+    slot(conn, world["manager_iit"], 2, published=False)
+    slot(conn, world["manager_isb"], 3)
+    insert(
+        conn, "appointments", slot_id=taken, application_id=world["app_mehdi"], status="proposed"
+    )
+
+    candidate = as_candidate(api, login, world, "ines")
+    response = candidate.get(
+        "/api/v1/slots/available", params={"application_id": str(world["app_ines"])}
+    )
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()] == [str(free)]
+
+
+def test_slots_open_only_once_the_orientation_is_validated(api: TestClient, login, world) -> None:
+    candidate = as_candidate(api, login, world, "nour")
+
+    response = candidate.get(
+        "/api/v1/slots/available", params={"application_id": str(world["app_nour"])}
+    )
+
+    assert response.status_code == 409
+
+
+def test_another_candidates_application_is_not_found(api: TestClient, login, world) -> None:
+    candidate = as_candidate(api, login, world, "ines")
+
+    response = candidate.get(
+        "/api/v1/slots/available", params={"application_id": str(world["app_mehdi"])}
+    )
+
+    assert response.status_code == 404
+
+
+# Choosing a slot: confirmation and blocking
+def test_choosing_a_slot_confirms_the_appointment(
+    api: TestClient, login, conn: Connection, world
+) -> None:
+    slot_id = slot(conn, world["manager_iit"], 0)
+
+    response = reserve(as_candidate(api, login, world, "ines"), world["app_ines"], slot_id)
+
+    body = response.json()
+    assert response.status_code == 201, response.text
+    assert (body["status"], body["application_status"]) == ("accepted", "ENTRETIEN_PLANIFIE")
+    assert body["slot"]["id"] == str(slot_id)
+    transition = conn.execute(
+        text("SELECT from_state, to_state FROM state_transitions WHERE application_id = :a"),
+        {"a": world["app_ines"]},
     ).one()
-    assert tuple(trace) == ("ORIENTATION_VALIDEE", "ENTRETIEN_PLANIFIE")
+    assert tuple(transition) == ("ORIENTATION_VALIDEE", "ENTRETIEN_PLANIFIE")
 
 
-def test_a_second_booking_is_refused(
-    api: TestClient, conn: Connection, login, catalog, campaign
+def test_a_booked_slot_is_blocked_for_the_other_candidates(
+    api: TestClient, login, conn: Connection, world
 ) -> None:
-    owner = manager(conn, catalog["iit"])
-    first, second = slot(conn, owner, days=2), slot(conn, owner, days=3)
-    candidate(api, conn, login, catalog)
-    assert api.post(BOOK, json={"slot_id": str(first)}).status_code == 201
+    slot_id = slot(conn, world["manager_iit"], 0)
 
-    response = api.post(BOOK, json={"slot_id": str(second)})
+    first = reserve(as_candidate(api, login, world, "ines"), world["app_ines"], slot_id)
+    mehdi = as_candidate(api, login, world, "mehdi")
+    available = mehdi.get(
+        "/api/v1/slots/available", params={"application_id": str(world["app_mehdi"])}
+    )
+    second = reserve(mehdi, world["app_mehdi"], slot_id)
+
+    assert first.status_code == 201, first.text
+    assert available.json() == []
+    assert second.status_code == 409
+    assert "déjà réservé" in second.json()["message"]
+
+
+def test_the_manager_sees_who_booked_the_slot(
+    api: TestClient, login, conn: Connection, world
+) -> None:
+    slot_id = slot(conn, world["manager_iit"], 0)
+    reserve(as_candidate(api, login, world, "ines"), world["app_ines"], slot_id)
+    login(world["manager_iit"], "interview_manager", world["iit"])
+
+    row = api.get("/api/v1/slots", params={"state": "booked"}).json()[0]
+
+    assert row["state"] == "booked"
+    assert row["appointment"]["first_name"] == "Ines"
+    assert row["appointment"]["program"]["code"] == "IIT-LIC-INFO"
+
+
+def test_a_candidate_books_one_appointment_per_application(
+    api: TestClient, login, conn: Connection, world
+) -> None:
+    candidate = as_candidate(api, login, world, "ines")
+    assert reserve(candidate, world["app_ines"], slot(conn, world["manager_iit"], 0)).is_success
+
+    response = reserve(candidate, world["app_ines"], slot(conn, world["manager_iit"], 1))
+
+    assert response.status_code == 409  # the application is now ENTRETIEN_PLANIFIE
+
+
+def test_unpublished_or_other_institution_slots_cannot_be_reserved(
+    api: TestClient, login, conn: Connection, world
+) -> None:
+    candidate = as_candidate(api, login, world, "ines")
+
+    hidden = reserve(candidate, world["app_ines"], slot(conn, world["manager_iit"], 0, False))
+    elsewhere = reserve(candidate, world["app_ines"], slot(conn, world["manager_isb"], 1))
+    unknown = reserve(candidate, world["app_ines"], uuid.UUID(UNKNOWN_ID))
+
+    assert (hidden.status_code, elsewhere.status_code, unknown.status_code) == (404, 404, 404)
+
+
+def test_no_reservation_before_the_orientation_is_validated(
+    api: TestClient, login, conn: Connection, world
+) -> None:
+    candidate = as_candidate(api, login, world, "nour")
+
+    response = reserve(candidate, world["app_nour"], slot(conn, world["manager_iit"], 0))
 
     assert response.status_code == 409
-    assert "déjà un rendez-vous" in response.json()["message"]
-
-
-def test_a_slot_taken_by_someone_else_is_no_longer_free(
-    api: TestClient, conn: Connection, login, catalog, campaign
-) -> None:
-    owner = manager(conn, catalog["iit"])
-    contested, other = slot(conn, owner, days=2), slot(conn, owner, days=3)
-    candidate(api, conn, login, catalog)
-    assert api.post(BOOK, json={"slot_id": str(contested)}).status_code == 201
-
-    candidate(api, conn, login, catalog)  # a second candidate
-    offered = [item["id"] for item in api.get(OVERVIEW).json()["slots"]]
-    refused = api.post(BOOK, json={"slot_id": str(contested)})
-
-    assert offered == [str(other)]
-    assert refused.status_code == 409
-    assert refused.json()["message"] == "Ce créneau n'est plus disponible"
-    assert api.post(BOOK, json={"slot_id": str(other)}).status_code == 201
-
-
-@pytest.mark.parametrize("kind", ["unpublished", "past", "other_institution", "unknown"])
-def test_a_slot_the_candidate_cannot_have_is_reported_as_unavailable(
-    api: TestClient, conn: Connection, login, catalog, campaign, kind: str
-) -> None:
-    iit, isb = manager(conn, catalog["iit"]), manager(conn, catalog["isb"])
-    slots = {
-        "unpublished": lambda: slot(conn, iit, is_published=False),
-        "past": lambda: slot(conn, iit, days=-1),
-        "other_institution": lambda: slot(conn, isb),
-        "unknown": lambda: UNKNOWN_ID,
-    }
-    wanted = slots[kind]()
-    candidate(api, conn, login, catalog)
-
-    response = api.post(BOOK, json={"slot_id": str(wanted)})
-
-    assert response.status_code == 409
-    assert response.json()["message"] == "Ce créneau n'est plus disponible"
