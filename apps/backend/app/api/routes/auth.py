@@ -38,6 +38,7 @@ def login(
     set_session_cookies(response, settings, auth.principal_of(user), new_session_id())
     return _user_out(user)
 
+
 @router.post(
     "/register", status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_register)]
 )
@@ -61,6 +62,7 @@ def register(
         raise taken from None
     set_session_cookies(response, settings, auth.principal_of(user), new_session_id())
     return _user_out(user)
+
 
 @router.post("/refresh")
 def refresh(

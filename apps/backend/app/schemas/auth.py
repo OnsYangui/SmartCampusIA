@@ -18,6 +18,7 @@ class LoginIn(BaseModel):
     email: Email
     password: Password
 
+
 # SA-84 — e-mail shape checked at sign-up only; login stays lenient (see the note above).
 SignUpEmail = Annotated[
     str,
@@ -36,6 +37,7 @@ class RegisterIn(BaseModel):
 
     email: SignUpEmail
     password: NewPassword
+
 
 class UserOut(BaseModel):
     id: uuid.UUID
