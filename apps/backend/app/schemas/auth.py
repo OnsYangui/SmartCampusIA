@@ -19,26 +19,6 @@ class LoginIn(BaseModel):
     password: Password
 
 
-# SA-84 — e-mail shape checked at sign-up only; login stays lenient (see the note above).
-SignUpEmail = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True,
-        to_lower=True,
-        max_length=255,
-        pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$",
-    ),
-]
-NewPassword = Annotated[str, StringConstraints(min_length=8, max_length=128)]
-
-
-class RegisterIn(BaseModel):
-    """SA-84 — a visitor creates a candidate account."""
-
-    email: SignUpEmail
-    password: NewPassword
-
-
 class UserOut(BaseModel):
     id: uuid.UUID
     email: str

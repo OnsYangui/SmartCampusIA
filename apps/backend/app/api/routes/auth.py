@@ -1,7 +1,6 @@
 """SA-28 — login, token renewal, logout and current account (SA-5 §2: /auth/*)."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from sqlalchemy.exc import IntegrityError
 
 from app.api.cookies import (
     CSRF_HEADER,
@@ -9,12 +8,12 @@ from app.api.cookies import (
     clear_session_cookies,
     set_session_cookies,
 )
-from app.api.rate_limit import limit_login, limit_register
+from app.api.rate_limit import limit_login
 from app.api.security import PrincipalDep, SettingsDep
 from app.core.db import SessionDep
 from app.core.tokens import InvalidTokenError, csrf_matches, decode_token, new_session_id
 from app.models import User
-from app.schemas.auth import LoginIn, RegisterIn, UserOut
+from app.schemas.auth import LoginIn, UserOut
 from app.services import auth
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -35,31 +34,6 @@ def login(
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, BAD_CREDENTIALS)
     session.commit()  # persists a password re-hash, if any
-    set_session_cookies(response, settings, auth.principal_of(user), new_session_id())
-    return _user_out(user)
-
-
-@router.post(
-    "/register", status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_register)]
-)
-def register(
-    payload: RegisterIn, response: Response, session: SessionDep, settings: SettingsDep
-) -> UserOut:
-    """SA-84 — creates a candidate account and signs it in (staff accounts are never created
-    here: the role is fixed by the server)."""
-    taken = HTTPException(
-        status.HTTP_409_CONFLICT, "Un compte existe déjà avec cette adresse e-mail"
-    )
-    if auth.find_by_email(session, payload.email) is not None:
-        raise taken
-    try:
-        user = auth.create_user(
-            session, email=payload.email, password=payload.password, role="candidate"
-        )
-        session.commit()
-    except IntegrityError:
-        session.rollback()
-        raise taken from None
     set_session_cookies(response, settings, auth.principal_of(user), new_session_id())
     return _user_out(user)
 

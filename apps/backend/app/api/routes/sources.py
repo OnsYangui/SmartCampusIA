@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Path, status
 from fastapi.responses import FileResponse
 
 from app.api.security import SettingsDep
-from app.api.visitor import ChatOwnerDep
+from app.api.visitor import VisitorDep
 from app.core.db import SessionDep
 from app.services.documents import indexed_file
 
@@ -26,7 +26,7 @@ def document_file(
     version: Annotated[int, Path(ge=1)],
     session: SessionDep,
     settings: SettingsDep,
-    _visitor: ChatOwnerDep,
+    _visitor: VisitorDep,
 ) -> FileResponse:
     """The PDF of an indexed version of an active document, for a visitor with a chat session.
 

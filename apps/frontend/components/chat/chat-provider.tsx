@@ -1,7 +1,6 @@
 "use client"
 
 import { readEvents } from "@/lib/sse"
-import { apiFetch } from "@/lib/auth"
 import {
   createContext,
   useCallback,
@@ -53,7 +52,7 @@ type ChatContextValue = {
   retry: () => Promise<void>
 }
 
-export const CONVERSATION_KEY = "smartcampus.conversation_id"
+const CONVERSATION_KEY = "smartcampus.conversation_id"
 // The API keeps the history server-side but exposes no read endpoint, so the transcript shown in
 // the widget and on /chat is mirrored in sessionStorage for the same conversation.
 const MESSAGES_KEY = "smartcampus.messages"
@@ -135,8 +134,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         conversationId.current = id
         const controller = new AbortController()
         aborter.current = controller
-        // apiFetch adds the CSRF header once the visitor is signed in (SA-84).
-        const response = await apiFetch(`/sessions/${id}/messages`, {
+        const response = await fetch(`/api/v1/sessions/${id}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message }),

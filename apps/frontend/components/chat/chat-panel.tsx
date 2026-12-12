@@ -11,8 +11,6 @@ import { motion, useReducedMotion } from "motion/react"
 import { useEffect, useRef } from "react"
 
 import { useChat } from "@/components/chat/chat-provider"
-import { ProfileReply } from "@/components/chat/profile-reply"
-import { AccountPrompt } from "@/components/chat/account-prompt"
 import { useI18n } from "@/components/i18n-provider"
 import { Button } from "@/components/ui/button"
 import { splitCitations } from "@/lib/citations"
@@ -45,13 +43,6 @@ export function ChatPanel({
     textarea.style.height = "auto"
     textarea.style.height = `${Math.min(textarea.scrollHeight, 152)}px`
   }, [draft])
-
-  const lastMessage = messages[messages.length - 1]
-  useEffect(() => {
-    if (lastMessage?.status === "clarification" && !pending) {
-      textareaRef.current?.focus()
-    }
-  }, [lastMessage, pending])
 
   const submit = (text: string) => {
     if (!text.trim() || pending) return
@@ -171,11 +162,6 @@ export function ChatPanel({
                     )
                   )}
                 </div>
-                {message.status === "clarification" ? (
-                  <p className="mt-2 w-fit rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                    {t.chat.clarification}
-                  </p>
-                ) : null}
                 {message.status === "no_evidence" ? (
                   <p className="mt-2 w-fit rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
                     {t.chat.noSource}
@@ -287,12 +273,10 @@ export function ChatPanel({
                 className="mt-2 gap-2"
               >
                 <RefreshCw className="size-4" aria-hidden="true" />
-                {t.chat.retry}
+                Réessayer
               </Button>
             </div>
           )}
-          {!pending && <ProfileReply />}
-          {!pending && <AccountPrompt />}
           <div ref={endRef} />
         </div>
       </div>
