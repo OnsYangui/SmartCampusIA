@@ -91,6 +91,14 @@ class CourseOut(Schema):
     extracted_values: dict[str, Any] | None
 
 
+class ReportState(BaseModel):
+    """SA-72: where the decision on the request stands, as the candidate sees it."""
+
+    status: Literal["to_review", "validated", "refused"]
+    decided_at: datetime | None
+    comment: str | None  # the reason of a refusal, or the manager's remark
+
+
 class EquivalenceOut(BaseModel):
     id: uuid.UUID
     status: str  # draft, submitted, analyzed (SA-71)
@@ -104,6 +112,7 @@ class EquivalenceOut(BaseModel):
     courses: list[CourseOut]
     # Still needed before submitting: target_program_id, transcript, courses.
     missing_fields: list[str]
+    report: ReportState | None = None  # SA-72: from the first pre-analysis
 
 
 # --- SA-71: comparison with the curriculum ------------------------------------------------
@@ -164,3 +173,64 @@ class AnalysisOut(BaseModel):
     thresholds: Thresholds
     criteria: dict[str, str]  # how each criterion was used, or why it was not
     tracks: list[TrackOut]
+
+
+# --- SA-72: report and decision of the academic manager --------------------------------------
+
+ReportStatus = Literal["to_review", "validated", "refused"]
+Comment = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class CandidateBrief(BaseModel):
+    id: uuid.UUID
+    first_name: str | None
+    last_name: str | None
+    email: str | None
+
+
+class BestTrack(BaseModel):
+    track_code: str | None
+    track_name: str | None
+    rate: float  # indicative rate of the best track, in %
+
+
+class ReportRow(BaseModel):
+    request_id: uuid.UUID
+    status: ReportStatus
+    candidate: CandidateBrief
+    origin_institution: str | None
+    program: ProgramChoice
+    best_track: BestTrack | None
+    submitted_at: datetime | None
+    analysed_at: datetime
+    decided_at: datetime | None
+
+
+class DecisionOut(BaseModel):
+    status: Literal["validated", "refused"]
+    decided_at: datetime
+    decided_by: str | None  # e-mail of the manager (null if the account was removed)
+    comment: str | None
+
+
+class ReportOut(BaseModel):
+    request_id: uuid.UUID
+    status: ReportStatus
+    candidate: CandidateBrief
+    origin_institution: str | None
+    origin_program: str | None
+    program: ProgramChoice
+    submitted_at: datetime | None
+    updated_at: datetime  # last pre-analysis recorded, or the decision
+    best_track: BestTrack | None
+    courses: list[CourseOut]  # as the candidate corrected them; extracted_values: as read
+    corrected_courses: int  # subjects corrected or added by the candidate
+    analysis: AnalysisOut
+    decision: DecisionOut | None
+
+
+class DecisionIn(BaseModel):
+    """The final decision: a refusal needs a reason, a validation may carry a remark."""
+
+    status: Literal["validated", "refused"]
+    comment: Comment | None = None

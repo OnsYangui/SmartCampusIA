@@ -24,6 +24,7 @@ from app.models import (
     Candidate,
     EquivalenceCourse,
     EquivalenceFile,
+    EquivalenceReport,
     EquivalenceRequest,
     Program,
 )
@@ -175,6 +176,21 @@ def view(session: Session, request: EquivalenceRequest) -> dict[str, Any]:
         "files": files_of(session, request),
         "courses": courses_of(session, request),
         "missing_fields": missing_fields(session, request) if request.status == DRAFT else [],
+        "report": _report_state(session, request),
+    }
+
+
+def _report_state(session: Session, request: EquivalenceRequest) -> dict[str, Any] | None:
+    """SA-72: the state of the report, once a pre-analysis has recorded it."""
+    report = session.scalar(
+        select(EquivalenceReport).where(EquivalenceReport.request_id == request.id)
+    )
+    if report is None:
+        return None
+    return {
+        "status": report.status,
+        "decided_at": report.decided_at,
+        "comment": report.decision_comment,
     }
 
 
