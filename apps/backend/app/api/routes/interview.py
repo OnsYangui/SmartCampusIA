@@ -69,8 +69,8 @@ async def start_interview(
 def read_current_interview(
     application_id: uuid.UUID, session: SessionDep, principal: CandidateDep
 ) -> InterviewOut:
-    """The open interview of an application, to resume it."""
-    interview = service.open_interview(session, principal, application_id)
+    """The open interview of an application, to resume it, or else its completed one."""
+    interview = service.latest_interview(session, principal, application_id)
     if interview is None:
         raise _missing()
     return _out(session, interview)

@@ -28,6 +28,7 @@ from app.models.enums import interview_status, publication_status, question_diff
 
 class InterviewQuestion(Timestamped, Base):
     """A question the intelligent interview may ask for a programme, with its reference answer."""
+
     __tablename__ = "interview_questions"
     __table_args__ = (
         # Lets a criterion point at a question of the same programme only.
@@ -77,6 +78,7 @@ class EvaluationCriterion(Timestamped, Base):
     weight: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     status: Mapped[str] = mapped_column(publication_status, server_default="draft", index=True)
     is_active: Mapped[bool] = mapped_column(server_default=sql("true"))
+
 
 class InterviewSession(Timestamped, Base):
     """SA-79 — One run of the interactive interview of an application.

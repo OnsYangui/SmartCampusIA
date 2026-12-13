@@ -294,9 +294,42 @@ def test_the_candidate_answers_every_question_to_the_end(
         .all()
     )
     assert answers == bank[:3]
-    # No open interview left to resume.
+    # Coming back shows the completed interview, without a question.
     current = candidate.get(URL + "/current", params={"application_id": str(world["app_ines"])})
+    assert current.status_code == 200
+    assert current.json()["status"] == "completed"
+    assert current.json()["question"] is None
+
+
+def test_a_completed_interview_cannot_be_taken_again(
+    candidate: TestClient, world, bank, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = fake_agent(monkeypatch, answer=bank[:1])
+    interview = start(candidate, world["app_ines"]).json()
+    candidate.post(
+        f"{URL}/{interview['id']}/answers",
+        json={"question_id": interview["question"]["id"], "answer": "Ma réponse"},
+    )
+
+    again = start(candidate, world["app_ines"])
+
+    assert again.status_code == 409
+    assert len(calls) == 1  # the agent is not asked again
+
+
+def test_a_new_interview_can_start_after_an_abandon(
+    candidate: TestClient, world, bank, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_agent(monkeypatch, answer=bank[:2])
+    first = start(candidate, world["app_ines"]).json()
+    candidate.post(f"{URL}/{first['id']}/abandon")
+
+    current = candidate.get(URL + "/current", params={"application_id": str(world["app_ines"])})
+    second = start(candidate, world["app_ines"])
+
     assert current.status_code == 404
+    assert second.status_code == 201
+    assert second.json()["id"] != first["id"]
 
 
 def test_a_question_that_is_no_longer_current_is_refused(

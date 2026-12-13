@@ -176,6 +176,24 @@ def open_interview(
     )
 
 
+def latest_interview(
+    session: Session, principal: Principal, application_id: uuid.UUID
+) -> InterviewSession | None:
+    """The interview to show the candidate: the open one, or else the completed one.
+
+    An abandoned interview is not shown: the candidate may start a new one.
+    """
+    return session.scalar(
+        _owned(principal)
+        .where(
+            InterviewSession.application_id == application_id,
+            InterviewSession.status.in_(("in_progress", "completed")),
+        )
+        .order_by(InterviewSession.status == "completed", InterviewSession.started_at.desc())
+        .limit(1)
+    )
+
+
 async def start_interview(
     session: Session,
     settings: Settings,
@@ -190,7 +208,10 @@ async def start_interview(
     """
     if application.status not in ELIGIBLE_STATES or application.program_id is None:
         raise ConflictError("L'entretien n'est pas encore ouvert pour cette candidature")
-    if (existing := open_interview(session, principal, application.id)) is not None:
+    if (existing := latest_interview(session, principal, application.id)) is not None:
+        if existing.status == "completed":
+            # The interview is taken once per application: its answers feed the report (SA-80).
+            raise ConflictError("Vous avez déjà terminé l'entretien de cette candidature")
         return existing, False
 
     bank = list(

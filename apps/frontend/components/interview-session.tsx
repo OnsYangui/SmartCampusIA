@@ -283,7 +283,7 @@ export function InterviewSession() {
             onClick={() => {
               if (
                 window.confirm(
-                  "Arrêter l'entretien ? Vos réponses sont conservées."
+                  "Arrêter l'entretien ? Il ne pourra pas être repris : vous devrez en commencer un nouveau."
                 )
               )
                 void run(() => abandonInterview(interview.id))

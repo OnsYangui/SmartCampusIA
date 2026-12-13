@@ -113,7 +113,7 @@ export function CandidateHome() {
           </Button>
         </section>
       )}
-            {applications?.some((item) =>
+      {applications?.some((item) =>
         ["ORIENTATION_VALIDEE", "ENTRETIEN_PLANIFIE"].includes(item.status)
       ) && (
         <section

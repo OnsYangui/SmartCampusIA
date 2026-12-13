@@ -24,7 +24,10 @@ export type Interview = {
 export const MAX_ANSWER_LENGTH = 4000
 
 /** Application states from which the interview can be taken (RM-04). */
-export const INTERVIEW_READY_STATES = ["ORIENTATION_VALIDEE", "ENTRETIEN_PLANIFIE"]
+export const INTERVIEW_READY_STATES = [
+  "ORIENTATION_VALIDEE",
+  "ENTRETIEN_PLANIFIE",
+]
 
 export class InterviewError extends Error {
   status: number
