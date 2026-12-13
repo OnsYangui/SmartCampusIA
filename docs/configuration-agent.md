@@ -33,7 +33,7 @@ Les quatre sources acceptées sont `catalogue`, `admission`, `fees` et `rag_docu
 
 `enabled` représente le réglage demandé et `available` la disponibilité après contrôle de l’activation globale et des dépendances. Les tarifs et conditions utilisent le catalogue pour identifier la formation. Le registre déduit les sources d’une consultation groupée de ses arguments validés. Les permissions, quotas et confirmations SA-63 continuent de s’appliquer.
 
-Chaque tour de chat et chaque invocation du registre lisent l’état validé en base. Les recherches documentaires et leurs replis sont bloqués quand `rag_documents` est désactivé. Une réponse mixte conserve les données métier toujours autorisées et leurs citations. Les consultations déjà entamées utilisent les règles vérifiées à leur lancement.
+Chaque tour de chat et chaque invocation du registre lisent l’état validé en base. Le chat relit aussi cet état avant de lancer une recherche documentaire ou un repli documentaire, y compris après un appel catalogue. Une réponse mixte conserve les résultats métier déjà obtenus et leurs citations si la recherche documentaire est bloquée. Une recherche déjà entamée peut se terminer.
 
 ## Persistance et Dashboard
 
