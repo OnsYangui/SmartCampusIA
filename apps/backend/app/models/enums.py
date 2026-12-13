@@ -16,6 +16,9 @@ publication_status = _enum("publication_status", "draft", "published", "archived
 # SA-78: difficulty of an interview question
 question_difficulty = _enum("question_difficulty", "easy", "medium", "hard")
 
+# SA-79: lifecycle of an interactive interview
+interview_status = _enum("interview_status", "in_progress", "completed", "abandoned")
+
 # SA-13 — states keep the SA-3 names
 user_role = _enum("user_role", "candidate", "academic_manager", "interview_manager", "admin")
 candidate_status = _enum("candidate_status", "VISITEUR", "EN_PROFILAGE", "ORIENTE", "ABANDONNE")
@@ -72,4 +75,5 @@ ALL_ENUMS = [
     sync_trigger,
     sync_status,
     question_difficulty,
+    interview_status,
 ]
