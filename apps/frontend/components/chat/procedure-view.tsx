@@ -4,6 +4,7 @@ import { Check } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { type ChatMessage, useChat } from "@/components/chat/chat-provider"
+import { useI18n } from "@/components/i18n-provider"
 import { cn } from "@/lib/utils"
 
 // SA-76 — the agent writes what it noted and the free slots in its message too; the chat shows
@@ -31,6 +32,8 @@ export function ProcedureView({
   latest: boolean
 }) {
   const { send, pending } = useChat()
+  const { t: all } = useI18n()
+  const t = all.chat.procedure
   const reduceMotion = useReducedMotion()
   const procedure = message.procedure
   if (!procedure) return null
@@ -43,7 +46,7 @@ export function ProcedureView({
       <div className="mt-3 grid gap-2.5 rounded-xl border border-border bg-muted/40 p-3.5 text-start">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Préinscription · informations
+            {t.progressTitle}
           </span>
           <span className="text-sm font-semibold text-primary tabular-nums">
             {procedure.done.length} / {total}
@@ -54,7 +57,7 @@ export function ProcedureView({
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={procedure.done.length}
-          aria-label="Informations de préinscription"
+          aria-label={t.progressLabel}
           className="h-1.5 overflow-hidden rounded-full bg-border/70"
         >
           <motion.div
@@ -112,7 +115,7 @@ export function ProcedureView({
                 type="button"
                 disabled={!latest || pending}
                 onClick={() => void send(String(slot.number))}
-                aria-label={`Créneau ${slot.number} : ${day}, ${slot.start} à ${slot.end}`}
+                aria-label={t.slotLabel(slot.number, day, slot.start, slot.end)}
                 className="flex min-h-12 min-w-26 flex-col items-start justify-center rounded-xl border border-border bg-background px-3.5 py-1.5 text-sm transition-[transform,box-shadow,background-color,border-color] hover:-translate-y-px hover:border-primary/50 hover:shadow-[0_8px_18px_-10px_rgb(10_35_66/45%)] focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
               >
                 <span className="font-semibold tabular-nums">
@@ -129,9 +132,7 @@ export function ProcedureView({
         </div>
       ))}
       {latest && (
-        <span className="text-xs text-muted-foreground">
-          Clique sur un créneau, ou réponds avec son numéro.
-        </span>
+        <span className="text-xs text-muted-foreground">{t.slotsHint}</span>
       )}
     </div>
   )

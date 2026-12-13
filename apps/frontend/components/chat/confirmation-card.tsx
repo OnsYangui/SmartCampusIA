@@ -14,41 +14,12 @@ import { motion, useReducedMotion } from "motion/react"
 import { useEffect, useState } from "react"
 
 import { type ChatMessage, useChat } from "@/components/chat/chat-provider"
+import { useI18n } from "@/components/i18n-provider"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-// SA-76 — the agent's procedures are guided in French, like the summary it writes.
-const TEXT = {
-  consent:
-    "Rien n'est enregistré avant ton clic. En confirmant, tu acceptes le traitement de tes données pour ta candidature.",
-  edit: "Modifier",
-  cancel: "Annuler",
-  otherSlot: "Choisir un autre créneau",
-  failed: "L'envoi n'a pas abouti. Réessaie dans un instant.",
-  expired:
-    "Cette confirmation n'est plus valable. Réécris ta demande pour afficher un nouveau récapitulatif.",
-  cancelled: "Annulé : rien n'a été enregistré.",
-}
-const NEXT_STEPS = [
-  "Préinscrit",
-  "Étude du dossier",
-  "Orientation",
-  "Entretien",
-]
-const MONTHS = [
-  "Janv.",
-  "Févr.",
-  "Mars",
-  "Avr.",
-  "Mai",
-  "Juin",
-  "Juil.",
-  "Août",
-  "Sept.",
-  "Oct.",
-  "Nov.",
-  "Déc.",
-]
+// SA-76 — interview dates are shown in the institution's time zone, as the agent writes them.
+const ZONE = "Africa/Tunis"
 
 /** Seconds left before the confirmation expires, updated every second. */
 function useSecondsLeft(expiresAt: string | undefined, running: boolean) {
@@ -71,6 +42,8 @@ export function ConfirmationCard({
   index: number
 }) {
   const { answerConfirmation, pending, setDraft } = useChat()
+  const { locale, t: all } = useI18n()
+  const t = all.chat.procedure
   const reduceMotion = useReducedMotion()
   const [busy, setBusy] = useState<"accept" | "refuse" | null>(null)
   const [failed, setFailed] = useState(false)
@@ -125,14 +98,14 @@ export function ConfirmationCard({
         {open ? (
           <span
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-ochre/45 bg-ochre/15 px-2.5 py-1 text-xs font-semibold text-ochre tabular-nums"
-            aria-label={`Valable encore ${Math.ceil(left / 60)} minutes`}
+            aria-label={t.validFor(Math.ceil(left / 60))}
           >
             <Clock3 className="size-3.5" aria-hidden="true" />
             {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
           </span>
         ) : shownResolution === "confirmed" ? (
           <span className="shrink-0 rounded-full bg-emerald-400 px-2.5 py-1 text-xs font-semibold text-deep">
-            {booking ? "Réservé" : "Envoyée"}
+            {booking ? t.bookedBadge : t.sentBadge}
           </span>
         ) : null}
       </header>
@@ -141,13 +114,22 @@ export function ConfirmationCard({
         <div className="flex items-center gap-4 border-b border-muted px-5 py-4">
           <div className="w-19 shrink-0 overflow-hidden rounded-xl border border-border text-center">
             <div className="bg-ochre py-1 text-xs font-semibold tracking-wide text-deep uppercase">
-              {MONTHS[date.getMonth()]}
+              {date.toLocaleDateString(locale, {
+                month: "short",
+                timeZone: ZONE,
+              })}
             </div>
             <div className="font-heading text-3xl font-semibold">
-              {slot.day.split(" ")[1]}
+              {date.toLocaleDateString(locale, {
+                day: "numeric",
+                timeZone: ZONE,
+              })}
             </div>
-            <div className="pb-1.5 text-xs text-muted-foreground">
-              {slot.day.split(" ")[0]}
+            <div className="pb-1.5 text-xs text-muted-foreground capitalize">
+              {date.toLocaleDateString(locale, {
+                weekday: "long",
+                timeZone: ZONE,
+              })}
             </div>
           </div>
           <div className="grid gap-1 text-sm">
@@ -179,11 +161,11 @@ export function ConfirmationCard({
                   <button
                     type="button"
                     onClick={() => setDraft(`${lines[0].label} : `)}
-                    aria-label={`${TEXT.edit} ${group}`}
+                    aria-label={t.editGroup(group)}
                     className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
                   >
                     <PencilLine className="size-3.5" aria-hidden="true" />
-                    {TEXT.edit}
+                    {t.edit}
                   </button>
                 )}
               </div>
@@ -210,7 +192,7 @@ export function ConfirmationCard({
                 className="mt-0.5 size-4 shrink-0 text-primary"
                 aria-hidden="true"
               />
-              {TEXT.consent}
+              {t.consent}
             </p>
           )}
           <div className="flex flex-wrap gap-2.5">
@@ -229,11 +211,11 @@ export function ConfirmationCard({
               )}
               {busy === "accept"
                 ? booking
-                  ? "Réservation…"
-                  : "Envoi en cours…"
+                  ? t.booking
+                  : t.sending
                 : booking
-                  ? "Confirmer ce créneau"
-                  : "Confirmer et envoyer"}
+                  ? t.confirmSlot
+                  : t.confirmSend}
             </Button>
             <Button
               type="button"
@@ -242,12 +224,12 @@ export function ConfirmationCard({
               disabled={busy !== null || pending}
               className="min-h-11 px-5"
             >
-              {booking ? TEXT.otherSlot : TEXT.cancel}
+              {booking ? t.otherSlot : t.cancel}
             </Button>
           </div>
           {failed && (
             <p role="alert" className="text-xs text-destructive">
-              {TEXT.failed}
+              {t.failed}
             </p>
           )}
         </div>
@@ -264,21 +246,19 @@ export function ConfirmationCard({
             </motion.span>
             <div>
               <p className="font-semibold">
-                {booking ? "Entretien confirmé" : "Préinscription envoyée"}
+                {booking ? t.bookedTitle : t.sentTitle}
               </p>
               <p className="text-sm text-muted-foreground">
-                {booking
-                  ? "Le créneau est bloqué pour toi. Statut : entretien planifié."
-                  : "Statut : préinscrit."}
+                {booking ? t.bookedText : t.sentText}
               </p>
             </div>
           </div>
           {!booking && (
             <ol
-              aria-label="Suite de ta candidature"
+              aria-label={t.nextStepsLabel}
               className="grid grid-cols-4 gap-2"
             >
-              {NEXT_STEPS.map((step, position) => (
+              {t.nextSteps.map((step, position) => (
                 <li key={step} className="grid gap-1.5">
                   <span
                     className={cn(
@@ -311,7 +291,7 @@ export function ConfirmationCard({
               : "text-muted-foreground"
           )}
         >
-          {shownResolution === "expired" ? TEXT.expired : TEXT.cancelled}
+          {shownResolution === "expired" ? t.expired : t.cancelled}
         </p>
       )}
     </motion.section>
