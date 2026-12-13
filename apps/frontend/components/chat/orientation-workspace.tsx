@@ -68,31 +68,33 @@ export function OrientationWorkspace({
       </AnimatePresence>
 
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="relative shrink-0 overflow-hidden border-b border-border/70 bg-card/75 px-4 py-5 backdrop-blur sm:px-10 sm:py-7">
+        <header className="relative shrink-0 overflow-hidden border-b border-border/70 bg-card/75 px-4 py-3 backdrop-blur sm:px-10 sm:py-3.5">
           <div
             className="absolute inset-y-0 end-0 hidden w-[30rem] bg-[url('/brand/campus-nau.webp')] bg-cover bg-center opacity-[.13] mix-blend-multiply md:block dark:mix-blend-screen"
             aria-hidden="true"
           />
-          <div className="relative flex max-w-3xl items-start gap-3">
+          <div className="relative flex max-w-3xl items-center gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="mt-1 grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-primary focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none lg:hidden"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-background text-primary focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none lg:hidden"
             >
               <Menu className="size-5" aria-hidden="true" />
               <span className="sr-only">{t.chat.openMenu}</span>
             </button>
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ochre/20 text-deep shadow-sm">
-              <Sparkles className="size-6" aria-hidden="true" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ochre/20 text-deep shadow-sm">
+              <Sparkles className="size-5" aria-hidden="true" />
             </span>
-            <div>
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-deep sm:text-4xl dark:text-foreground">
+            <div className="min-w-0 border-s-2 border-ochre ps-3">
+              <h1 className="font-heading text-xl font-bold tracking-tight text-deep sm:text-2xl dark:text-foreground">
                 {title}
               </h1>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+              <p
+                title={description}
+                className="max-w-2xl truncate text-xs leading-5 text-muted-foreground sm:text-sm"
+              >
                 {description}
               </p>
-              <span className="mt-4 block h-1.5 w-18 rounded-full bg-ochre" />
             </div>
           </div>
         </header>
