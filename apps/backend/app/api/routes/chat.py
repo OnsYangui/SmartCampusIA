@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.configuration import ConfigurationUnavailable
 from app.agents.policy import (
     Actor,
     ConfirmationExpired,
@@ -116,6 +117,12 @@ def _response(result: GroundedAnswer, settings: Settings) -> ChatResponse:
 
 # Answer to each failure of the model: HTTP status, message, trace code, headers.
 FAILURES: dict[type[Exception], tuple[int, str, str, dict[str, str]]] = {
+    ConfigurationUnavailable: (
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "Configuration de l’assistant indisponible.",
+        "agent_config_error",
+        {},
+    ),
     ToolPermissionDenied: (403, "Action non autorisée.", "tool_forbidden", {}),
     ToolRateLimited: (
         429,
@@ -276,7 +283,8 @@ async def chat(
         result = await answer(db, settings, embed, request.message, history, summary, actor=actor)
     except tuple(FAILURES) as exc:
         code, detail, error, headers = FAILURES[type(exc)]
-        await run_in_threadpool(_failed, db, settings, request.message, error)
+        if not isinstance(exc, ConfigurationUnavailable):
+            await run_in_threadpool(_failed, db, settings, request.message, error)
         raise HTTPException(code, detail, headers=headers) from exc
     return await run_in_threadpool(
         _record, db, settings, visitor, conversation, result, request.message
@@ -325,7 +333,8 @@ async def stream_message(
                 result = task.result()
             except tuple(FAILURES) as exc:
                 code, detail, error, headers = FAILURES[type(exc)]
-                await run_in_threadpool(_failed, db, settings, payload.message, error)
+                if not isinstance(exc, ConfigurationUnavailable):
+                    await run_in_threadpool(_failed, db, settings, payload.message, error)
                 payload_error = {"status": code, "message": detail}
                 if isinstance(exc, ToolRateLimited):
                     payload_error["retry_after"] = int(headers["Retry-After"])
