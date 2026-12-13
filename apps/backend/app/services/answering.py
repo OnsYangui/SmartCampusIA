@@ -25,7 +25,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from app.agents import configuration
+from app.agents import configuration, enrollment
 from app.agents.orientation_profile import extract_profile, lacks_requested_value, wants_orientation
 from app.agents.policy import VISITOR, Actor
 from app.agents.registry import (
@@ -50,11 +50,12 @@ from app.agents.tools.discrepancies import contradictory_documents
 from app.agents.tools.orientation import OrientationResult
 from app.agents.tools.programs import CatalogueResult
 from app.core.config import Settings
+from app.core.security import Principal
 from app.models import Institution
 from app.models.documents import Document, DocumentFragment, student_visible
 from app.schemas.agent_config import AgentState
 from app.schemas.catalog import ProgramType
-from app.schemas.chat import ChatTurn
+from app.schemas.chat import ChatConfirmation, ChatProcedure, ChatTurn, SummaryLine
 from app.services import knowledge, verification
 from app.services.chat import SYSTEM_PROMPT, reply, room_for_history, stream_reply
 from app.services.embeddings import EmbeddingError, EmbeddingUnavailableError
@@ -227,6 +228,8 @@ class GroundedAnswer:
     language: str = "fr"
     retrieval_ms: int = 0
     generation_ms: int = 0
+    confirmation: ChatConfirmation | None = None  # SA-76: an action to confirm
+    procedure: ChatProcedure | None = None  # SA-76: progress of a guided procedure
 
 
 def language_of(text: str) -> str:
@@ -1071,6 +1074,49 @@ def _orientation_answer(lookup: OrientationResult, language: str) -> GroundedAns
     return renumbered(result)
 
 
+async def _procedure(
+    session: Session,
+    actor: Actor,
+    account: Principal | None,
+    question: str,
+    history: Sequence[ChatTurn],
+    kind: str,
+    language: str,
+) -> GroundedAnswer:
+    """SA-76 — pre-registration or interview booking, guided step by step by the Backend."""
+    try:
+        turn = await run_in_threadpool(
+            enrollment.reply, session, actor, account, question, history, kind
+        )
+    except ToolUnavailable:
+        return GroundedAnswer(
+            "no_evidence",
+            "Cette démarche n’est pas disponible dans l’assistant pour le moment.",
+            guard="tool_unavailable",
+            language=language,
+        )
+    procedure = ChatProcedure.model_validate(turn.procedure) if turn.procedure else None
+    if turn.confirmation is None:
+        return GroundedAnswer("clarification", turn.message, language=language, procedure=procedure)
+    preview = turn.confirmation
+    return GroundedAnswer(
+        "smalltalk",
+        turn.message,
+        language=language,
+        procedure=procedure,
+        confirmation=ChatConfirmation(
+            id=preview.id,
+            tool=turn.tool,
+            action=preview.action,
+            summary=[SummaryLine.model_validate(line) for line in turn.summary],
+            subtitle=turn.subtitle,
+            slot=turn.slot,
+            arguments=preview.parameters,
+            expires_at=preview.expires_at,
+        ),
+    )
+
+
 async def answer(
     session: Session,
     settings: Settings,
@@ -1081,8 +1127,12 @@ async def answer(
     emit: Emit | None = None,
     *,
     actor: Actor | None = None,
+    account: Principal | None = None,
 ) -> GroundedAnswer:
-    """With `emit`, progress is reported; the answer itself is only returned once checked."""
+    """With `emit`, progress is reported; the answer itself is only returned once checked.
+
+    `account`: the signed-in candidate who owns the conversation, for the procedures (SA-76).
+    """
 
     async def stage(name: str) -> None:
         if emit:
@@ -1113,6 +1163,8 @@ async def answer(
         return GroundedAnswer(
             "no_evidence", NO_EVIDENCE[language], guard="injection", language=language
         )
+    if session is not None and actor is not None and (kind := enrollment.flow(question, history)):
+        return await _procedure(session, actor, account, question, history, kind, language)
     intent = intent_of(question)
     if intent in SMALL_TALK:
         return GroundedAnswer("smalltalk", SMALL_TALK[intent][language], language=language)
