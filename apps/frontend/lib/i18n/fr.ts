@@ -143,7 +143,7 @@ export const fr = {
   },
   programs: {
     title: "Les formations",
-    text: "Les conditions affichées sont celles publiées par chaque école. Les frais de scolarité ne figurent pas au catalogue : consultez la page officielle de chaque école.",
+    text: "Les conditions et les frais affichés sont ceux publiés par chaque école. Ouvrez la fiche d'une formation pour voir son programme, ses prérequis, ses frais de scolarité et ses modalités de paiement.",
     search: "Rechercher une formation",
     searchPlaceholder: "Informatique, gestion, ingénieur…",
     institution: "Établissement",
@@ -167,7 +167,38 @@ export const fr = {
     verified: (date: string) => `vérifiée le ${date}`,
     unavailable:
       "Le catalogue est momentanément indisponible. Consultez les sites officiels de l'IIT et de l'ISB, ou réessayez dans quelques minutes.",
+    sheet: "Voir la fiche, le programme et les tarifs",
     publishedIn: "",
+  },
+  programSheet: {
+    back: "Toutes les formations",
+    catalogueTitle: "Catalogue des formations",
+    catalogueText:
+      "Les formations publiées par les établissements du Groupe NAU : programme, conditions d'admission, frais de scolarité et modalités de paiement.",
+    nav: "Sections de la fiche",
+    overview: "Présentation",
+    careers: "Débouchés professionnels",
+    programme: "Programme",
+    specialties: "Spécialités",
+    subjects: "Matières",
+    year: (count: number) => (count === 1 ? "1re année" : `${count}e année`),
+    semester: (count: number) => `Semestre ${count}`,
+    credits: (value: string) => `${value} crédits`,
+    noSubjects: "Le programme détaillé n'est pas encore publié.",
+    admission: "Admission et prérequis",
+    pathways: "Poursuite d'études",
+    fees: "Frais de scolarité et modalités de paiement",
+    feeYear: (year: string) => `Année universitaire ${year}`,
+    paymentTerms: "Modalités de paiement",
+    noFees:
+      "Les frais de scolarité de cette formation ne sont pas encore publiés. Contactez l'établissement ou posez la question à l'assistant.",
+    feesNote:
+      "Montants publiés par l'établissement : ils peuvent évoluer d'une année à l'autre.",
+    apply: "Se préinscrire",
+    askAssistant: "Poser une question à l'assistant",
+    checkEligibility: "Vérifier mon admissibilité",
+    unavailable:
+      "Cette fiche est momentanément indisponible. Réessayez dans quelques minutes.",
   },
   programTypes: {
     prepa: "Cycle préparatoire",
@@ -246,6 +277,10 @@ export const fr = {
     averageInvalid: "Saisissez une moyenne entre 0 et 20.",
     diploma: "Diplôme obtenu après le bac",
     diplomaPlaceholder: "Ex. : licence en informatique de gestion",
+    goalLabel: "Votre objectif (facultatif)",
+    goalPlaceholder:
+      "Ex. : devenir ingénieur logiciel, travailler dans la finance…",
+    whyGoal: (goal: string) => `Votre objectif : ${goal}`,
     interestsTitle: "Qu'est-ce qui vous intéresse ?",
     interestsText: "Choisissez un ou plusieurs domaines.",
     interests: {
@@ -312,6 +347,17 @@ export const fr = {
     nextChat: "Discuter de ces résultats avec l'assistant",
     nextSource: "Lire les conditions officielles",
     nextSchool: "Contacter l'établissement",
+    missingTitle: "Informations à compléter",
+    missingText: "Plus votre profil est précis, plus la recommandation l'est.",
+    complete: "Compléter",
+    missing: {
+      average:
+        "Votre moyenne du bac n'est pas renseignée : l'éligibilité ne peut pas être vérifiée.",
+      diploma: "Précisez votre diplôme pour affiner la recommandation.",
+      goal: "Indiquez votre objectif professionnel.",
+      prerequisites:
+        "Certaines conditions (prérequis) sont à vérifier auprès de l'établissement.",
+    },
     chatHint:
       "Votre profil et ces résultats sont joints à votre message ; vous pouvez le modifier avant de l'envoyer.",
   },
@@ -419,6 +465,50 @@ export const fr = {
     writing: "Rédaction de la réponse…",
     verifying: "Vérification des sources en cours",
     noSource: "Aucune source officielle",
+    clarification: "Précision demandée",
+    retry: "Réessayer",
+    profileReply: {
+      title: "Répondez en un clic",
+      bac: (section: string) => `J'ai un bac ${section}.`,
+      interest: (label: string) => `Ce qui m'intéresse : ${label}.`,
+      guided: "Remplir le parcours d'orientation guidé",
+    },
+    account: {
+      title: "Retrouvez cette conversation",
+      text: "Connectez-vous ou créez un compte pour associer cette conversation à votre profil et poursuivre votre parcours.",
+      open: "Se connecter ou créer un compte",
+      close: "Plus tard",
+      register: "Créer un compte",
+      login: "Se connecter",
+      email: "Adresse e-mail",
+      password: "Mot de passe",
+      passwordHint: "8 caractères minimum pour un nouveau compte.",
+      consent:
+        "J'accepte que cette conversation soit associée à mon profil candidat.",
+      privacy: "Vos données",
+      submitRegister: "Créer mon compte et associer",
+      submitLogin: "Me connecter et associer",
+      submitLink: "Associer cette conversation",
+      pending: "Un instant…",
+      signedIn:
+        "Vous êtes connecté. Voulez-vous associer cette conversation à votre profil ?",
+      linked: "Conversation associée à votre profil. Vous pouvez poursuivre.",
+      errors: {
+        fields:
+          "Saisissez une adresse e-mail valide et un mot de passe (8 caractères minimum pour un nouveau compte).",
+        consent: "Votre accord est nécessaire pour associer la conversation.",
+        exists:
+          "Un compte existe déjà avec cette adresse e-mail. Connectez-vous.",
+        invalid: "Adresse e-mail ou mot de passe incorrect.",
+        rate: "Trop de tentatives. Patientez une minute.",
+        server: "Le service ne répond pas. Réessayez dans un instant.",
+        notCandidate:
+          "Ce compte n'est pas un compte candidat : il ne peut pas être associé à une conversation.",
+        expired:
+          "La conversation a expiré et ne peut plus être associée. Posez votre question à nouveau.",
+        link: "Votre compte est prêt, mais l'association a échoué. Réessayez.",
+      },
+    },
     pageText:
       "Les réponses s'appuient sur les documents officiels de l'IIT et de l'ISB. Vérifiez les admissions et les frais auprès de l'établissement avant toute démarche.",
     errors: {

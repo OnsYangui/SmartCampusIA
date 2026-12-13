@@ -47,6 +47,7 @@ type Profile = {
   diploma: string
   interests: Interest[]
   school: string | null
+  goal: string
 }
 
 // Entry level of each programme type, from the published prerequisites: the preparatory cycle
@@ -93,6 +94,8 @@ type Result =
   | { kind: "error" }
   | { kind: "no_average" }
 type Verdict = keyof Messages["wizard"]["status"]
+// Something the visitor can still add (SA-87); `step` is the panel that collects it.
+type Gap = { key: keyof Messages["wizard"]["missing"]; step: number | null }
 
 /** The label shown for a check: the backend decides, this only names its answer. */
 function verdict(check: Result): Verdict {
@@ -317,6 +320,15 @@ function ResultCard({
                 {t.whySchool}
               </li>
             )}
+            {profile.goal.trim() && (
+              <li className="flex gap-2">
+                <Check
+                  className="mt-0.5 size-4 shrink-0 text-ochre"
+                  aria-hidden="true"
+                />
+                {t.whyGoal(profile.goal.trim())}
+              </li>
+            )}
           </ul>
         </section>
 
@@ -432,6 +444,7 @@ function contextMessage(
       `- Intérêts : ${profile.interests.map((i) => t.interests[i]).join(", ")}`
     )
   lines.push(`- Établissement souhaité : ${profile.school ?? t.anySchool}`)
+  if (profile.goal.trim()) lines.push(`- Objectif : ${profile.goal.trim()}`)
   if (results.length) {
     lines.push("Formations proposées et conditions publiées :")
     for (const { program } of results) {
@@ -452,6 +465,7 @@ const EMPTY: Profile = {
   diploma: "",
   interests: [],
   school: null,
+  goal: "",
 }
 
 export function OrientationWizard({
@@ -522,6 +536,24 @@ export function OrientationWizard({
     setChecks(Object.fromEntries(entries))
     setLoading(false)
   }
+
+  // What the visitor could still add to sharpen the recommendation.
+  const needsPrerequisites = results.some(({ program }) => {
+    const check = checks[program.id]
+    return (
+      check?.kind === "answer" &&
+      check.eligibility.unverified_criteria.includes("prerequisites")
+    )
+  })
+  const candidates: (Gap | null)[] = [
+    profile.averageUnknown ? { key: "average", step: 1 } : null,
+    profile.level !== "bac" && !profile.diploma.trim()
+      ? { key: "diploma", step: 1 }
+      : null,
+    !profile.goal.trim() ? { key: "goal", step: 2 } : null,
+    needsPrerequisites ? { key: "prerequisites", step: null } : null,
+  ]
+  const gaps = candidates.filter((gap): gap is Gap => gap !== null)
 
   const panels = [
     <fieldset key="level" className="flex flex-col gap-4">
@@ -648,6 +680,19 @@ export function OrientationWizard({
           />
         ))}
       </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="wizard-goal" className="text-sm font-medium">
+          {t.goalLabel}
+        </label>
+        <input
+          id="wizard-goal"
+          value={profile.goal}
+          maxLength={300}
+          onChange={(event) => update({ goal: event.target.value })}
+          placeholder={t.goalPlaceholder}
+          className={FIELD}
+        />
+      </div>
     </fieldset>,
 
     <fieldset key="school" className="flex flex-col gap-4">
@@ -721,6 +766,42 @@ export function OrientationWizard({
           </ul>
         )}
       </div>
+      {!loading && gaps.length > 0 && (
+        <section
+          aria-labelledby="wizard-missing"
+          className="rounded-2xl border border-ochre/40 bg-ochre/8 p-5 sm:p-6"
+        >
+          <h4 id="wizard-missing" className="font-heading font-semibold">
+            {t.missingTitle}
+          </h4>
+          <p className="mt-1 text-sm text-muted-foreground">{t.missingText}</p>
+          <ul className="mt-4 flex flex-col gap-3">
+            {gaps.map((gap) => (
+              <li
+                key={gap.key}
+                className="flex flex-wrap items-center justify-between gap-3 text-sm"
+              >
+                <span className="flex min-w-0 flex-1 basis-64 gap-2">
+                  <CircleHelp
+                    className="mt-0.5 size-4 shrink-0 text-ochre"
+                    aria-hidden="true"
+                  />
+                  {t.missing[gap.key]}
+                </span>
+                {gap.step !== null && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => go(gap.step ?? 0)}
+                  >
+                    {t.complete}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!loading && (
         <div className="flex flex-col gap-3 rounded-2xl bg-deep p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>

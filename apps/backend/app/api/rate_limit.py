@@ -13,7 +13,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 
-from app.api.visitor import VisitorDep
+from app.api.visitor import ChatOwnerDep
 from app.core.config import Settings, get_settings
 from app.schemas.auth import LoginIn
 
@@ -78,7 +78,7 @@ def limit_sessions(request: Request, settings: SettingsDep) -> None:
     )
 
 
-def limit_chat(request: Request, settings: SettingsDep, visitor: VisitorDep) -> None:
+def limit_chat(request: Request, settings: SettingsDep, visitor: ChatOwnerDep) -> None:
     _enforce(
         [
             (f"chat:session:{visitor.id}", settings.rate_limit_chat_per_session),
@@ -96,3 +96,8 @@ def limit_login(request: Request, payload: LoginIn, settings: SettingsDep) -> No
             (f"login:account:{payload.email.lower()}", settings.rate_limit_login_per_account),
         ]
     )
+
+
+def limit_register(request: Request, settings: SettingsDep) -> None:
+    """SA-84 — account creation: counted per address, with the same ceiling as a login."""
+    _enforce([(f"register:ip:{_address(request)}", settings.rate_limit_login_per_ip)])
