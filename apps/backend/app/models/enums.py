@@ -13,6 +13,9 @@ campaign_status = _enum("campaign_status", "draft", "open", "closed")
 # SA-21: only published, currently valid fees and admission conditions reach candidates.
 publication_status = _enum("publication_status", "draft", "published", "archived")
 
+# SA-78: difficulty of an interview question
+question_difficulty = _enum("question_difficulty", "easy", "medium", "hard")
+
 # SA-13 — states keep the SA-3 names
 user_role = _enum("user_role", "candidate", "academic_manager", "interview_manager", "admin")
 candidate_status = _enum("candidate_status", "VISITEUR", "EN_PROFILAGE", "ORIENTE", "ABANDONNE")
@@ -68,4 +71,5 @@ ALL_ENUMS = [
     document_status,
     sync_trigger,
     sync_status,
+    question_difficulty,
 ]
