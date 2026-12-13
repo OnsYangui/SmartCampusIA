@@ -48,6 +48,7 @@ def consult_program(session: Session, args: ConsultationArguments) -> CatalogueR
         evidence=passages[0] if passages else None,
         additional=tuple(passages[1:]),
         missing=tuple(missing),
+        admission_missing_reason=admission.admission_missing_reason if admission else None,
         fees=fees.fees if fees else (),
         admission_average=admission.admission_average if admission else None,
         conflicts=fees.conflicts if fees else (),

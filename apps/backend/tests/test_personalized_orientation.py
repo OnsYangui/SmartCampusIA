@@ -322,7 +322,7 @@ def test_orientation_respects_permission_quota_and_schema(orientation):
 
 @pytest.mark.parametrize("question", [message(), message(without="Domaine")])
 def test_orientation_has_the_same_result_in_json_and_sse(orientation, monkeypatch, question):
-    api = client(monkeypatch, orientation.db)
+    api = client(monkeypatch, orientation.db, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
     json_response = api.post(
         "/chat", json={"conversation_id": str(conversation), "message": question}

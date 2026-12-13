@@ -174,15 +174,19 @@ NO_EVIDENCE = {
 _ADMISSION_MESSAGES = {
     "fr": (
         "Cette formation est introuvable dans le catalogue publié.",
-        "Les conditions d’admission de cette formation ne sont pas publiées ou disponibles.",
+        "Les conditions d’admission de cette formation ne sont pas publiées.",
+        "Les conditions d’admission sont publiées, "
+        "mais aucune information exploitable n’est renseignée.",
     ),
     "en": (
         "This programme was not found in the published catalogue.",
-        "Published admission requirements for this programme are unavailable.",
+        "The admission requirements for this programme have not been published.",
+        "The admission requirements are published, but contain no usable information.",
     ),
     "ar": (
         "لم أجد هذا الاختصاص في الدليل المنشور.",
-        "شروط القبول المنشورة لهذا الاختصاص غير متاحة.",
+        "شروط القبول لهذا الاختصاص غير منشورة.",
+        "شروط القبول منشورة لكن لا تتضمن معلومات قابلة للاستخدام.",
     ),
 }
 
@@ -993,9 +997,13 @@ def _catalogue_details(
         answer = _with_catalogue(answer, evidence)
     if lookup.missing or lookup.truncated or lookup.conflicts or document_conflicts:
         notes = []
-        if "admission" in lookup.missing:
+        if lookup.admission_missing_reason:
+            _, not_published, no_data = _ADMISSION_MESSAGES.get(
+                "ar" if answer.language == "derja" else answer.language,
+                _ADMISSION_MESSAGES["fr"],
+            )
             notes.append(
-                "Les conditions d’admission de cette formation ne sont pas publiées ou disponibles."
+                not_published if lookup.admission_missing_reason == "not_published" else no_data
             )
         if "fees" in lookup.missing:
             notes.append(
@@ -1156,7 +1164,7 @@ async def answer(
     document_program = None
     tool_result = None
     document_conflicts = []
-    not_found, _ = _ADMISSION_MESSAGES.get(
+    not_found, _, _ = _ADMISSION_MESSAGES.get(
         "ar" if language == "derja" else language, _ADMISSION_MESSAGES["fr"]
     )
     if session is not None and tool_request is None and asked != question:
@@ -1200,7 +1208,9 @@ async def answer(
                         "no_evidence",
                         "",
                         language=language,
-                        guard="unavailable" if tool_result.status == "unavailable" else None,
+                        guard=(tool_result.admission_missing_reason or "unavailable")
+                        if tool_result.status == "unavailable"
+                        else None,
                     ),
                     tool_result,
                 )

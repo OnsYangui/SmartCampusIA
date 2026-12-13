@@ -275,7 +275,7 @@ def test_json_and_sse_agree_on_security_failure(monkeypatch, failure, status):
     calls = Mock(side_effect=failure)
     monkeypatch.setattr(registry.TurnTools, "_prepare", calls)
     monkeypatch.setattr(chat, "_failed", Mock())
-    api = client(monkeypatch, Mock())
+    api = client(monkeypatch, Mock(), owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
     response = api.post("/chat", json={"conversation_id": str(conversation), "message": QUESTION})
     stream = api.post(f"/sessions/{conversation}/messages", json={"message": QUESTION})
