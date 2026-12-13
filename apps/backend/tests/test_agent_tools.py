@@ -16,6 +16,7 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.agents import registry
+from app.agents.policy import Actor, ToolRateLimited
 from app.agents.routing import admission_request
 from app.api import visitor
 from app.api.routes import chat
@@ -34,6 +35,16 @@ ARGUMENTS = {"program_query": "Licence en informatique"}
 @pytest.fixture(scope="session")
 def migrated_database():
     """These tests replace the database boundary; no fixture upgrades the schema."""
+
+
+@pytest.fixture(autouse=True)
+def stub_audit_log(monkeypatch):
+    monkeypatch.setattr(registry, "ActionLog", Mock())
+
+
+def visitor_actor():
+    owner = uuid4()
+    return Actor(uuid4(), owner, owner)
 
 
 @pytest.fixture
@@ -67,7 +78,9 @@ def settings():
 
 
 def answer(session, question, history=()):
-    return asyncio.run(answering.answer(session, settings(), None, question, history))
+    return asyncio.run(
+        answering.answer(session, settings(), None, question, history, actor=visitor_actor())
+    )
 
 
 def stub_pipeline(monkeypatch, text, passages=()):
@@ -121,7 +134,15 @@ def client(monkeypatch, session, *, owner=None, open_conversation=True):
 
     monkeypatch.setattr(visitor, "find_active_visitor", find_owner)
     if open_conversation:
-        monkeypatch.setattr(chat, "_open", lambda *_: (None, [], None))
+        monkeypatch.setattr(
+            chat,
+            "_open",
+            lambda _db, _settings, candidate, conversation_id, _message: (
+                SimpleNamespace(id=conversation_id, candidate_id=candidate.id),
+                [],
+                None,
+            ),
+        )
     monkeypatch.setattr(
         chat,
         "_record",
@@ -402,8 +423,8 @@ def test_chat_routes_scope_conversation_to_owner(local_catalogue, monkeypatch, o
 
 def test_call_budget_is_consumed_after_one_tool_call(local_catalogue):
     session, _ = local_catalogue
-    runner = registry.TurnTools(session)
+    runner = registry.TurnTools(session, visitor_actor())
     assert runner.execute(registry.ADMISSION_TOOL, ARGUMENTS).status == "verified"
-    with pytest.raises(registry.ToolUnavailable):
+    with pytest.raises(ToolRateLimited):
         runner.execute(registry.ADMISSION_TOOL, ARGUMENTS)
     session.scalars.assert_called_once()

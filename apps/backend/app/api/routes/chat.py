@@ -12,6 +12,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.policy import (
+    Actor,
+    ConfirmationExpired,
+    ConfirmationInvalid,
+    ConfirmationRequired,
+    ConfirmationReused,
+    ToolPermissionDenied,
+    ToolRateLimited,
+)
 from app.agents.registry import ToolExecutionError
 from app.api.rate_limit import limit_chat
 from app.api.routes.sources import document_link
@@ -107,6 +116,22 @@ def _response(result: GroundedAnswer, settings: Settings) -> ChatResponse:
 
 # Answer to each failure of the model: HTTP status, message, trace code, headers.
 FAILURES: dict[type[Exception], tuple[int, str, str, dict[str, str]]] = {
+    ToolPermissionDenied: (403, "Action non autorisée.", "tool_forbidden", {}),
+    ToolRateLimited: (
+        429,
+        "Limite d’appels à l’outil atteinte.",
+        "tool_rate_limit",
+        {"Retry-After": "60"},
+    ),
+    ConfirmationRequired: (409, "Confirmation explicite requise.", "confirm_required", {}),
+    ConfirmationExpired: (410, "La confirmation a expiré.", "confirm_expired", {}),
+    ConfirmationInvalid: (
+        409,
+        "La confirmation ne correspond pas à l’action.",
+        "confirm_invalid",
+        {},
+    ),
+    ConfirmationReused: (409, "Cette confirmation a déjà été utilisée.", "confirm_reused", {}),
     ToolExecutionError: (
         status.HTTP_503_SERVICE_UNAVAILABLE,
         "Le catalogue est temporairement indisponible.",
@@ -247,7 +272,8 @@ async def chat(
         _open, db, settings, visitor, request.conversation_id, request.message
     )
     try:
-        result = await answer(db, settings, embed, request.message, history, summary)
+        actor = Actor(conversation.id, visitor.id, conversation.candidate_id)
+        result = await answer(db, settings, embed, request.message, history, summary, actor=actor)
     except tuple(FAILURES) as exc:
         code, detail, error, headers = FAILURES[type(exc)]
         await run_in_threadpool(_failed, db, settings, request.message, error)
@@ -280,6 +306,8 @@ async def stream_message(
         _open, db, settings, visitor, session_id, payload.message
     )
 
+    actor = Actor(conversation.id, visitor.id, conversation.candidate_id)
+
     async def events() -> AsyncIterator[str]:
         queue: asyncio.Queue[tuple[str, dict] | None] = asyncio.Queue()
 
@@ -287,7 +315,7 @@ async def stream_message(
             await queue.put((name, data))
 
         task = asyncio.create_task(
-            answer(db, settings, embed, payload.message, history, summary, emit)
+            answer(db, settings, embed, payload.message, history, summary, emit, actor=actor)
         )
         task.add_done_callback(lambda _: queue.put_nowait(None))
         try:
@@ -296,9 +324,12 @@ async def stream_message(
             try:
                 result = task.result()
             except tuple(FAILURES) as exc:
-                code, detail, error, _ = FAILURES[type(exc)]
+                code, detail, error, headers = FAILURES[type(exc)]
                 await run_in_threadpool(_failed, db, settings, payload.message, error)
-                yield _event("error", {"status": code, "message": detail})
+                payload_error = {"status": code, "message": detail}
+                if isinstance(exc, ToolRateLimited):
+                    payload_error["retry_after"] = int(headers["Retry-After"])
+                yield _event("error", payload_error)
                 return
             response = await run_in_threadpool(
                 _record, db, settings, visitor, conversation, result, payload.message
