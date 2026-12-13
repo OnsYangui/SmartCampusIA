@@ -13,6 +13,7 @@ from app.api.routes import (
     equivalences,
     follow_up,
     health,
+    interview,
     interview_bank,
     sessions,
     sources,
@@ -25,6 +26,7 @@ api_v1_router.include_router(health.router)
 api_v1_router.include_router(auth.router)
 api_v1_router.include_router(catalog.router)
 api_v1_router.include_router(catalog_admin.router)
+api_v1_router.include_router(interview.router)
 api_v1_router.include_router(interview_bank.router)
 api_v1_router.include_router(sessions.router)
 api_v1_router.include_router(applications.router)

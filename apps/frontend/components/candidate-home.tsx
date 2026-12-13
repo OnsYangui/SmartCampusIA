@@ -113,6 +113,31 @@ export function CandidateHome() {
           </Button>
         </section>
       )}
+      {applications?.some((item) =>
+        ["ORIENTATION_VALIDEE", "ENTRETIEN_PLANIFIE"].includes(item.status)
+      ) && (
+        <section
+          aria-labelledby="home-interview"
+          className="flex flex-col gap-4 rounded-2xl border p-6"
+        >
+          <h2
+            id="home-interview"
+            className="font-heading text-xl font-semibold"
+          >
+            Mon entretien
+          </h2>
+          <p>Répondez aux questions de l&apos;entretien, à votre rythme.</p>
+          <Button
+            size="lg"
+            className="w-fit"
+            nativeButton={false}
+            render={<Link href="/candidat/entretien" />}
+          >
+            Passer l&apos;entretien
+            <ArrowRight className="rtl:rotate-180" aria-hidden="true" />
+          </Button>
+        </section>
+      )}
     </div>
   )
 }
