@@ -25,7 +25,7 @@ from app.agents.policy import (
 from app.agents.registry import ToolExecutionError
 from app.api.rate_limit import limit_chat
 from app.api.routes.sources import document_link
-from app.api.visitor import VisitorDep
+from app.api.visitor import ChatOwnerDep
 from app.core.config import Settings, get_settings
 from app.core.db import SessionDep
 from app.indexing_worker import embedder
@@ -266,7 +266,7 @@ async def chat(
     request: ChatRequest,
     settings: SettingsDep,
     db: SessionDep,
-    visitor: VisitorDep,
+    visitor: ChatOwnerDep,
     embed: QueryEmbedderDep,
 ) -> ChatResponse:
     """Answers from the official documents, citing them (SA-55).
@@ -301,7 +301,7 @@ async def stream_message(
     payload: MessageIn,
     settings: SettingsDep,
     db: SessionDep,
-    visitor: VisitorDep,
+    visitor: ChatOwnerDep,
     embed: QueryEmbedderDep,
 ) -> StreamingResponse:
     """Same answer as POST /chat as server-sent events (SA-5, ADR 0006).

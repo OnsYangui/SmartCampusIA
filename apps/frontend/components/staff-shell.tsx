@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessagesSquare,
+  Users,
   type LucideIcon,
 } from "lucide-react"
 import Image from "next/image"
@@ -55,6 +56,13 @@ const NAV: NavItem[] = [
     label: "Formations et tarifs",
     icon: GraduationCap,
     roles: ["academic_manager", "admin"],
+    prefix: true,
+  },
+  {
+    href: "/suivi-candidats",
+    label: "Suivi des candidats",
+    icon: Users,
+    roles: ["academic_manager"],
     prefix: true,
   },
   {
