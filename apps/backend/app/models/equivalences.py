@@ -3,7 +3,7 @@
 A candidate opens a request, uploads their transcripts and subject descriptions (PDF), the
 subjects found in them are extracted, then the candidate corrects them before submitting.
 SA-71 will compare the submitted subjects with the engineering curriculum (`subjects`) and
-SA-72 will store the report and the human decision: both build on these three tables.
+SA-72 stores the report and the human decision: both build on these three tables.
 """
 
 import uuid
@@ -29,12 +29,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Timestamped, uuid_pk
 
-# Same lists as migrations 0021 and 0023. SA-72 adds its states to REQUEST_STATUSES.
+# Same lists as migrations 0021, 0023 (requests, verdicts) and 0025 (reports).
 REQUEST_STATUSES = ("draft", "submitted", "analyzed")
 FILE_KINDS = ("transcript", "syllabus")  # relevé de notes, descriptif des matières
 EXTRACTION_STATUSES = ("pending", "running", "succeeded", "failed")
 COURSE_ORIGINS = ("extracted", "corrected", "added")
 VERDICTS = ("equivalent", "partial", "missing")  # SA-71
+REPORT_STATUSES = ("to_review", "validated", "refused")  # SA-72: à examiner, validé, refusé
 
 
 def _among(column: str, values: tuple[str, ...]) -> str:
@@ -198,3 +199,34 @@ class EquivalenceMatch(Timestamped, Base):
     credits_ratio: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))  # candidate / official
     coverage: Mapped[Decimal] = mapped_column(Numeric(4, 3))  # share of the subject acquired
     verdict: Mapped[str] = mapped_column(String(20))
+
+
+class EquivalenceReport(Timestamped, Base):
+    """SA-72 — The report of a request: its latest pre-analysis and the manager's decision.
+
+    One report per request, created by the first pre-analysis (« à examiner ») and pointed at
+    each new one while nobody has decided. The academic manager then validates or refuses it:
+    the decision is final, so the request can no longer be analysed again.
+    """
+
+    __tablename__ = "equivalence_reports"
+    __table_args__ = (
+        CheckConstraint(_among("status", REPORT_STATUSES), name="status"),
+        CheckConstraint("(status = 'to_review') = (decided_at IS NULL)", name="decided_at"),
+        CheckConstraint("status <> 'refused' OR decision_comment IS NOT NULL", name="reason"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("equivalence_requests.id", ondelete="CASCADE"), unique=True
+    )
+    # The results the report presents (the analysis rows never change once written).
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("equivalence_analyses.id", ondelete="RESTRICT"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(20), server_default="to_review")
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_comment: Mapped[str | None] = mapped_column(Text)

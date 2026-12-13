@@ -18,7 +18,8 @@ is used when both sides give it:
 
 Each candidate subject covers at most one official subject per track (best pairs first).
 The indicative rate is the share of the track's credits covered. Nothing here is a decision:
-SA-72 shows the result to the academic staff, who decide.
+each run is recorded in the report of the request (SA-72), that the academic manager validates
+or refuses.
 """
 
 import math
@@ -34,6 +35,7 @@ from app.models import (
     EquivalenceAnalysis,
     EquivalenceCourse,
     EquivalenceMatch,
+    EquivalenceReport,
     EquivalenceRequest,
     ProgramSpecialty,
     Subject,
@@ -43,6 +45,7 @@ from app.services.equivalence_extraction import course_key
 from app.services.indexing import Embedder
 
 ANALYZED = "analyzed"
+TO_REVIEW = "to_review"  # SA-72: the report waits for the academic manager
 DESCRIPTION_CHARS = 400  # beyond, the description drowns the name in the vector
 LEXICAL_BYPASS = 0.90  # from this similarity, no shared word is needed (other wording, language)
 STEM = 6  # "informatique" and "informatiques", "professionnel" and "professionnelle" meet
@@ -283,11 +286,18 @@ def analyze(
     embed: Embedder,
     thresholds: Thresholds,
 ) -> EquivalenceAnalysis:
-    """Compares, stores the result (kept with the earlier ones) and marks the request analysed."""
+    """Compares, stores the result (kept with the earlier ones) and marks the request analysed.
+
+    The report of the request (SA-72) presents this new result, to be examined; once the
+    academic manager has decided, the request is no longer analysed again.
+    """
     if request.status == "draft":
         raise ConflictError(
             "Soumettez d'abord le dossier : la pré-analyse porte sur sa version finale"
         )
+    report = report_of(session, request)
+    if report is not None and report.status != TO_REVIEW:
+        raise ConflictError("Le responsable a déjà pris sa décision sur ce dossier")
     if request.target_program_id is None:
         raise ConflictError("Le dossier n'indique pas de cycle ingénieur visé")
     groups = curriculum(session, request.target_program_id)
@@ -329,8 +339,18 @@ def analyze(
         )
     analysis.summary = summary
     request.status = ANALYZED
+    if report is None:
+        session.add(EquivalenceReport(request_id=request.id, analysis_id=analysis.id))
+    else:
+        report.analysis_id = analysis.id
     session.commit()
     return analysis
+
+
+def report_of(session: Session, request: EquivalenceRequest) -> EquivalenceReport | None:
+    return session.scalar(
+        select(EquivalenceReport).where(EquivalenceReport.request_id == request.id)
+    )
 
 
 def latest(session: Session, request: EquivalenceRequest) -> EquivalenceAnalysis | None:

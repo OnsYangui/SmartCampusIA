@@ -16,6 +16,7 @@ from app.models.equivalences import (
     EquivalenceCourse,
     EquivalenceFile,
     EquivalenceMatch,
+    EquivalenceReport,
     EquivalenceRequest,
 )
 from app.models.interview import EvaluationCriterion, InterviewQuestion
@@ -57,6 +58,7 @@ __all__ = [
     "EquivalenceCourse",
     "EquivalenceFile",
     "EquivalenceMatch",
+    "EquivalenceReport",
     "EquivalenceRequest",
     "EvaluationCriterion",
     "Institution",
