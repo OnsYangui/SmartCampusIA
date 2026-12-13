@@ -14,6 +14,7 @@ import { motion, useReducedMotion } from "motion/react"
 import type { ComponentType } from "react"
 
 import { useChat } from "@/components/chat/chat-provider"
+import { visibleText } from "@/components/chat/procedure-view"
 import { useI18n } from "@/components/i18n-provider"
 import { cn } from "@/lib/utils"
 
@@ -38,6 +39,7 @@ export function OrientationSidebar({
   const { messages, newConversation, send, pending } = useChat()
   const reduceMotion = useReducedMotion()
   const hasConversation = messages.length > 0
+  const last = messages.at(-1)
 
   return (
     <aside
@@ -86,7 +88,7 @@ export function OrientationSidebar({
                 {t.chat.current}
               </div>
               <p className="mt-1 truncate ps-6 text-xs text-muted-foreground">
-                {messages.at(-1)?.content}
+                {last ? visibleText(last) : null}
               </p>
             </div>
           ) : (

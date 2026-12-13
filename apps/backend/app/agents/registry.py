@@ -23,6 +23,19 @@ from app.agents.tools.fees import FeeArguments, get_program_fees
 from app.agents.tools.orientation import OrientationResult, compare_programmes
 from app.agents.tools.programs import CatalogueResult, SearchArguments, search_programs
 from app.agents.tools.programs import ProgramArguments as AdmissionArguments
+from app.agents.tools.registration import (
+    ActionResult,
+    ApplicationArguments,
+    BookingArguments,
+    PreregistrationArguments,
+    SlotsResult,
+    application_resource,
+    book_interview,
+    candidate_resource,
+    list_interview_slots,
+    submit_preregistration,
+)
+from app.core.security import CANDIDATE
 from app.schemas.agent_config import AgentState, SourceId
 
 ADMISSION_TOOL = "get_admission_requirements"
@@ -30,6 +43,9 @@ PROGRAM_TOOL = "search_programs"
 FEES_TOOL = "get_program_fees"
 CONSULT_TOOL = "consult_program"
 ORIENTATION_TOOL = "compare_orientation_programmes"
+PREREGISTRATION_TOOL = "submit_preregistration"
+SLOTS_TOOL = "list_interview_slots"
+BOOKING_TOOL = "book_interview"
 
 
 class UnknownTool(ValueError):
@@ -58,6 +74,7 @@ class Tool:
 
 
 _PUBLIC_VISITOR = frozenset({VISITOR})
+_SIGNED_IN_CANDIDATE = frozenset({CANDIDATE})
 TOOLS = {
     ADMISSION_TOOL: Tool(
         AdmissionArguments,
@@ -99,6 +116,36 @@ TOOLS = {
         description="Compare le profil aux prérequis publiés.",
         category="orientation",
         sources=("catalogue", "admission"),
+    ),
+    # SA-76 — the candidate's own procedures: signed-in account, own resource, confirmation.
+    PREREGISTRATION_TOOL: Tool(
+        PreregistrationArguments,
+        submit_preregistration,
+        _SIGNED_IN_CANDIDATE,
+        candidate_resource,
+        "Envoyer la demande de préinscription",
+        name="Préinscription",
+        description="Envoie la préinscription du candidat après sa confirmation.",
+        category="demarches",
+    ),
+    SLOTS_TOOL: Tool(
+        ApplicationArguments,
+        list_interview_slots,
+        _SIGNED_IN_CANDIDATE,
+        application_resource,
+        name="Créneaux d’entretien",
+        description="Liste les créneaux libres pour la demande du candidat.",
+        category="demarches",
+    ),
+    BOOKING_TOOL: Tool(
+        BookingArguments,
+        book_interview,
+        _SIGNED_IN_CANDIDATE,
+        application_resource,
+        "Réserver le rendez-vous d’entretien",
+        name="Réservation d’entretien",
+        description="Réserve le créneau choisi après la confirmation du candidat.",
+        category="demarches",
     ),
 }
 ALLOWED_TOOLS = frozenset(TOOLS)
@@ -160,7 +207,7 @@ class TurnTools:
 
     def execute(
         self, name: str, arguments: dict, *, approval: ExplicitApproval | None = None
-    ) -> CatalogueResult | OrientationResult:
+    ) -> CatalogueResult | OrientationResult | SlotsResult | ActionResult:
         if self.called:
             raise ToolRateLimited(name)
         try:

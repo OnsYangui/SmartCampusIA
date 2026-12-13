@@ -24,6 +24,8 @@ export function ProfileReply() {
     pending ||
     last?.role !== "assistant" ||
     last.status !== "clarification" ||
+    // SA-76: during a pre-registration the agent's own progress view answers instead.
+    last.procedure ||
     !PROFILE_QUESTION.test(last.content)
   ) {
     return null
