@@ -7,14 +7,18 @@ is not revealed (SA-5). A submitted request can no longer change (409).
 """
 
 import uuid
+from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 
 from app.api.security import Principal, SettingsDep, require_roles
+from app.core.config import get_settings
 from app.core.db import SessionDep
+from app.indexing_worker import embedder
 from app.models import EquivalenceCourse, EquivalenceFile, EquivalenceRequest
 from app.schemas.equivalences import (
+    AnalysisOut,
     CourseIn,
     CourseOut,
     CourseUpdate,
@@ -22,8 +26,11 @@ from app.schemas.equivalences import (
     EquivalenceOut,
     FileKind,
 )
+from app.services import equivalence_comparison as comparison
 from app.services import equivalences as service
 from app.services.document_storage import InvalidDocumentError
+from app.services.embeddings import EmbeddingError, EmbeddingUnavailableError
+from app.services.indexing import Embedder
 
 router = APIRouter(prefix="/equivalences", tags=["equivalences"])
 
@@ -41,6 +48,18 @@ def _own(session: SessionDep, principal: CandidateDep, request_id: uuid.UUID) ->
 
 
 OwnRequestDep = Annotated[EquivalenceRequest, Depends(_own)]
+
+
+def get_comparison_embedder() -> Iterator[Embedder]:
+    """bge-m3 through Ollama (SA-45); replaced by a fake one in the tests."""
+    embed = embedder(get_settings())
+    try:
+        yield embed
+    finally:
+        embed.close()
+
+
+EmbedderDep = Annotated[Embedder, Depends(get_comparison_embedder)]
 
 
 def _file(session: SessionDep, request: OwnRequestDep, file_id: uuid.UUID) -> EquivalenceFile:
@@ -160,3 +179,46 @@ def delete_course(request: OwnRequestDep, course: CourseDep, session: SessionDep
 def submit_request(request: OwnRequestDep, session: SessionDep) -> EquivalenceOut:
     """Checks the target programme, the transcript and the subjects, then locks the request."""
     return _out(session, service.submit(session, request))
+
+
+# --- SA-71: comparison with the engineering curriculum ------------------------------------
+
+
+def _analysis_out(session: SessionDep, request: EquivalenceRequest, analysis) -> AnalysisOut:
+    courses = service.courses_of(session, request)
+    return AnalysisOut.model_validate(
+        comparison.view_analysis(session, analysis, courses), from_attributes=True
+    )
+
+
+@router.post("/{request_id}/analysis", status_code=status.HTTP_201_CREATED)
+def analyze_request(
+    request: OwnRequestDep, session: SessionDep, settings: SettingsDep, embed: EmbedderDep
+) -> AnalysisOut:
+    """Compares the submitted subjects with the curriculum of the target programme.
+
+    Gives, per track, the indicative rate and the missing subjects. Each run is kept; it can be
+    run again (after a catalogue update, for instance). Takes some seconds with bge-m3 on CPU.
+    """
+    strong = settings.equivalence_strong_similarity
+    thresholds = comparison.Thresholds(
+        strong=strong, partial=min(settings.equivalence_partial_similarity, strong)
+    )
+    courses = service.courses_of(session, request)
+    try:
+        analysis = comparison.analyze(session, request, courses, embed, thresholds)
+    except (EmbeddingUnavailableError, EmbeddingError):
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Le service de comparaison (bge-m3) ne répond pas : réessayez dans un instant",
+        ) from None
+    return _analysis_out(session, request, analysis)
+
+
+@router.get("/{request_id}/analysis")
+def read_analysis(request: OwnRequestDep, session: SessionDep) -> AnalysisOut:
+    """The latest pre-analysis of the request."""
+    analysis = comparison.latest(session, request)
+    if analysis is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aucune pré-analyse pour ce dossier")
+    return _analysis_out(session, request, analysis)

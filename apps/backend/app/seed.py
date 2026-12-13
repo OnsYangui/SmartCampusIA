@@ -10,8 +10,10 @@ synchronisation, SA-14, with real embeddings).
 
 import argparse
 import hashlib
+import json
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Connection, Table, update
@@ -288,6 +290,46 @@ def record_official_admission(conn: Connection) -> None:
     )
 
 
+# SA-71: official curriculum of the engineering programme, compared with the candidates' subjects.
+CURRICULUM_FILES = (Path(__file__).parent / "content" / "plan_etudes_gi_2026.json",)
+
+
+def record_curricula(conn: Connection) -> None:
+    """Common core and track subjects of each official plan (ECTS only, read on the source)."""
+    for path in CURRICULUM_FILES:
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        code = plan["program"]
+        groups = [(None, plan["common"])] + list(plan["tracks"].items())
+        insert_if_missing(
+            conn,
+            Subject,
+            *(
+                {
+                    "id": uid("subject", code, track or "", str(year), name),
+                    "program_id": uid("program", code),
+                    "specialty_id": uid("specialty", code, track) if track else None,
+                    "name": name,
+                    "study_year": year,
+                    "semester": semester,
+                    "credits": credits,
+                    "status": "published",
+                    "valid_from": date.fromisoformat(plan["read_on"]),
+                }
+                for track, rows in groups
+                for year, semester, name, credits in rows
+            ),
+        )
+        # Also on a database seeded before the English names (insert_if_missing skips it).
+        english = plan.get("english_names", {})
+        table = Subject.__table__
+        for track, rows in groups:
+            for year, _, name, _ in rows:
+                subject_id = uid("subject", code, track or "", str(year), name)
+                conn.execute(
+                    update(table).where(table.c.id == subject_id).values(name_en=english.get(name))
+                )
+
+
 def seed_reference(conn: Connection) -> None:
     insert_if_missing(
         conn,
@@ -351,6 +393,7 @@ def seed_reference(conn: Connection) -> None:
         .values(admission_is_demo=True)
     )
     record_official_admission(conn)
+    record_curricula(conn)
     insert_if_missing(
         conn,
         ProgramPathway,

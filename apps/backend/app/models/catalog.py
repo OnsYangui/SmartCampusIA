@@ -213,6 +213,8 @@ class Subject(Timestamped, Base):
     )
     specialty_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     name: Mapped[str] = mapped_column(String(200))
+    # English name, to compare transcripts written in English (SA-71, migration 0024).
+    name_en: Mapped[str | None] = mapped_column(String(200))
     study_year: Mapped[int] = mapped_column(SmallInteger)
     semester: Mapped[int | None] = mapped_column(SmallInteger)
     credits: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
