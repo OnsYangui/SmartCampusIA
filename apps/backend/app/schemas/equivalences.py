@@ -93,7 +93,7 @@ class CourseOut(Schema):
 
 class EquivalenceOut(BaseModel):
     id: uuid.UUID
-    status: str  # draft, submitted
+    status: str  # draft, submitted, analyzed (SA-71)
     target_program: ProgramChoice | None
     origin_institution: str | None
     origin_program: str | None
@@ -104,3 +104,63 @@ class EquivalenceOut(BaseModel):
     courses: list[CourseOut]
     # Still needed before submitting: target_program_id, transcript, courses.
     missing_fields: list[str]
+
+
+# --- SA-71: comparison with the curriculum ------------------------------------------------
+
+
+class CourseRef(Schema):
+    id: uuid.UUID
+    name: str
+    credits: Decimal | None
+    hours: Decimal | None
+
+
+class MatchOut(BaseModel):
+    subject_id: uuid.UUID
+    name: str
+    study_year: int
+    semester: int | None
+    credits: Decimal | None
+    verdict: Literal["equivalent", "partial", "missing"]
+    similarity: Decimal | None  # contents, 0 to 1
+    credits_ratio: Decimal | None  # candidate's credits / official credits
+    coverage: Decimal  # share of the subject acquired, 0 to 1
+    course: CourseRef | None  # the candidate's subject that covers it
+
+
+class YearRate(BaseModel):
+    study_year: int
+    rate: float
+
+
+class TrackOut(BaseModel):
+    track_id: uuid.UUID | None
+    track_code: str | None
+    track_name: str | None
+    rate: float  # indicative rate, in %
+    basis: Literal["credits", "subjects"]  # what the rate weighs
+    total: float
+    covered: float
+    by_year: list[YearRate]  # the same rate, year by year of the programme
+    equivalent: int
+    partial: int
+    missing: int
+    subjects: list[MatchOut]
+    missing_subjects: list[str]
+    unused_courses: list[CourseRef]  # candidate's subjects that match no official subject
+
+
+class Thresholds(BaseModel):
+    strong: Decimal
+    partial: Decimal
+
+
+class AnalysisOut(BaseModel):
+    id: uuid.UUID
+    request_id: uuid.UUID
+    created_at: datetime
+    embedding_model: str
+    thresholds: Thresholds
+    criteria: dict[str, str]  # how each criterion was used, or why it was not
+    tracks: list[TrackOut]

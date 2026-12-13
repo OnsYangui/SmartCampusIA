@@ -29,11 +29,12 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Timestamped, uuid_pk
 
-# Same lists as migration 0021. SA-71 and SA-72 add their states to REQUEST_STATUSES.
-REQUEST_STATUSES = ("draft", "submitted")
+# Same lists as migrations 0021 and 0023. SA-72 adds its states to REQUEST_STATUSES.
+REQUEST_STATUSES = ("draft", "submitted", "analyzed")
 FILE_KINDS = ("transcript", "syllabus")  # relevé de notes, descriptif des matières
 EXTRACTION_STATUSES = ("pending", "running", "succeeded", "failed")
 COURSE_ORIGINS = ("extracted", "corrected", "added")
+VERDICTS = ("equivalent", "partial", "missing")  # SA-71
 
 
 def _among(column: str, values: tuple[str, ...]) -> str:
@@ -128,3 +129,72 @@ class EquivalenceCourse(Timestamped, Base):
     origin: Mapped[str] = mapped_column(String(20), server_default="extracted")
     # What the extraction found, unchanged: the candidate's corrections stay visible (SA-72).
     extracted_values: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+
+class EquivalenceAnalysis(Timestamped, Base):
+    """SA-71 — One comparison of the submitted subjects with the target curriculum.
+
+    Each run is kept (the latest is the one shown); SA-72 builds the report and the human
+    decision on it. `summary` gives, per track of the programme, the indicative rate.
+    """
+
+    __tablename__ = "equivalence_analyses"
+    __table_args__ = (
+        CheckConstraint(
+            "partial_threshold > 0 AND partial_threshold <= strong_threshold "
+            "AND strong_threshold <= 1",
+            name="thresholds",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("equivalence_requests.id", ondelete="CASCADE"), index=True
+    )
+    program_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("programs.id", ondelete="RESTRICT"), index=True
+    )
+    embedding_model: Mapped[str] = mapped_column(String(100))
+    strong_threshold: Mapped[Decimal] = mapped_column(Numeric(3, 2))
+    partial_threshold: Mapped[Decimal] = mapped_column(Numeric(3, 2))
+    # [{track_id, track_code, track_name, rate, basis, total, covered, by_year, equivalent,
+    #   partial, missing}]: one entry per track (one entry, track_id null, without tracks).
+    summary: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+
+
+class EquivalenceMatch(Timestamped, Base):
+    """One official subject of one track and the candidate's subject that covers it, if any."""
+
+    __tablename__ = "equivalence_matches"
+    __table_args__ = (
+        CheckConstraint(_among("verdict", VERDICTS), name="verdict"),
+        CheckConstraint("coverage BETWEEN 0 AND 1", name="coverage"),
+        CheckConstraint("similarity BETWEEN 0 AND 1", name="similarity"),
+        CheckConstraint(
+            "(verdict = 'missing') = (course_id IS NULL AND coverage = 0)", name="missing"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("equivalence_analyses.id", ondelete="CASCADE"), index=True
+    )
+    # The track compared (null: common core of a programme without tracks).
+    track_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("program_specialties.id", ondelete="RESTRICT"), index=True
+    )
+    subject_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("subjects.id", ondelete="RESTRICT"), index=True
+    )
+    course_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("equivalence_courses.id", ondelete="CASCADE"), index=True
+    )
+    # The official subject as it was compared (the catalogue may change afterwards).
+    subject_name: Mapped[str] = mapped_column(String(200))
+    study_year: Mapped[int] = mapped_column(SmallInteger)
+    semester: Mapped[int | None] = mapped_column(SmallInteger)
+    subject_credits: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    similarity: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))  # contents (bge-m3)
+    credits_ratio: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))  # candidate / official
+    coverage: Mapped[Decimal] = mapped_column(Numeric(4, 3))  # share of the subject acquired
+    verdict: Mapped[str] = mapped_column(String(20))

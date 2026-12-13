@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     equivalence_chunk_lines: int = Field(default=15, ge=1)  # lignes (≈ matières) par appel
     # Lecture d'un relevé : plus longue qu'une réponse du chat (JSON de toutes les matières)
     equivalence_timeout_seconds: float = Field(default=600, gt=0)
+    # SA-71 : similarité des contenus (cosinus bge-m3) pour qu'une matière du candidat couvre
+    # une matière officielle : entièrement au-dessus du seuil fort, à moitié entre les deux.
+    equivalence_strong_similarity: float = Field(default=0.80, gt=0, le=1)
+    equivalence_partial_similarity: float = Field(default=0.65, gt=0, le=1)
 
     # Authentication (SA-28, SA-5): short-lived JWT in an HttpOnly cookie plus a refresh token.
     # Mandatory outside development; in development a random per-process secret is used when
