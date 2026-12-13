@@ -72,3 +72,109 @@ export async function getCatalog(): Promise<ProgramWithRequirements[] | null> {
     }))
   )
 }
+
+// ---- SA-86: the sheet of one programme (programme, admission, fees and payment terms).
+
+export type PathwayOut = {
+  program: { id: string; code: string; name: string }
+  conditions: string | null
+}
+
+export type ProgramDetail = ProgramSummary & {
+  description: string | null
+  prerequisites: string | null
+  career_outcomes: string | null
+  pathways: PathwayOut[]
+}
+
+export type Specialty = {
+  id: string
+  code: string
+  name: string
+  description: string | null
+}
+
+export type Subject = {
+  id: string
+  name: string
+  specialty_id: string | null
+  study_year: number
+  semester: number | null
+  credits: string | null
+}
+
+export type Fee = {
+  academic_year: string
+  label: string
+  amount: string
+  currency: string
+  payment_terms: string | null
+  source_url: string | null
+  verified_on: string | null
+}
+
+export type FeeList = {
+  data_status: "verified" | "unavailable"
+  items: Fee[]
+}
+
+export type ProgramSheet = {
+  program: ProgramDetail
+  specialties: Specialty[]
+  subjects: Subject[]
+  fees: FeeList
+  requirements: AdmissionRequirements | null
+}
+
+async function request<T>(
+  path: string
+): Promise<{ status: number; data: T | null }> {
+  try {
+    const response = await fetch(`${API_INTERNAL_URL}/api/v1${path}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    })
+    return {
+      status: response.status,
+      data: response.ok ? ((await response.json()) as T) : null,
+    }
+  } catch {
+    return { status: 0, data: null }
+  }
+}
+
+// The API answers by pages of 100 at most: read them all (a programme has a few hundred subjects).
+async function getSubjects(id: string): Promise<Subject[]> {
+  const subjects: Subject[] = []
+  for (let page = 1; page <= 5; page++) {
+    const result = await request<{ items: Subject[]; total: number }>(
+      `/programs/${id}/subjects?size=100&page=${page}`
+    )
+    if (!result.data) break
+    subjects.push(...result.data.items)
+    if (subjects.length >= result.data.total) break
+  }
+  return subjects
+}
+
+/** Server only. "missing" for an unknown or unpublished programme, "unavailable" if the API is down. */
+export async function getProgramSheet(
+  id: string
+): Promise<ProgramSheet | "missing" | "unavailable"> {
+  const program = await request<ProgramDetail>(`/programs/${id}`)
+  if (program.status === 404 || program.status === 422) return "missing"
+  if (!program.data) return "unavailable"
+  const [specialties, fees, requirements, subjects] = await Promise.all([
+    request<Specialty[]>(`/programs/${id}/specialties`),
+    request<FeeList>(`/programs/${id}/fees`),
+    request<AdmissionRequirements>(`/programs/${id}/admission-requirements`),
+    getSubjects(id),
+  ])
+  return {
+    program: program.data,
+    specialties: specialties.data ?? [],
+    subjects,
+    fees: fees.data ?? { data_status: "unavailable", items: [] },
+    requirements: requirements.data,
+  }
+}
