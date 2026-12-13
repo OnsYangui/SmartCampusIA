@@ -14,11 +14,16 @@ from app.schemas.catalog import AdmissionRequirementsOut
 from app.services import catalog
 
 
+def published_admission(program: Program, today: date) -> catalog.Requirements | None:
+    return None if program.admission_is_demo else catalog.published_requirements(program, today)
+
+
 def admission_for(program: Program, today: date) -> CatalogueResult:
+    return admission_result(program, published_admission(program, today))
+
+
+def admission_result(program: Program, published: catalog.Requirements | None) -> CatalogueResult:
     target = resolved(program)
-    published = (
-        None if program.admission_is_demo else catalog.published_requirements(program, today)
-    )
     if published is None:
         return CatalogueResult(
             status="unavailable",
