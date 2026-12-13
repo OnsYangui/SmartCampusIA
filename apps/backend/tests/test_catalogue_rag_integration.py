@@ -88,7 +88,7 @@ def test_catalogue_failure_returns_503_and_never_falls_back_to_documents(busines
     monkeypatch.setattr(catalog, "list_programs", Mock(side_effect=SQLAlchemyError("unavailable")))
     monkeypatch.setattr(chat, "_failed", Mock())
     _, retrieve = stub_pipeline(monkeypatch, "", [brochure()])
-    api = client(monkeypatch, business.db)
+    api = client(monkeypatch, business.db, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
 
     result = api.post("/chat", json={"conversation_id": str(conversation), "message": LISTING})
@@ -140,7 +140,7 @@ def test_rag_disabled_during_catalogue_call_is_skipped_in_json_and_sse(business,
 
     monkeypatch.setattr(catalog, "published_requirements", during_catalogue)
     seen, retrieve = stub_pipeline(monkeypatch, "", [brochure()])
-    api = client(monkeypatch, business.db)
+    api = client(monkeypatch, business.db, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
 
     response = api.post("/chat", json={"conversation_id": str(conversation), "message": MIXED})
@@ -266,7 +266,7 @@ def test_matching_title_does_not_inherit_a_school_from_a_scoped_catalogue_list(
 def test_independent_scope_is_the_same_for_json_and_sse(business, monkeypatch):
     monkeypatch.setattr(catalog, "list_programs", Mock(return_value=([business.program], 1)))
     source, retrieve = independent_document_pipeline(monkeypatch)
-    api = client(monkeypatch, business.db)
+    api = client(monkeypatch, business.db, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
     question = f"{IIT} {ISB_DOCUMENT}"
     response = api.post("/chat", json={"conversation_id": str(conversation), "message": question})

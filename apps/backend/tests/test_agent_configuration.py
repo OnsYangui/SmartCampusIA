@@ -294,7 +294,7 @@ def test_chat_json_and_sse_enforce_current_switches(store, monkeypatch, flag, qu
         ).raise_for_status()
     seen, retrieve = stub_pipeline(monkeypatch, "")
     assert answer(store.session, question).guard == flag
-    api = client(monkeypatch, store.session)
+    api = client(monkeypatch, store.session, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
     result = api.post("/chat", json={"conversation_id": str(conversation), "message": question})
     stream = api.post(f"/sessions/{conversation}/messages", json={"message": question})
@@ -348,7 +348,7 @@ def test_mixed_question_keeps_authorized_catalogue_when_rag_is_disabled(store, m
 
 def test_config_read_failure_is_fail_closed_in_chat_and_admin_api(store, monkeypatch):
     admin, _ = staff_client(store, ADMIN)
-    api = client(monkeypatch, store.session)
+    api = client(monkeypatch, store.session, owner=SimpleNamespace(id=uuid4()))
     monkeypatch.setattr(chat, "_failed", Mock())
     store.session.execute.side_effect = SQLAlchemyError("database unavailable")
     assert admin.get(f"{ROOT}/configuration").status_code == 503

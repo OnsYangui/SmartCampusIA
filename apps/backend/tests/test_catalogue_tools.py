@@ -1,5 +1,6 @@
 """SA-65 contract tests with controlled records and no migrations."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -17,7 +18,15 @@ from app.schemas.chat import ChatTurn
 from app.services import catalog
 from app.services.replies import ASK_FEES
 from app.services.retrieval import Passage
-from tests.test_agent_tools import QUESTION, answer, client, streamed, stub_pipeline, visitor_actor
+from tests.test_agent_tools import (
+    QUESTION,
+    answer,
+    client,
+    request_both,
+    streamed,
+    stub_pipeline,
+    visitor_actor,
+)
 
 PROGRAM = "Informations sur la Licence en informatique ?"
 FEES = "Quels sont les frais pour la Licence en informatique en 2026-2027 ?"
@@ -180,13 +189,36 @@ def test_bundle_resolves_once_and_returns_both_published_sources(business):
     business.audit.return_value.reserve.assert_called_once()
 
 
-def test_bundle_keeps_fee_when_admission_conditions_are_unpublished(business):
-    business.admission_api.return_value = None
+@pytest.mark.parametrize(
+    ("published", "notice"),
+    [(False, "ne sont pas publiées"), (True, "aucune information exploitable")],
+    ids=["not-published", "published-empty"],
+)
+def test_bundle_keeps_fee_when_admission_is_missing(business, monkeypatch, published, notice):
+    if published:
+        business.admission_api.return_value = replace(
+            business.admission_api.return_value,
+            bac_sections=[],
+            min_bac_average=None,
+            prerequisites="  ",
+        )
+    else:
+        business.admission_api.return_value = None
+    seen, retrieve = stub_pipeline(monkeypatch, "")
     result = answer(business.db, BUNDLE)
     assert result.status == "answered"
-    assert "ne sont pas publiées" in result.message
+    assert notice in result.message
     assert "3100.500 TND" in result.message
-    assert len(result.citations) == 1
+    assert [citation.source_url for citation in result.citations] == ["https://iit.tn/tarifs"]
+    api = client(monkeypatch, business.db, owner=SimpleNamespace(id=uuid4()))
+    response, stream, _ = request_both(api, BUNDLE)
+    assert response.status_code == stream.status_code == 200
+    payload = response.json()
+    assert payload == streamed(stream)["final"]
+    assert notice in payload["message"]
+    assert len(payload["citations"]) == 1
+    assert not seen
+    retrieve.assert_not_called()
 
 
 def test_comparable_published_fees_in_conflict_are_labelled(business):
@@ -251,7 +283,7 @@ def test_new_tools_use_the_same_permissions_and_argument_validation(business, mo
 def test_price_failure_is_503_rather_than_an_absent_price(business, monkeypatch):
     business.fee_api.side_effect = SQLAlchemyError("Catalogue indisponible")
     monkeypatch.setattr("app.api.routes.chat._failed", Mock())
-    api = client(monkeypatch, business.db)
+    api = client(monkeypatch, business.db, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
     result = api.post("/chat", json={"conversation_id": str(conversation), "message": FEES})
     stream = api.post(f"/sessions/{conversation}/messages", json={"message": FEES})
@@ -267,7 +299,7 @@ def test_invalid_catalogue_record_is_a_provider_failure(business):
 @pytest.mark.parametrize("question", [PROGRAM, FEES, QUESTION, BUNDLE])
 def test_json_and_sse_expose_identical_catalogue_facts(business, monkeypatch, question):
     stub_pipeline(monkeypatch, "La moyenne minimale au bac est de 12/20 [1].")
-    api = client(monkeypatch, business.db)
+    api = client(monkeypatch, business.db, owner=SimpleNamespace(id=uuid4()))
     conversation = uuid4()
     result = api.post("/chat", json={"conversation_id": str(conversation), "message": question})
     stream = api.post(f"/sessions/{conversation}/messages", json={"message": question})

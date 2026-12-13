@@ -24,6 +24,13 @@ def admission_for(program: Program, today: date) -> CatalogueResult:
 
 def admission_result(program: Program, published: catalog.Requirements | None) -> CatalogueResult:
     target = resolved(program)
+    if published is None:
+        return CatalogueResult(
+            status="unavailable",
+            program=target,
+            missing=("admission",),
+            admission_missing_reason="not_published",
+        )
     requirements = AdmissionRequirementsOut.from_requirements(published)
     facts = []
     if requirements.bac_sections:
@@ -31,10 +38,15 @@ def admission_result(program: Program, published: catalog.Requirements | None) -
     average = requirements.min_bac_average
     if average is not None:
         facts.append(f"Moyenne minimale au bac : {average:g}/20")
-    if requirements.prerequisites:
-        facts.append(f"Prérequis : {requirements.prerequisites}")
+    if requirements.prerequisites and requirements.prerequisites.strip():
+        facts.append(f"Prérequis : {requirements.prerequisites.strip()}")
     if not facts:
-        return CatalogueResult(status="unavailable", program=target, missing=("admission",))
+        return CatalogueResult(
+            status="unavailable",
+            program=target,
+            missing=("admission",),
+            admission_missing_reason="no_data",
+        )
     return CatalogueResult(
         status="verified",
         program=target,
