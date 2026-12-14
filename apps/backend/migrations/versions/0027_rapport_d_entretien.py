@@ -81,4 +81,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("interview_reports")
+    op.drop_table("interview_reports")  
