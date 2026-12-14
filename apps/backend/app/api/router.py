@@ -15,6 +15,7 @@ from app.api.routes import (
     health,
     interview,
     interview_bank,
+    interview_reports,
     sessions,
     sources,
     stats,
@@ -28,6 +29,7 @@ api_v1_router.include_router(catalog.router)
 api_v1_router.include_router(catalog_admin.router)
 api_v1_router.include_router(interview.router)
 api_v1_router.include_router(interview_bank.router)
+api_v1_router.include_router(interview_reports.router)
 api_v1_router.include_router(sessions.router)
 api_v1_router.include_router(applications.router)
 api_v1_router.include_router(appointments.router)

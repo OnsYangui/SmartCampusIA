@@ -1,4 +1,4 @@
-"""SQLAlchemy models of SA-12 to SA-14, SA-20, SA-21, SA-70 to SA-72, SA-78, SA-79 (38 tables)."""
+"""SQLAlchemy models of SA-12 to SA-14, SA-20, SA-21, SA-70 to SA-72, SA-78 to SA-80."""
 
 from app.models.base import Base
 from app.models.catalog import (
@@ -23,6 +23,7 @@ from app.models.interview import (
     EvaluationCriterion,
     InterviewAnswer,
     InterviewQuestion,
+    InterviewReport,
     InterviewSession,
 )
 from app.models.people import (
@@ -70,6 +71,7 @@ __all__ = [
     "InterviewSession",
     "Institution",
     "InterviewQuestion",
+    "InterviewReport",
     "InterviewSlot",
     "Message",
     "MessageCitation",

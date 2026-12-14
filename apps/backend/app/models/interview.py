@@ -1,8 +1,12 @@
-"""SA-78 — Interview question bank and evaluation criteria, specific to each programme."""
+"""SA-78 — Interview question bank and evaluation criteria, specific to each programme.
+
+SA-79 adds the interview sessions and answers, SA-80 the evaluation report of an interview.
+"""
 
 import uuid
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
     CheckConstraint,
@@ -19,7 +23,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy import text as sql
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Timestamped, uuid_pk
@@ -147,5 +151,48 @@ class InterviewAnswer(Timestamped, Base):
     question_text: Mapped[str] = mapped_column(Text)
     answer_text: Mapped[str] = mapped_column(Text)
     answered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class InterviewReport(Timestamped, Base):
+    """SA-80 — The skills report of a completed interview.
+
+    Each answer is compared by the agent with the reference answer, on the published criteria
+    of its question and of the programme; the backend computes the scores and the synthesis.
+    `evaluations` keeps one entry per answer, in the order asked, with `reliable` false and a
+    reason when the answer could not be graded reliably: those answers never count in the score.
+    """
+
+    __tablename__ = "interview_reports"
+    __table_args__ = (
+        CheckConstraint(
+            "level IN ('insuffisant', 'moyen', 'bon', 'excellent', 'indetermine')", name="level"
+        ),
+        CheckConstraint("overall_score >= 0 AND overall_score <= 100", name="overall_score"),
+        CheckConstraint(
+            "(level = 'indetermine') = (overall_score IS NULL)", name="score_when_graded"
+        ),
+        CheckConstraint("unreliable_count >= 0", name="unreliable_count"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("interview_sessions.id", ondelete="RESTRICT"), unique=True
+    )
+    # None when no answer could be graded reliably (level « indetermine »).
+    overall_score: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    level: Mapped[str] = mapped_column(String(20))
+    summary: Mapped[str] = mapped_column(Text)
+    strengths: Mapped[list[str]] = mapped_column(JSONB)
+    difficulties: Mapped[list[str]] = mapped_column(JSONB)
+    criteria: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    evaluations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    unreliable_count: Mapped[int] = mapped_column(Integer)
+    model: Mapped[str] = mapped_column(String(100))
+    generated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    generated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
