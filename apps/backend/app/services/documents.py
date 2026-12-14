@@ -44,6 +44,7 @@ class DocumentFilters:
     program_id: uuid.UUID | None = None
     status: str | None = None
     available: bool = False  # only what the assistant may use today
+    category: str | None = None  # SA-93
 
 
 # Reading
@@ -59,6 +60,10 @@ def _documents_query(principal: Principal, filters: DocumentFilters) -> Select[t
         query = query.where(Document.status == filters.status)
     if filters.available:
         query = query.where(*student_visible())
+        if filters.available:
+            query = query.where(*student_visible())
+    if filters.category is not None:
+        query = query.where(Document.category == filters.category)
     return query
 
 
@@ -137,6 +142,7 @@ def create_document(
     title: str,
     institution_id: uuid.UUID,
     program_id: uuid.UUID | None,
+    category: str = "autre",
 ) -> Document:
     """Stores the file, records the document and queues its first synchronisation."""
     title = title.strip()
@@ -151,6 +157,7 @@ def create_document(
             institution_id=institution_id,
             program_id=program_id,
             title=title,
+            category=category,
             source_type="pdf",
             source_uri=stored.source_uri,
             content_hash=stored.content_hash,

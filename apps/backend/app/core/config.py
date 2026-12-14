@@ -68,6 +68,20 @@ class Settings(BaseSettings):
     indexing_interval_seconds: int = Field(default=60, ge=0)  # 0 : pas d'indexation dans l'API
     indexing_stale_minutes: int = Field(default=30, gt=0)  # « running » abandonnée → relancée
 
+    # SA-70 : dossier d'équivalence (relevés et descriptifs déposés par le candidat, privés)
+    equivalences_dir: Path = BACKEND_DIR / "storage" / "equivalences"
+    equivalence_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0)  # 10 Mo par fichier
+    equivalence_max_pages: int = Field(default=20, gt=0)
+    equivalence_max_files: int = Field(default=10, gt=0)  # fichiers par dossier
+    equivalence_chunk_chars: int = Field(default=1500, ge=500)  # texte lu par appel au modèle
+    equivalence_chunk_lines: int = Field(default=15, ge=1)  # lignes (≈ matières) par appel
+    # Lecture d'un relevé : plus longue qu'une réponse du chat (JSON de toutes les matières)
+    equivalence_timeout_seconds: float = Field(default=600, gt=0)
+    # SA-71 : similarité des contenus (cosinus bge-m3) pour qu'une matière du candidat couvre
+    # une matière officielle : entièrement au-dessus du seuil fort, à moitié entre les deux.
+    equivalence_strong_similarity: float = Field(default=0.80, gt=0, le=1)
+    equivalence_partial_similarity: float = Field(default=0.65, gt=0, le=1)
+
     # Authentication (SA-28, SA-5): short-lived JWT in an HttpOnly cookie plus a refresh token.
     # Mandatory outside development; in development a random per-process secret is used when
     # the variable is missing (sessions then end whenever the API restarts).

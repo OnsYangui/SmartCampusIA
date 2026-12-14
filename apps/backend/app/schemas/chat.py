@@ -1,7 +1,8 @@
-from typing import Annotated, Literal
+from datetime import datetime
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 ChatMessage = Annotated[
     str,
@@ -56,6 +57,51 @@ class SourcePassage(BaseModel):
     excerpt: str
 
 
+class SummaryLine(BaseModel):
+    label: str
+    value: str
+    group: str | None = None  # block of the summary card: Identité, Contact…
+
+
+class SlotOption(BaseModel):
+    """A free interview slot the candidate can click (it sends its number)."""
+
+    number: int
+    starts_at: datetime
+    day: str  # « Mardi 15 décembre »
+    start: str  # « 09:00 », institution time
+    end: str
+    location: str | None
+
+
+class ChatProcedure(BaseModel):
+    """SA-76 — where the guided procedure stands, for the chat to show it."""
+
+    kind: Literal["preregistration", "interview"]
+    done: list[str] = []  # pre-registration: fields already noted
+    missing: list[str] = []  # and the ones still asked
+    slots: list[SlotOption] = []  # interview: the free slots to choose from
+
+
+class ChatConfirmation(BaseModel):
+    """SA-76 — an action of the agent waiting for the candidate's click on « Confirmer »."""
+
+    id: UUID  # the confirmation issued by the agent (valid 5 minutes, used once)
+    tool: str
+    action: str  # e.g. « Envoyer la demande de préinscription »
+    summary: list[SummaryLine]
+    subtitle: str | None = None  # e.g. the programme and its institution
+    slot: SlotOption | None = None  # the chosen slot, for a booking
+    arguments: dict[str, Any]  # sent back unchanged with the answer; checked by the Backend
+    expires_at: datetime
+
+
+class ConfirmationIn(BaseModel):
+    tool: Annotated[str, StringConstraints(max_length=64)]
+    arguments: dict[str, Any]
+    accepted: bool
+
+
 class ChatResponse(BaseModel):
     message: str
     model: str
@@ -65,3 +111,6 @@ class ChatResponse(BaseModel):
     sources: list[ChatSource] = []
     citations: list[Citation] = []
     passages: list[SourcePassage] = []
+    # SA-76: an action of the agent to confirm; the key is only sent when there is one.
+    confirmation: ChatConfirmation | None = Field(default=None, exclude_if=lambda v: v is None)
+    procedure: ChatProcedure | None = Field(default=None, exclude_if=lambda v: v is None)

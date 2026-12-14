@@ -10,6 +10,7 @@ import {
   type DocumentItem,
 } from "@/components/dashboard-view"
 import { useI18n } from "@/components/i18n-provider"
+import { IndexingMonitor } from "@/components/indexing-monitor"
 import { StaffShell } from "@/components/staff-shell"
 import { apiFetch } from "@/lib/auth"
 import { INSTITUTIONS } from "@/lib/institutions"
@@ -96,6 +97,7 @@ export function StaffDashboard() {
     <StaffShell title={data ? undefined : "Tableau de bord"}>
       {data ? (
         <DashboardView data={data}>
+          <IndexingMonitor />
           <ProgramsByInstitution
             programs={data.programs}
             typeLabels={t.programTypes}

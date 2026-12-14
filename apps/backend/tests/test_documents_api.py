@@ -484,3 +484,223 @@ def test_available_lists_only_what_the_assistant_may_use(
 
     assert [item["id"] for item in found["items"]] == [str(shown)]
     assert found["total"] == 1
+
+
+# SA-93 — categories
+def test_an_upload_records_its_category(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    response = upload(api, category="frais")
+
+    assert response.status_code == 201
+    assert response.json()["category"] == "frais"
+
+
+def test_an_upload_without_category_is_classified_other(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    response = upload(api)
+
+    assert response.status_code == 201
+    assert response.json()["category"] == "autre"
+
+
+def test_an_unknown_category_is_refused(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    assert upload(api, category="divers").status_code == 422
+
+
+def test_updating_changes_the_category_and_keeps_it_when_left_out(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader)
+    login("academic_manager", catalog["iit"])
+
+    changed = api.put(f"{DOCUMENTS}/{document}", json={"title": "Guide", "category": "calendrier"})
+    kept = api.put(f"{DOCUMENTS}/{document}", json={"title": "Guide 2026"})
+
+    assert changed.json()["category"] == "calendrier"
+    assert kept.json()["category"] == "calendrier"
+
+
+def test_the_list_can_be_filtered_by_category(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    make_document(conn, catalog["iit"], uploader, title="Règlement", category="reglement")
+    make_document(conn, catalog["iit"], uploader, title="Frais", category="frais")
+    login("academic_manager", catalog["iit"])
+
+    response = api.get(DOCUMENTS, params={"category": "frais"})
+
+    assert [item["title"] for item in response.json()["items"]] == ["Frais"]
+    assert api.get(DOCUMENTS, params={"category": "divers"}).status_code == 422
+
+
+# SA-94 — indexing follow-up
+def add_sync(conn: Connection, document: uuid.UUID, version: int, status: str, **values) -> None:
+    values = {"fragments_count": 3} | values if status == "succeeded" else values
+    if status == "failed":
+        values = {"error_message": "Le PDF ne contient aucun texte exploitable"} | values
+    insert(
+        conn,
+        "document_syncs",
+        document_id=document,
+        document_version=version,
+        trigger_type="upload",
+        status=status,
+        embedding_model="bge-m3",
+        **values,
+    )
+
+
+def test_a_document_shows_its_latest_indexing_run(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1)
+    add_sync(conn, document, 1, "succeeded")
+    add_sync(conn, document, 2, "failed")
+    never = make_document(conn, catalog["iit"], uploader, title="Jamais indexé")
+    login("academic_manager", catalog["iit"])
+
+    listed = {item["title"]: item for item in api.get(DOCUMENTS).json()["items"]}
+    alone = api.get(f"{DOCUMENTS}/{document}").json()
+
+    assert listed["Guide"]["last_sync"]["document_version"] == 2
+    assert listed["Guide"]["last_sync"]["status"] == "failed"
+    assert listed["Guide"]["last_sync"]["error_message"].startswith("Le PDF")
+    assert alone["last_sync"] == listed["Guide"]["last_sync"]
+    assert listed["Jamais indexé"]["last_sync"] is None
+    assert api.get(f"{DOCUMENTS}/{never}").json()["last_sync"] is None
+
+
+def test_an_upload_answers_with_its_pending_run(
+    api: TestClient, login, catalog, uploader, storage: Path
+) -> None:
+    login("academic_manager", catalog["iit"], uploader)
+
+    body = upload(api).json()
+
+    assert body["last_sync"]["status"] == "pending"
+    assert body["last_sync"]["document_version"] == 1
+
+
+def test_the_history_merges_runs_and_decisions_newest_first(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1, review_state="pending")
+    # The run happened before the review (the test transaction gives both the same now()).
+    add_sync(
+        conn, document, 1, "succeeded", requested_by=uploader, created_at="2026-09-01T08:00:00Z"
+    )
+    login("academic_manager", catalog["iit"], uploader)
+    assert api.post(f"{DOCUMENTS}/{document}/review", json={"action": "approve"}).is_success
+
+    history = api.get(f"{DOCUMENTS}/{document}/history").json()
+
+    assert [(event["kind"], event["action"]) for event in history] == [
+        ("decision", "approve"),
+        ("sync", "succeeded"),
+    ]
+    assert history[1]["fragments_count"] == 3
+    assert history[1]["actor_email"] == "depot@test.tn"
+
+
+def test_the_history_of_another_institution_answers_404(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["isb"], uploader)
+    login("academic_manager", catalog["iit"])
+
+    assert api.get(f"{DOCUMENTS}/{document}/history").status_code == 404
+
+
+# SA-94 — retrying a failed run and the dashboard summary
+def test_a_manager_retries_a_failed_indexing(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1)
+    add_sync(conn, document, 1, "succeeded")
+    add_sync(conn, document, 2, "failed")
+    login("academic_manager", catalog["iit"], uploader)
+
+    response = api.post(f"{DOCUMENTS}/{document}/reindex")
+
+    assert response.status_code == 202
+    assert response.json()["last_sync"]["status"] == "pending"
+    assert response.json()["last_sync"]["document_version"] == 3
+    assert syncs(conn, document)[-1] == (3, "update", "pending")
+    action = conn.execute(
+        text("SELECT action FROM audit_logs WHERE entity_id = :d"), {"d": document}
+    ).scalar_one()
+    assert action == "retry_indexing"
+
+
+def test_only_a_failed_run_can_be_retried(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, version=1)
+    add_sync(conn, document, 1, "succeeded")
+    never = make_document(conn, catalog["iit"], uploader, title="Jamais indexé")
+    login("academic_manager", catalog["iit"], uploader)
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 409
+    assert api.post(f"{DOCUMENTS}/{never}/reindex").status_code == 409
+
+
+def test_an_archived_document_cannot_be_retried(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader, status="archived")
+    add_sync(conn, document, 1, "failed")
+    login("academic_manager", catalog["iit"], uploader)
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 409
+
+
+@pytest.mark.parametrize("role", ["candidate", "interview_manager"])
+def test_retrying_is_reserved_to_authorised_managers(
+    api: TestClient, login, conn: Connection, catalog, uploader, role: str
+) -> None:
+    document = make_document(conn, catalog["iit"], uploader)
+    add_sync(conn, document, 1, "failed")
+    login(role, catalog["iit"])
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 403
+
+
+def test_a_manager_cannot_retry_another_institution(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    document = make_document(conn, catalog["isb"], uploader)
+    add_sync(conn, document, 1, "failed")
+    login("academic_manager", catalog["iit"])
+
+    assert api.post(f"{DOCUMENTS}/{document}/reindex").status_code == 404
+
+
+def test_the_indexing_summary_counts_the_latest_run_of_each_document(
+    api: TestClient, login, conn: Connection, catalog, uploader
+) -> None:
+    indexed = make_document(conn, catalog["iit"], uploader, title="Indexé", version=1)
+    add_sync(conn, indexed, 1, "succeeded")
+    broken = make_document(conn, catalog["iit"], uploader, title="Cassé")
+    add_sync(conn, broken, 1, "failed")
+    make_document(conn, catalog["iit"], uploader, title="Jamais")
+    other = make_document(conn, catalog["isb"], uploader, title="Autre établissement")
+    add_sync(conn, other, 1, "failed")
+    login("academic_manager", catalog["iit"])
+
+    body = api.get("/api/v1/stats/indexing").json()
+
+    assert body["embedding_model"] == get_settings().embedding_model
+    assert body["counts"] == {"succeeded": 1, "running": 0, "pending": 0, "failed": 1, "never": 1}
+    assert [item["title"] for item in body["failures"]] == ["Cassé"]
+    assert body["failures"][0]["error_message"].startswith("Le PDF")
+    assert {item["title"] for item in body["recent"]} == {"Indexé", "Cassé"}

@@ -117,17 +117,24 @@ def test_academic_manager_cannot_change_another_institution(
 
 # SA-20 — Programs
 def test_program_lifecycle(admin: TestClient, catalog) -> None:
-    created = admin.post(f"{MANAGE}/programs", json=program_payload(catalog["iit"]))
+    start = TODAY.isoformat()
+    created = admin.post(
+        f"{MANAGE}/programs", json=program_payload(catalog["iit"], valid_from=start)
+    )
 
     assert created.status_code == 201
     program = created.json()
     assert program["code"] == "IIT-ING-CIV"
     assert program["is_active"] is True
+    assert admin.get(f"/api/v1/programs/{program['id']}").status_code == 404  # SA-96: a draft
+    admin.post(f"{MANAGE}/programs/{program['id']}/publish")
     assert admin.get(f"/api/v1/programs/{program['id']}").status_code == 200
 
     updated = admin.put(
         f"{MANAGE}/programs/{program['id']}",
-        json=program_payload(catalog["iit"], description="Formation d'ingénieurs."),
+        json=program_payload(
+            catalog["iit"], description="Formation d'ingénieurs.", valid_from=start
+        ),
     )
     assert updated.status_code == 200
     assert updated.json()["description"] == "Formation d'ingénieurs."
@@ -191,15 +198,21 @@ def test_missing_program_is_not_found(admin: TestClient, catalog) -> None:
 # SA-20 — Specialties and subjects
 def test_specialty_lifecycle(admin: TestClient, catalog) -> None:
     url = f"{MANAGE}/programs/{catalog['genie']}/specialties"
-    created = admin.post(url, json={"code": "GLID", "name": "Génie logiciel"})
+    start = TODAY.isoformat()
+    created = admin.post(url, json={"code": "GLID", "name": "Génie logiciel", "valid_from": start})
 
     assert created.status_code == 201
     specialty = created.json()
     assert admin.post(url, json={"code": "GLID", "name": "Doublon"}).status_code == 409
+    admin.post(f"{MANAGE}/specialties/{specialty['id']}/publish")
 
     renamed = admin.put(
         f"{MANAGE}/specialties/{specialty['id']}",
-        json={"code": "GLID", "name": "Génie logiciel et informatique décisionnelle"},
+        json={
+            "code": "GLID",
+            "name": "Génie logiciel et informatique décisionnelle",
+            "valid_from": start,
+        },
     )
     assert renamed.json()["name"] == "Génie logiciel et informatique décisionnelle"
     public = f"/api/v1/programs/{catalog['genie']}/specialties"
@@ -572,14 +585,18 @@ def test_deactivated_specialty_and_subject_can_be_reactivated(admin: TestClient,
     admin.delete(f"{MANAGE}/specialties/{specialty['id']}")
     admin.delete(f"{MANAGE}/subjects/{subject['id']}")
 
+    start = TODAY.isoformat()
     admin.put(
         f"{MANAGE}/specialties/{specialty['id']}",
-        json={"code": "GLID", "name": "GLID", "is_active": True},
+        json={"code": "GLID", "name": "GLID", "is_active": True, "valid_from": start},
     )
     admin.put(
         f"{MANAGE}/subjects/{subject['id']}",
-        json={"name": "Algorithmique", "study_year": 1, "is_active": True},
+        json={"name": "Algorithmique", "study_year": 1, "is_active": True, "valid_from": start},
     )
+    # SA-96: editing an archived entry reopens it as a draft, published again on request.
+    admin.post(f"{MANAGE}/specialties/{specialty['id']}/publish")
+    admin.post(f"{MANAGE}/subjects/{subject['id']}/publish")
 
     assert len(admin.get(f"/api/v1/programs/{program}/specialties").json()) == 1
     assert admin.get(f"/api/v1/programs/{program}/subjects").json()["total"] == 1
@@ -588,7 +605,11 @@ def test_deactivated_specialty_and_subject_can_be_reactivated(admin: TestClient,
 def test_subjects_can_be_searched_by_name(admin: TestClient, catalog) -> None:
     program = catalog["genie"]
     for name in ("Génie logiciel", "Bases de données", "Logique formelle"):
-        admin.post(f"{MANAGE}/programs/{program}/subjects", json={"name": name, "study_year": 1})
+        subject = admin.post(
+            f"{MANAGE}/programs/{program}/subjects",
+            json={"name": name, "study_year": 1, "valid_from": TODAY.isoformat()},
+        ).json()
+        admin.post(f"{MANAGE}/subjects/{subject['id']}/publish")
 
     for url in (f"{MANAGE}/programs/{program}/subjects", f"/api/v1/programs/{program}/subjects"):
         names = [s["name"] for s in admin.get(url, params={"q": "logi"}).json()["items"]]

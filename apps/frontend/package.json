@@ -16,6 +16,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "lucide-react": "^1.82.0",

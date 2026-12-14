@@ -1,4 +1,4 @@
-"""SQLAlchemy models of SA-12 to SA-14, SA-20 and SA-21 (27 tables)."""
+"""SQLAlchemy models of SA-12 to SA-14, SA-20, SA-21, SA-70 to SA-72, SA-78 to SA-80."""
 
 from app.models.base import Base
 from app.models.catalog import (
@@ -11,6 +11,21 @@ from app.models.catalog import (
     Subject,
 )
 from app.models.documents import Document, DocumentFragment, DocumentSync
+from app.models.equivalences import (
+    EquivalenceAnalysis,
+    EquivalenceCourse,
+    EquivalenceFile,
+    EquivalenceMatch,
+    EquivalenceReport,
+    EquivalenceRequest,
+)
+from app.models.interview import (
+    EvaluationCriterion,
+    InterviewAnswer,
+    InterviewQuestion,
+    InterviewReport,
+    InterviewSession,
+)
 from app.models.people import (
     Application,
     Appointment,
@@ -45,7 +60,18 @@ __all__ = [
     "Document",
     "DocumentFragment",
     "DocumentSync",
+    "EquivalenceAnalysis",
+    "EquivalenceCourse",
+    "EquivalenceFile",
+    "EquivalenceMatch",
+    "EquivalenceReport",
+    "EquivalenceRequest",
+    "EvaluationCriterion",
+    "InterviewAnswer",
+    "InterviewSession",
     "Institution",
+    "InterviewQuestion",
+    "InterviewReport",
     "InterviewSlot",
     "Message",
     "MessageCitation",

@@ -1,4 +1,4 @@
-"""SA-20 and SA-21 — catalogue management, reserved to academic managers and administrators.
+"""SA-20, SA-21 and SA-96 — catalogue management, reserved to academic managers and administrators.
 
 Every route requires `require_catalog_manager`: without SA-28 authentication they all answer 401.
 Out-of-scope resources answer 404, so their existence is not revealed (SA-5).
@@ -91,9 +91,20 @@ def update_program(
 
 @router.delete("/programs/{program_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deactivate_program(session: SessionDep, program: ProgramDep) -> Response:
-    """Closes the program (is_active = false); it is never physically deleted (SA-12)."""
+    """Archives the program; it is never physically deleted (SA-12)."""
     admin.deactivate_program(session, program)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/programs/{program_id}/publish")
+def publish_program(session: SessionDep, program: ProgramDep) -> ProgramManaged:
+    """SA-96: a draft with a start of validity becomes visible to candidates."""
+    return ProgramManaged.model_validate(admin.publish_program(session, program))
+
+
+@router.post("/programs/{program_id}/archive")
+def archive_program(session: SessionDep, program: ProgramDep) -> ProgramManaged:
+    return ProgramManaged.model_validate(admin.archive_program(session, program))
 
 
 # Specialties
@@ -140,6 +151,16 @@ def deactivate_specialty(session: SessionDep, specialty: SpecialtyDep) -> Respon
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.post("/specialties/{specialty_id}/publish")
+def publish_specialty(session: SessionDep, specialty: SpecialtyDep) -> SpecialtyManaged:
+    return SpecialtyManaged.model_validate(admin.publish_specialty(session, specialty))
+
+
+@router.post("/specialties/{specialty_id}/archive")
+def archive_specialty(session: SessionDep, specialty: SpecialtyDep) -> SpecialtyManaged:
+    return SpecialtyManaged.model_validate(admin.archive_specialty(session, specialty))
+
+
 # Subjects
 @router.get("/programs/{program_id}/subjects")
 def list_subjects(
@@ -181,6 +202,16 @@ def update_subject(session: SessionDep, subject: SubjectDep, body: SubjectIn) ->
 def deactivate_subject(session: SessionDep, subject: SubjectDep) -> Response:
     admin.deactivate_subject(session, subject)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/subjects/{subject_id}/publish")
+def publish_subject(session: SessionDep, subject: SubjectDep) -> SubjectManaged:
+    return SubjectManaged.model_validate(admin.publish_subject(session, subject))
+
+
+@router.post("/subjects/{subject_id}/archive")
+def archive_subject(session: SessionDep, subject: SubjectDep) -> SubjectManaged:
+    return SubjectManaged.model_validate(admin.archive_subject(session, subject))
 
 
 # Fees

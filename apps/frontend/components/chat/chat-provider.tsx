@@ -1,6 +1,7 @@
 "use client"
 
 import { readEvents } from "@/lib/sse"
+import { apiFetch } from "@/lib/auth"
 import {
   createContext,
   useCallback,
@@ -17,6 +18,34 @@ export type ChatSource = {
   label: string
   href?: string | null
 }
+/** SA-76 — a free interview slot; clicking it sends its number. */
+export type SlotOption = {
+  number: number
+  starts_at: string
+  day: string
+  start: string
+  end: string
+  location: string | null
+}
+/** SA-76 — where a guided procedure stands: fields noted and missing, or slots to choose. */
+export type ChatProcedure = {
+  kind: "preregistration" | "interview"
+  done: string[]
+  missing: string[]
+  slots: SlotOption[]
+}
+/** SA-76 — an action the agent prepared (pre-registration, interview), waiting for a click. */
+export type ChatConfirmation = {
+  id: string
+  tool: string
+  action: string
+  summary: { label: string; value: string; group?: string | null }[]
+  subtitle?: string | null
+  slot?: SlotOption | null
+  /** Sent back unchanged: the Backend checks they are the ones of the summary. */
+  arguments: Record<string, unknown>
+  expires_at: string
+}
 export type ChatMessage = {
   role: "user" | "assistant"
   content: string
@@ -25,6 +54,10 @@ export type ChatMessage = {
   status?: string
   /** Time the message was added, in milliseconds. */
   at?: number
+  confirmation?: ChatConfirmation
+  procedure?: ChatProcedure
+  /** What became of the confirmation: confirmed, cancelled or no longer valid. */
+  resolution?: "confirmed" | "cancelled" | "expired"
 }
 /** Translated by the views (messages.chat.errors), so a language switch also applies to errors. */
 export type ChatError = "rate" | "timeout" | "unavailable" | "session"
@@ -50,9 +83,11 @@ type ChatContextValue = {
   openWithDraft: (draft: string) => void
   newConversation: () => Promise<void>
   retry: () => Promise<void>
+  /** Answers the confirmation of message `index`; false when the request failed. */
+  answerConfirmation: (index: number, accepted: boolean) => Promise<boolean>
 }
 
-const CONVERSATION_KEY = "smartcampus.conversation_id"
+export const CONVERSATION_KEY = "smartcampus.conversation_id"
 // The API keeps the history server-side but exposes no read endpoint, so the transcript shown in
 // the widget and on /chat is mirrored in sessionStorage for the same conversation.
 const MESSAGES_KEY = "smartcampus.messages"
@@ -134,7 +169,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         conversationId.current = id
         const controller = new AbortController()
         aborter.current = controller
-        const response = await fetch(`/api/v1/sessions/${id}/messages`, {
+        // apiFetch adds the CSRF header once the visitor is signed in (SA-84).
+        const response = await apiFetch(`/sessions/${id}/messages`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message }),
@@ -159,6 +195,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
               message: string
               status?: string
               sources?: ChatSource[]
+              confirmation?: ChatConfirmation
+              procedure?: ChatProcedure
             }
             // The validated answer replaces whatever was shown while it was written.
             setLive(IDLE)
@@ -169,6 +207,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
               sources: Array.isArray(result.sources)
                 ? result.sources
                 : undefined,
+              confirmation: result.confirmation ?? undefined,
+              procedure: result.procedure ?? undefined,
             })
           }
         })
@@ -186,6 +226,61 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [pending, append]
+  )
+
+  const resolve = useCallback(
+    (index: number, resolution: ChatMessage["resolution"]) => {
+      setMessages((current) => {
+        const next = current.map((message, position) =>
+          position === index ? { ...message, resolution } : message
+        )
+        window.sessionStorage.setItem(MESSAGES_KEY, JSON.stringify(next))
+        return next
+      })
+    },
+    []
+  )
+
+  const answerConfirmation = useCallback(
+    async (index: number, accepted: boolean): Promise<boolean> => {
+      const confirmation = messages[index]?.confirmation
+      const id =
+        conversationId.current ??
+        window.sessionStorage.getItem(CONVERSATION_KEY)
+      if (!confirmation || !id) return false
+      try {
+        const response = await apiFetch(
+          `/sessions/${id}/confirmations/${confirmation.id}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tool: confirmation.tool,
+              arguments: confirmation.arguments,
+              accepted,
+            }),
+          }
+        )
+        // Expired (410), already used or changed (409): a new summary is needed.
+        if (response.status === 410 || response.status === 409) {
+          resolve(index, "expired")
+          return true
+        }
+        if (!response.ok) return false
+        const result: { message: string; status?: string } =
+          await response.json()
+        resolve(index, accepted ? "confirmed" : "cancelled")
+        append({
+          role: "assistant",
+          content: result.message,
+          status: result.status,
+        })
+        return true
+      } catch {
+        return false
+      }
+    },
+    [messages, resolve, append]
   )
 
   const newConversation = useCallback(async () => {
@@ -216,6 +311,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       openWithDraft,
       newConversation,
       retry,
+      answerConfirmation,
     }),
     [
       messages,
@@ -229,6 +325,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       openWithDraft,
       newConversation,
       retry,
+      answerConfirmation,
     ]
   )
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>

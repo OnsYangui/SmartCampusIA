@@ -133,7 +133,7 @@ export const en: Messages = {
   },
   programs: {
     title: "Programmes",
-    text: "Requirements shown are those published by each school. Tuition fees are not in the catalogue: see each school's official page.",
+    text: "Requirements and fees shown are those published by each school. Open a programme sheet to see its curriculum, prerequisites, tuition fees and payment terms.",
     search: "Search programmes",
     searchPlaceholder: "Computer science, management, engineering…",
     institution: "Institution",
@@ -157,8 +157,39 @@ export const en: Messages = {
     verified: (date: string) => `checked on ${date}`,
     unavailable:
       "The catalogue is temporarily unavailable. See the official IIT and ISB websites, or try again in a few minutes.",
+    sheet: "See the sheet, curriculum and fees",
     publishedIn:
       "Programme names and requirements are published in French by the schools.",
+  },
+  programSheet: {
+    back: "All programmes",
+    catalogueTitle: "Programme catalogue",
+    catalogueText:
+      "The programmes published by the schools of the NAU Group: curriculum, admission requirements, tuition fees and payment terms.",
+    nav: "Sections of the sheet",
+    overview: "Overview",
+    careers: "Career outcomes",
+    programme: "Curriculum",
+    specialties: "Specialisations",
+    subjects: "Subjects",
+    year: (count: number) => `Year ${count}`,
+    semester: (count: number) => `Semester ${count}`,
+    credits: (value: string) => `${value} credits`,
+    noSubjects: "The detailed curriculum is not published yet.",
+    admission: "Admission and prerequisites",
+    pathways: "Further studies",
+    fees: "Tuition fees and payment terms",
+    feeYear: (year: string) => `Academic year ${year}`,
+    paymentTerms: "Payment terms",
+    noFees:
+      "The tuition fees of this programme are not published yet. Contact the school or ask the assistant.",
+    feesNote:
+      "Amounts published by the school: they may change from one year to the next.",
+    apply: "Pre-register",
+    askAssistant: "Ask the assistant",
+    checkEligibility: "Check my eligibility",
+    unavailable:
+      "This sheet is temporarily unavailable. Try again in a few minutes.",
   },
   programTypes: {
     prepa: "Preparatory cycle",
@@ -237,6 +268,9 @@ export const en: Messages = {
     averageInvalid: "Enter an average between 0 and 20.",
     diploma: "Diploma obtained after the bac",
     diplomaPlaceholder: "E.g. bachelor's in business computing",
+    goalLabel: "Your goal (optional)",
+    goalPlaceholder: "E.g. become a software engineer, work in finance…",
+    whyGoal: (goal: string) => `Your goal: ${goal}`,
     interestsTitle: "What are you interested in?",
     interestsText: "Choose one or more fields.",
     interests: {
@@ -301,6 +335,18 @@ export const en: Messages = {
     nextChat: "Discuss these results with the assistant",
     nextSource: "Read the official requirements",
     nextSchool: "Contact the school",
+    missingTitle: "Information to complete",
+    missingText:
+      "The more precise your profile, the better the recommendation.",
+    complete: "Complete",
+    missing: {
+      average:
+        "Your baccalaureate average is missing: eligibility cannot be checked.",
+      diploma: "Give your degree to refine the recommendation.",
+      goal: "Tell us your career goal.",
+      prerequisites:
+        "Some conditions (prerequisites) must be checked with the school.",
+    },
     chatHint:
       "Your profile and these results are added to your message; you can edit it before sending.",
   },
@@ -407,6 +453,79 @@ export const en: Messages = {
     writing: "Writing the reply…",
     verifying: "Checking the sources",
     noSource: "No official source",
+    clarification: "Clarification needed",
+    retry: "Try again",
+    profileReply: {
+      title: "Answer in one click",
+      bac: (section: string) => `I have a ${section} baccalaureate.`,
+      interest: (label: string) => `What interests me: ${label}.`,
+      guided: "Fill in the guided orientation path",
+    },
+    procedure: {
+      progressTitle: "Pre-registration · details",
+      progressLabel: "Pre-registration details",
+      slotLabel: (number: number, day: string, start: string, end: string) =>
+        `Slot ${number}: ${day}, ${start} to ${end}`,
+      slotsHint: "Click a slot, or reply with its number.",
+      validFor: (minutes: number) => `Valid for ${minutes} more min`,
+      consent:
+        "Nothing is saved before you click. By confirming, you agree to your data being processed for your application.",
+      edit: "Edit",
+      editGroup: (group: string) => `Edit: ${group}`,
+      cancel: "Cancel",
+      otherSlot: "Choose another slot",
+      sending: "Sending…",
+      booking: "Booking…",
+      confirmSend: "Confirm and send",
+      confirmSlot: "Confirm this slot",
+      sentBadge: "Sent",
+      bookedBadge: "Booked",
+      sentTitle: "Pre-registration sent",
+      sentText: "Status: pre-registered.",
+      bookedTitle: "Interview confirmed",
+      bookedText: "The slot is held for you. Status: interview scheduled.",
+      nextStepsLabel: "Next steps of your application",
+      nextSteps: ["Pre-registered", "File review", "Orientation", "Interview"],
+      failed: "Sending failed. Try again in a moment.",
+      expired:
+        "This confirmation has expired. Write your request again to see a new summary.",
+      cancelled: "Cancelled: nothing was saved.",
+    },
+    account: {
+      title: "Keep this conversation",
+      text: "Sign in or create an account to link this conversation to your profile and carry on with your application.",
+      open: "Sign in or create an account",
+      close: "Later",
+      register: "Create an account",
+      login: "Sign in",
+      email: "E-mail address",
+      password: "Password",
+      passwordHint: "At least 8 characters for a new account.",
+      consent:
+        "I agree that this conversation is linked to my candidate profile.",
+      privacy: "Your data",
+      submitRegister: "Create my account and link",
+      submitLogin: "Sign in and link",
+      submitLink: "Link this conversation",
+      pending: "One moment…",
+      signedIn:
+        "You are signed in. Do you want to link this conversation to your profile?",
+      linked: "Conversation linked to your profile. You can carry on.",
+      errors: {
+        fields:
+          "Enter a valid e-mail address and a password (at least 8 characters for a new account).",
+        consent: "Your agreement is needed to link the conversation.",
+        exists: "An account already exists with this e-mail address. Sign in.",
+        invalid: "Incorrect e-mail address or password.",
+        rate: "Too many attempts. Wait a minute.",
+        server: "The service is not responding. Try again in a moment.",
+        notCandidate:
+          "This is not a candidate account: it cannot be linked to a conversation.",
+        expired:
+          "The conversation has expired and can no longer be linked. Ask your question again.",
+        link: "Your account is ready, but linking failed. Try again.",
+      },
+    },
     pageText:
       "Answers rely on official IIT and ISB documents. Confirm admissions and fees with the school before taking any step.",
     errors: {

@@ -20,14 +20,42 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
+from pydantic import ValidationError
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agents import configuration, enrollment
+from app.agents.orientation_profile import extract_profile, lacks_requested_value, wants_orientation
+from app.agents.policy import VISITOR, Actor
+from app.agents.registry import (
+    ADMISSION_TOOL,
+    FEES_TOOL,
+    ORIENTATION_TOOL,
+    PROGRAM_TOOL,
+    ToolUnavailable,
+    TurnTools,
+    tool_available,
+)
+from app.agents.routing import (
+    ToolRequest,
+    asks_for_documentary_quote,
+    catalogue_choice,
+    catalogue_request,
+    document_scope,
+    fee_follow_up,
+    matches_document_programme,
+)
+from app.agents.tools.discrepancies import contradictory_documents
+from app.agents.tools.orientation import OrientationResult
+from app.agents.tools.programs import CatalogueResult
 from app.core.config import Settings
+from app.core.security import Principal
 from app.models import Institution
 from app.models.documents import Document, DocumentFragment, student_visible
-from app.schemas.chat import ChatTurn
+from app.schemas.agent_config import AgentState
+from app.schemas.catalog import ProgramType
+from app.schemas.chat import ChatConfirmation, ChatProcedure, ChatTurn, SummaryLine
 from app.services import knowledge, verification
 from app.services.chat import SYSTEM_PROMPT, reply, room_for_history, stream_reply
 from app.services.embeddings import EmbeddingError, EmbeddingUnavailableError
@@ -158,6 +186,25 @@ NO_EVIDENCE = {
     "Ettasel directement bel IIT walla ISB.",
 }
 
+_ADMISSION_MESSAGES = {
+    "fr": (
+        "Cette formation est introuvable dans le catalogue publié.",
+        "Les conditions d’admission de cette formation ne sont pas publiées.",
+        "Les conditions d’admission sont publiées, "
+        "mais aucune information exploitable n’est renseignée.",
+    ),
+    "en": (
+        "This programme was not found in the published catalogue.",
+        "The admission requirements for this programme have not been published.",
+        "The admission requirements are published, but contain no usable information.",
+    ),
+    "ar": (
+        "لم أجد هذا الاختصاص في الدليل المنشور.",
+        "شروط القبول لهذا الاختصاص غير منشورة.",
+        "شروط القبول منشورة لكن لا تتضمن معلومات قابلة للاستخدام.",
+    ),
+}
+
 
 @dataclass(frozen=True)
 class Citation:
@@ -181,6 +228,8 @@ class GroundedAnswer:
     language: str = "fr"
     retrieval_ms: int = 0
     generation_ms: int = 0
+    confirmation: ChatConfirmation | None = None  # SA-76: an action to confirm
+    procedure: ChatProcedure | None = None  # SA-76: progress of a guided procedure
 
 
 def language_of(text: str) -> str:
@@ -726,23 +775,12 @@ def structured(
     if intent != "fees" and (wants_international(question) or _INSIDE.search(question)):
         return None
     found = None
-    if intent == "comparison" and compared_sides(question):
-        return None  # two programmes: their pages are read side by side
-    if intent == "comparison":
-        found = knowledge.overview(session, language)
-    elif intent == "admission":
+    if intent == "admission":
         found = knowledge.admission(session, subject, level, codes, language)
     elif intent == "fees":
         found = knowledge.fees(session, subject, level, codes, language) or knowledge.page_fees(
             session, subject, level, codes, language
         )
-    elif intent == "programmes" and (subject or level or _LIST_WORDS.search(question)):
-        if not (subject or level or codes):
-            return None
-        found = knowledge.programme_list(session, subject, level, codes, language)
-        # A field no school teaches (medicine…): say so rather than search around it.
-        if found is None and subject and subject not in knowledge.FIELDS:
-            return GroundedAnswer("no_evidence", NO_EVIDENCE[language], language=language)
     if found is None:
         return None
     message, sources = found
@@ -825,6 +863,8 @@ def _retrieve(
     history: Sequence[ChatTurn],
     intent: str = "other",
     codes: Sequence[str] = (),
+    *,
+    program_id: uuid.UUID | None = None,
 ) -> list[Passage]:
     try:
         vector = query_vector(embed, question, history)
@@ -846,6 +886,8 @@ def _retrieve(
         logger.warning("Retrieval skipped: %s", exc)
         return []
     ids = {code: key for key, code in session.execute(select(Institution.id, Institution.code))}
+    if len(codes) == 1 and codes[0] not in ids:
+        return []  # An unknown explicit institution cannot become an unscoped search.
     if compare is not None:  # each school gets its own search, so neither is crowded out
         sides = [
             one_per_document(
@@ -873,7 +915,12 @@ def _retrieve(
     if intent == "orientation":
         return suited(search(session, question, vector, institution_id=only, limit=60), question)
     return search(
-        session, f"{question} {extra}".strip(), vector, institution_id=only, limit=SEARCH_LIMIT * 2
+        session,
+        f"{question} {extra}".strip(),
+        vector,
+        institution_id=only,
+        program_id=program_id,
+        limit=SEARCH_LIMIT * 2,
     )
 
 
@@ -899,23 +946,6 @@ def official_sites(session: Session | None, question: str) -> list[str]:
     return [f"{code} : {website}" for code, website in asked or sites]
 
 
-def advice_fallback(
-    session: Session, question: str, refused: GroundedAnswer, language: str
-) -> GroundedAnswer:
-    """No advice survived the checks: the published programmes of the field, else a question."""
-    subject = subject_of(question)
-    found = subject and knowledge.programme_list(
-        session, subject, knowledge.level_in(question), [], language
-    )
-    if not found:
-        return replace(refused, status="clarification", message=ASK_PROFILE[language], citations=[])
-    message, sources = found
-    citations = [_citation(n, p) for n, p in enumerate(sources, start=1)]
-    return replace(
-        refused, status="answered", message=message, citations=citations, passages=sources
-    )
-
-
 async def grounded_claims(settings: Settings, result: GroundedAnswer) -> GroundedAnswer:
     """Removes the sentences their own source does not state; refuses when nothing is left."""
     wrong = await verification.unsupported(
@@ -938,6 +968,155 @@ async def grounded_claims(settings: Settings, result: GroundedAnswer) -> Grounde
     return replace(result, message=kept, citations=citations, guard="claims_removed")
 
 
+def _with_catalogue(result: GroundedAnswer, evidence: Passage) -> GroundedAnswer:
+    number = len(result.passages) + 1
+    section = f" · {evidence.section_title}" if evidence.section_title else ""
+    facts = f"{evidence.document_title}{section} [{number}]\n{evidence.content}"
+    return replace(
+        result,
+        status="answered",
+        message=f"{result.message}\n\n{facts}" if result.message else facts,
+        citations=[*result.citations, _citation(number, evidence)],
+        passages=[*result.passages, evidence],
+    )
+
+
+def _catalogue_details(
+    answer: GroundedAnswer, lookup: CatalogueResult, document_conflicts: Sequence[Passage] = ()
+) -> GroundedAnswer:
+    for evidence in lookup.passages:
+        answer = _with_catalogue(answer, evidence)
+    if (
+        lookup.missing
+        or lookup.truncated
+        or lookup.conflicts
+        or document_conflicts
+        or lookup.incomplete_searches
+    ):
+        notes = []
+        if lookup.admission_missing_reason:
+            _, not_published, no_data = _ADMISSION_MESSAGES.get(
+                "ar" if answer.language == "derja" else answer.language,
+                _ADMISSION_MESSAGES["fr"],
+            )
+            notes.append(
+                not_published if lookup.admission_missing_reason == "not_published" else no_data
+            )
+        if "fees" in lookup.missing:
+            notes.append(
+                "Aucun tarif publié et valide pour cette formation et la période demandée."
+            )
+        if lookup.truncated:
+            notes.append("Résultats partiels. Précisez la recherche ou l’année universitaire.")
+        if lookup.incomplete_searches:
+            notes.append("Certaines recherches n’ont pas pu être confirmées dans le catalogue.")
+        if lookup.conflicts:
+            notes.append(
+                "Des tarifs publiés se contredisent. "
+                "Le montant doit être confirmé par l’établissement."
+            )
+        if document_conflicts:
+            numbers = []
+            for passage in document_conflicts:
+                index = next(
+                    (
+                        i
+                        for i, shown in enumerate(answer.passages)
+                        if shown.fragment_id == passage.fragment_id
+                    ),
+                    None,
+                )
+                if index is not None:
+                    number = index + 1
+                    passages = list(answer.passages)
+                    passages[index] = passage
+                    answer = replace(answer, passages=passages)
+                else:
+                    number = len(answer.passages) + 1
+                    answer = replace(answer, passages=[*answer.passages, passage])
+                if not any(c.number == number for c in answer.citations):
+                    answer = replace(
+                        answer, citations=[*answer.citations, _citation(number, passage)]
+                    )
+                numbers.append(f"[{number}]")
+            notes.append(
+                f"Écart avec les documents {' '.join(numbers)}. "
+                "Les données du catalogue priment pour les informations métier."
+            )
+        return replace(answer, message="\n\n".join(filter(None, [answer.message, *notes])))
+    return answer
+
+
+def _orientation_answer(lookup: OrientationResult, language: str) -> GroundedAnswer:
+    if not lookup.recommendations:
+        return GroundedAnswer(
+            "no_evidence",
+            "Je n’ai trouvé aucune formation publiée pour ce domaine et les préférences indiquées. "
+            "Quel domaine voisin ou quel établissement souhaites-tu explorer ?",
+            language=language,
+        )
+    result = GroundedAnswer(
+        "answered",
+        "Voici les formations repérées et leur compatibilité. "
+        "La décision finale d’admission appartient à l’établissement.",
+        language=language,
+    )
+    for recommendation in lookup.recommendations:
+        result = _with_catalogue(result, recommendation.programme)
+        result = replace(result, message=f"{result.message}\n{recommendation.explanation}")
+        if recommendation.admission is not None:
+            result = _with_catalogue(result, recommendation.admission)
+    if lookup.truncated:
+        result = replace(
+            result,
+            message=f"{result.message}\n\nRésultats partiels. Précise le domaine pour affiner.",
+        )
+    return renumbered(result)
+
+
+async def _procedure(
+    session: Session,
+    actor: Actor,
+    account: Principal | None,
+    question: str,
+    history: Sequence[ChatTurn],
+    kind: str,
+    language: str,
+) -> GroundedAnswer:
+    """SA-76 — pre-registration or interview booking, guided step by step by the Backend."""
+    try:
+        turn = await run_in_threadpool(
+            enrollment.reply, session, actor, account, question, history, kind
+        )
+    except ToolUnavailable:
+        return GroundedAnswer(
+            "no_evidence",
+            "Cette démarche n’est pas disponible dans l’assistant pour le moment.",
+            guard="tool_unavailable",
+            language=language,
+        )
+    procedure = ChatProcedure.model_validate(turn.procedure) if turn.procedure else None
+    if turn.confirmation is None:
+        return GroundedAnswer("clarification", turn.message, language=language, procedure=procedure)
+    preview = turn.confirmation
+    return GroundedAnswer(
+        "smalltalk",
+        turn.message,
+        language=language,
+        procedure=procedure,
+        confirmation=ChatConfirmation(
+            id=preview.id,
+            tool=turn.tool,
+            action=preview.action,
+            summary=[SummaryLine.model_validate(line) for line in turn.summary],
+            subtitle=turn.subtitle,
+            slot=turn.slot,
+            arguments=preview.parameters,
+            expires_at=preview.expires_at,
+        ),
+    )
+
+
 async def answer(
     session: Session,
     settings: Settings,
@@ -946,45 +1125,229 @@ async def answer(
     history: Sequence[ChatTurn] = (),
     summary: str | None = None,
     emit: Emit | None = None,
+    *,
+    actor: Actor | None = None,
+    account: Principal | None = None,
 ) -> GroundedAnswer:
-    """With `emit`, progress is reported; the answer itself is only returned once checked."""
+    """With `emit`, progress is reported; the answer itself is only returned once checked.
+
+    `account`: the signed-in candidate who owns the conversation, for the procedures (SA-76).
+    """
 
     async def stage(name: str) -> None:
         if emit:
             await emit("stage", {"name": name})
 
     language = language_of(question)
+    state = (
+        await run_in_threadpool(configuration.read_configuration, session)
+        if session is not None
+        else AgentState()
+    )
+    role = actor.principal.role if actor is not None and actor.principal is not None else VISITOR
+    if not state.permits(role):
+        return GroundedAnswer(
+            "no_evidence",
+            "L’assistant est désactivé pour cette session.",
+            guard="agent_disabled",
+            language=language,
+        )
+
+    async def documents_enabled() -> bool:
+        if session is None:
+            return True
+        current = await run_in_threadpool(configuration.read_configuration, session)
+        return current.permits(role) and current.source_enabled("rag_documents")
+
     if is_injection(question):
         return GroundedAnswer(
             "no_evidence", NO_EVIDENCE[language], guard="injection", language=language
         )
+    if session is not None and actor is not None and (kind := enrollment.flow(question, history)):
+        return await _procedure(session, actor, account, question, history, kind, language)
     intent = intent_of(question)
     if intent in SMALL_TALK:
         return GroundedAnswer("smalltalk", SMALL_TALK[intent][language], language=language)
-    nothing_yet = intent == "unclear" or (not history and is_incomplete(question))
-    if not nothing_yet and intent == "other" and not history:
+    if session is not None and wants_orientation(question, intent, history):
+        profile = extract_profile(question, history)
+        if clarification := profile.clarification():
+            if lacks_requested_value(question, history):
+                return GroundedAnswer(
+                    "no_evidence",
+                    "Je peux reprendre l’orientation quand tu auras cette information. "
+                    "Elle est nécessaire pour limiter la recherche à des formations pertinentes.",
+                    language=language,
+                )
+            return GroundedAnswer("clarification", clarification, language=language)
+        await stage("searching")
+        try:
+            lookup = await run_in_threadpool(
+                TurnTools(session, actor).execute, ORIENTATION_TOOL, profile.model_dump(mode="json")
+            )
+        except ToolUnavailable:
+            return GroundedAnswer(
+                "no_evidence", NO_EVIDENCE[language], language=language, guard="tool_unavailable"
+            )
+        return _orientation_answer(lookup, language)
+    choice = catalogue_choice(question, history) if session is not None else None
+    tool_request = (choice or catalogue_request(question)) if session is not None else None
+    nothing_yet = tool_request is None and (
+        intent == "unclear" or (not history and is_incomplete(question))
+    )
+    if (
+        tool_request is None
+        and not nothing_yet
+        and intent == "other"
+        and not history
+        and await documents_enabled()
+    ):
         nothing_yet = await run_in_threadpool(unknown_words, session, question)
     if nothing_yet:
         return GroundedAnswer("clarification", UNCLEAR[language], language=language)
     asked = question
-    if intent == "other" and history and history[-1].content in ASK_FEES.values():
+    if (
+        intent in ("other", "programmes")
+        and history
+        and history[-1].content in ASK_FEES.values()
+        and not _LIST_WORDS.search(question)
+        and (
+            session is None
+            or subject_of(question)
+            or knowledge.level_in(question)
+            or re.fullmatch(r"[\w-]+-[\w-]+", question.strip(" .?!؟"))
+        )
+    ):
         # The reply to our own question: searched with the question it completes, asked once.
         before = next((t.content for t in reversed(history) if t.role == "user"), "")
-        intent, asked = "fees", f"{before} {question}".strip()
+        intent, asked = (
+            "fees",
+            fee_follow_up(question, before)
+            if session is not None
+            else (f"{before} {question}".strip()),
+        )
     asked_back = bool(history) and history[-1].content in ASK_PROGRAMME.values()
     # A bare field name replies to us; a new question about the programmes does not.
     if asked_back and intent in ("other", "programmes") and not _LIST_WORDS.search(question):
         before = next((t.content for t in reversed(history) if t.role == "user"), "")
         intent, asked = "documents", f"{before} {question}".strip()
-    if intent == "other" and embed is not None:
+    if (
+        intent == "other"
+        and embed is not None
+        and tool_request is None
+        and await documents_enabled()
+    ):
         try:
             intent = await run_in_threadpool(nearest_intent, question, embed)
         except (EmbeddingUnavailableError, EmbeddingError) as exc:
             logger.warning("Intent left to the plain search: %s", exc)
-    codes = institution_for(asked, intent, history)
+    document_program = None
+    document_schools = None
+    tool_result = None
+    document_conflicts = []
+    not_found, _, _ = _ADMISSION_MESSAGES.get(
+        "ar" if language == "derja" else language, _ADMISSION_MESSAGES["fr"]
+    )
+    if session is not None and tool_request is None and asked != question:
+        tool_request = catalogue_request(asked)
+    if session is not None and tool_request is None and not asks_for_documentary_quote(asked):
+        schools = institution_for(asked, intent, history)
+        if intent == "programmes" or (intent == "comparison" and len(schools) > 1):
+            arguments = {"browse": True}
+            if subject := subject_of(asked):
+                arguments["program_query"] = subject
+            if (level := knowledge.level_in(asked)) in ProgramType:
+                arguments["program_type"] = level
+            if len(schools) == 1:
+                arguments["institution_code"] = schools[0]
+            tool_request = ToolRequest(PROGRAM_TOOL, arguments, ambiguous_scope=len(schools) > 1)
+    if tool_request is not None:
+        if tool_request.ambiguous_scope:
+            return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
+        try:
+            tool_result = await run_in_threadpool(
+                TurnTools(session, actor).execute, tool_request.name, tool_request.arguments
+            )
+        except ToolUnavailable:
+            return GroundedAnswer(
+                "no_evidence", NO_EVIDENCE[language], language=language, guard="tool_unavailable"
+            )
+        except ValidationError:
+            return GroundedAnswer(
+                "clarification",
+                "Précisez la formation et l’année universitaire (ex. 2026-2027).",
+                language=language,
+            )
+        if tool_result.status == "ambiguous":
+            choices = " · ".join(
+                f"{item.name} ({item.code}, {item.institution_code})"
+                for item in tool_result.choices
+            )
+            return GroundedAnswer(
+                "clarification", f"{ASK_PROGRAMME[language]}\n{choices}", language=language
+            )
+        if tool_result.status == "not_found" and not tool_request.document_question:
+            return GroundedAnswer("no_evidence", not_found, language=language, guard="not_found")
+        if tool_request.document_question:
+            document_question = tool_request.document_question
+            document_schools, target = document_scope(document_question)
+            programmes = tool_result.matched_programs
+            if tool_result.program is not None:
+                programmes = (*programmes, tool_result.program)
+            catalogue_scoped = bool(
+                tool_request.arguments.get("institution_code")
+                or tool_request.arguments.get("searches")
+            )
+            matches = {
+                program.id: program
+                for program in programmes
+                if matches_document_programme(
+                    program, document_schools, target, catalogue_scoped=catalogue_scoped
+                )
+            }
+            if len(matches) == 1:
+                document_program = next(iter(matches.values()))
+            elif len(document_schools) != 1 or len(matches) > 1:
+                return renumbered(
+                    _catalogue_details(
+                        GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language),
+                        tool_result,
+                    )
+                )
+            question = asked = document_question
+            intent = "documents"
+            history = ()
+        else:
+            return renumbered(
+                _catalogue_details(
+                    GroundedAnswer(
+                        "no_evidence",
+                        "",
+                        language=language,
+                        guard=(tool_result.admission_missing_reason or "unavailable")
+                        if tool_result.status == "unavailable"
+                        else None,
+                    ),
+                    tool_result,
+                )
+            )
+    if document_program is not None:
+        codes = [document_program.institution_code]
+    elif document_schools is not None:
+        codes = document_schools
+    else:
+        codes = institution_for(asked, intent, history)
+    if intent == "documents" and len(codes) > 1:
+        return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
     if intent == "orientation" and _NO_IDEA.search(asked) and not subject_of(asked):
         return GroundedAnswer("clarification", ASK_PROFILE[language], language=language)
     if intent == "contact":
+        if not await documents_enabled():
+            return GroundedAnswer(
+                "no_evidence",
+                "La consultation des documents est désactivée.",
+                guard="source_disabled",
+                language=language,
+            )
         if session is not None:
             found = await run_in_threadpool(
                 knowledge.contacts, session, subject_of(question), codes, language
@@ -995,7 +1358,11 @@ async def answer(
                 return GroundedAnswer(
                     "answered", message, citations=cited, passages=sources, language=language
                 )
-        sites = await run_in_threadpool(official_sites, session, " ".join(codes))
+        sites = (
+            await run_in_threadpool(official_sites, session, " ".join(codes))
+            if await documents_enabled()
+            else []
+        )
         message = "\n".join([CONTACT[language], *sites])
         return GroundedAnswer("no_evidence", message, language=language)
     anchor = previous_question(question, history)
@@ -1004,24 +1371,82 @@ async def answer(
     # A comparison or a profile names several fields: none of them filters the others out.
     if intent == "orientation" or (intent == "comparison" and compared_sides(asked)):
         subject = None
-    if records := await run_in_threadpool(
-        structured, session, asked, intent, subject, codes, language
+    documentary_quote = session is not None and asks_for_documentary_quote(asked)
+    documentary_fee = documentary_quote and intent == "fees"
+    legacy_tool = {
+        "admission": ADMISSION_TOOL,
+        "fees": FEES_TOOL,
+        "programmes": PROGRAM_TOOL,
+        "comparison": PROGRAM_TOOL,
+        "orientation": ORIENTATION_TOOL,
+    }.get(intent)
+    if (
+        session is not None
+        and not documentary_quote
+        and legacy_tool
+        and not tool_available(state, legacy_tool)
+    ):
+        return GroundedAnswer(
+            "no_evidence",
+            "Cette consultation du catalogue est désactivée.",
+            guard="source_disabled",
+            language=language,
+        )
+    if session is not None and intent == "fees" and not documentary_fee:
+        return GroundedAnswer("clarification", ASK_FEES[language], language=language)
+    if (
+        document_program is None
+        and not documentary_quote
+        and intent == "admission"
+        and await documents_enabled()
+        and (
+            records := await run_in_threadpool(
+                structured, session, asked, intent, subject, codes, language
+            )
+        )
     ):
         return pending_pages(renumbered(records), language)
     vague = not (subject or wants_international(asked) or knowledge.level_in(asked))
-    if intent == "documents" and vague and not asked_back and not _OCCASION.search(asked):
-        return GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
+    if (
+        intent == "documents"
+        and vague
+        and document_program is None
+        and not asked_back
+        and not _OCCASION.search(asked)
+    ):
+        clarification = GroundedAnswer("clarification", ASK_PROGRAMME[language], language=language)
+        return (
+            renumbered(_catalogue_details(clarification, tool_result))
+            if tool_result
+            else clarification
+        )
     if subject and subject not in asked:
         asked = f"{asked} ({subject})"
     if (
         intent == "fees"
         and not subject
+        and not documentary_fee
         and not (history and history[-1].content in ASK_FEES.values())
     ):
         return GroundedAnswer("clarification", ASK_FEES[language], language=language)
     started = time.perf_counter()
     await stage("searching")
-    passages = await run_in_threadpool(_retrieve, session, embed, asked, history, intent, codes)
+    if not await documents_enabled():
+        unavailable = GroundedAnswer(
+            "no_evidence",
+            "La consultation des documents est désactivée.",
+            guard="source_disabled",
+            language=language,
+        )
+        return (
+            renumbered(_catalogue_details(unavailable, tool_result))
+            if document_schools is not None and tool_result is not None
+            else unavailable
+        )
+    scope = {"program_id": document_program.id} if document_program else {}
+    passages = await run_in_threadpool(
+        _retrieve, session, embed, asked, history, intent, codes, **scope
+    )
     retrieved = time.perf_counter()
     kept = relevant(passages, intent, asked, subject)
     if intent != "comparison":
@@ -1030,17 +1455,33 @@ async def answer(
         level = knowledge.level_in(asked) or knowledge.level_in(anchor or "")
         kept = preferred(kept, subject or subject_of(asked), level)
     evidence = select_evidence(kept)
+    if document_program is not None and tool_result is not None:
+        document_conflicts = contradictory_documents(tool_result, evidence)
     if intent != "fees":
         evidence = [replace(p, content=_FEE_PERIOD.sub("", p.content)) for p in evidence]
     history = useful_history(question, history)
+    if any(not state.source_enabled(source) for source in configuration.SOURCES):
+        history = [turn for turn in history if turn.role == "user"]
     summary = summary if history else None
     instruction = REPLY_IN[language]
     if intent == "programmes":
         instruction = f"{LIST_RULE}\n{instruction}"
+    if intent in {"programmes", "comparison"} and document_program is None:
+        instruction = (
+            "Présente uniquement ce que les documents indiquent. "
+            "Ne présente aucune formation comme actuellement proposée sur cette seule base.\n"
+            f"{instruction}"
+        )
     if intent == "fees":
         instruction = f"{AMOUNT_RULE}\n{instruction}"
     if intent in ("admission", "documents"):
         instruction = f"{ENTRY_RULE}\n{instruction}"
+    if document_schools is not None:
+        instruction = (
+            "Réponds uniquement sur les pièces demandées. "
+            "Les informations du catalogue sont traitées séparément.\n"
+            f"{instruction}"
+        )
     if intent == "orientation":
         instruction = f"{ORIENT_RULE}\n{instruction}"
     elif intent == "comparison" and compared_sides(asked):
@@ -1113,14 +1554,30 @@ async def answer(
         if period_unknown:
             result = replace(result, message=f"{result.message}\n{PERIOD_NOTE[language]}")
         pages = [c.document_id for c in result.citations if "/contact" in (c.source_url or "")]
-        if pages and session is not None:
+        if pages and session is not None and await documents_enabled():
             note = await run_in_threadpool(knowledge.contact_note, session, pages, language)
             result = replace(result, message=f"{result.message}\n{note}")
-    if intent == "orientation" and result.status == "no_evidence" and session is not None:
-        result = await run_in_threadpool(advice_fallback, session, question, result, language)
     if result.guard == "no_amount":
         result = replace(result, message=NO_AMOUNT[language])
-    if result.status == "no_evidence":
+    if document_schools is not None and tool_result is not None:
+        if tool_result.status == "not_found":
+            result = replace(
+                result, message=f"{result.message}\n\nRecherche dans le catalogue — {not_found}"
+            )
+        result = _catalogue_details(result, tool_result, document_conflicts)
+    elif (
+        session is not None
+        and result.status == "answered"
+        and intent in {"programmes", "comparison"}
+    ):
+        result = replace(
+            result,
+            message=(
+                "Informations documentaires. Disponibilité actuelle non vérifiée dans le catalogue."
+                f"\n\n{result.message}"
+            ),
+        )
+    if result.status == "no_evidence" and await documents_enabled():
         sites = await run_in_threadpool(official_sites, session, question)
         if sites:
             result = replace(result, message="\n".join([result.message, *sites]))

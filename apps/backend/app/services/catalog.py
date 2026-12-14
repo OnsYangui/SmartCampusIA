@@ -1,6 +1,7 @@
 """Academic catalogue queries (SA-20) and admission rules (SA-21), shared by the API and agents.
 
-Candidates and agents only ever receive published fees and conditions that are valid on the day.
+Candidates and agents only ever receive published programs, specialties, subjects (SA-96), fees
+and conditions that are valid on the day.
 """
 
 import unicodedata
@@ -83,6 +84,15 @@ def _published_on(status, valid_from, valid_until, on: date) -> ColumnElement[bo
     )
 
 
+type Entry = type[Program] | type[ProgramSpecialty] | type[Subject]
+
+
+def offered(model: Entry) -> ColumnElement[bool]:
+    """SA-96: an active entry, published and valid today, is the only one candidates see."""
+    on = date.today()
+    return model.is_active & _published_on(model.status, model.valid_from, model.valid_until, on)
+
+
 def list_institutions(session: Session, offset: int, limit: int) -> tuple[list[Institution], int]:
     return paginate(session, select(Institution).order_by(Institution.code), offset, limit)
 
@@ -104,7 +114,7 @@ def programs_query(
         .order_by(Institution.code, Program.name, Program.code)
     )
     if active_only:
-        query = query.where(Program.is_active)
+        query = query.where(offered(Program))
     if institution_id:
         query = query.where(Program.institution_id == institution_id)
     if filters.institution:
@@ -133,7 +143,7 @@ def get_active_program(session: Session, program_id: uuid.UUID) -> Program | Non
     return session.scalar(
         select(Program)
         .options(joinedload(Program.institution))
-        .where(Program.id == program_id, Program.is_active)
+        .where(Program.id == program_id, offered(Program))
     )
 
 
@@ -141,7 +151,7 @@ def list_pathways(session: Session, program_id: uuid.UUID) -> list[tuple[Program
     rows = session.execute(
         select(Program, ProgramPathway.conditions)
         .join(ProgramPathway, ProgramPathway.to_program_id == Program.id)
-        .where(ProgramPathway.from_program_id == program_id, Program.is_active)
+        .where(ProgramPathway.from_program_id == program_id, offered(Program))
         .order_by(Program.name)
     )
     return [(program, conditions) for program, conditions in rows]
@@ -153,7 +163,7 @@ def specialties_query(program_id: uuid.UUID, *, active_only: bool = True) -> Sel
         .where(ProgramSpecialty.program_id == program_id)
         .order_by(ProgramSpecialty.code)
     )
-    return query.where(ProgramSpecialty.is_active) if active_only else query
+    return query.where(offered(ProgramSpecialty)) if active_only else query
 
 
 def list_specialties(session: Session, program_id: uuid.UUID) -> list[ProgramSpecialty]:
@@ -169,7 +179,7 @@ def subjects_query(
         .order_by(Subject.study_year, Subject.semester.nulls_first(), Subject.name)
     )
     if active_only:
-        query = query.where(Subject.is_active)
+        query = query.where(offered(Subject))
     if filters.study_year:
         query = query.where(Subject.study_year == filters.study_year)
     if filters.specialty_id:
@@ -222,7 +232,7 @@ def published_requirements(program: Program, on: date) -> Requirements | None:
 
 
 def assess_eligibility(
-    requirements: Requirements | None, bac_section: str, bac_average: Decimal
+    requirements: Requirements | None, bac_section: str | None, bac_average: Decimal | None
 ) -> Eligibility:
     """Compares a baccalaureate with published conditions; the admission decision stays human.
 
@@ -235,12 +245,12 @@ def assess_eligibility(
         return Eligibility("undetermined", [])
     checks: list[EligibilityCheck] = []
     unverified: list[UnverifiedCriterion] = []
-    if requirements.bac_sections:
+    if requirements.bac_sections and bac_section is not None:
         accepted = {_normalized(section) for section in requirements.bac_sections}
         checks.append(EligibilityCheck("bac_section", _normalized(bac_section) in accepted))
     else:
         unverified.append("bac_section")
-    if requirements.min_bac_average is not None:
+    if requirements.min_bac_average is not None and bac_average is not None:
         checks.append(
             EligibilityCheck("min_bac_average", bac_average >= requirements.min_bac_average)
         )

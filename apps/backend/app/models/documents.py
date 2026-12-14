@@ -27,6 +27,17 @@ from app.models.enums import document_source, document_status, sync_status, sync
 
 EMBEDDING_DIMENSION = 1024  # bge-m3; a change of model dimension needs a migration (SA-14)
 
+# SA-93 — the categories a manager can give a document (migration 0018 states the same list).
+DOCUMENT_CATEGORIES = (
+    "reglement",
+    "fiche_formation",
+    "frais",
+    "calendrier",
+    "admission",
+    "faq",
+    "autre",
+)
+
 
 class Document(Timestamped, Base):
     __tablename__ = "documents"
@@ -39,6 +50,11 @@ class Document(Timestamped, Base):
             "published_version IS NULL OR review_basis IN ('bulk', 'admin')",
             name="publication_basis",
         ),
+        CheckConstraint(
+            "category IN ('reglement', 'fiche_formation', 'frais', 'calendrier', 'admission',"
+            " 'faq', 'autre')",
+            name="category",
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -49,6 +65,7 @@ class Document(Timestamped, Base):
         ForeignKey("programs.id", ondelete="RESTRICT"), index=True
     )
     title: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(30), server_default="autre", index=True)
     source_type: Mapped[str] = mapped_column(document_source)
     source_uri: Mapped[str] = mapped_column(String(500))
     content_hash: Mapped[str] = mapped_column(CHAR(64))
