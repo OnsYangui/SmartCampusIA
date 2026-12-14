@@ -1,0 +1,4 @@
+HSA              cite l'attendue : 78 (B0 82) | regressions 5 [('d006', 'no_evidence', 'scoped'), ('d023', 'answered', 'scoped'), ('d046', 'answered', 'scoped'), ('d047', 'no_evidence', 'scoped'), ('h052', 'no_evidence', 'scoped')] | gains ['d019']
+HSA-v2           cite l'attendue : 82 (B0 82) | regressions 1 [('d023', 'answered', 'scoped')] | gains ['d019']
+HSA-probable     cite l'attendue : 81 (B0 82) | regressions 2 [('d023', 'answered', 'scoped'), ('d046', 'answered', 'scoped')] | gains ['d019']
+HSA-probable-v2  cite l'attendue : 82 (B0 82) | regressions 1 [('d023', 'answered', 'scoped')] | gains ['d019']
