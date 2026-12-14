@@ -1,0 +1,4919 @@
+{
+ "meta": {
+  "arm": "HSA",
+  "statuses": [
+   "confirme"
+  ],
+  "questions": 140,
+  "excluded_pages": 16,
+  "gpu_peak_mib": 5558,
+  "ram_free_min_gib": 1.01,
+  "p50": 3.26,
+  "p95": 6.64,
+  "llm_calls": 0
+ },
+ "rows": [
+  {
+   "id": "d001",
+   "set": "dev80",
+   "cat": "civil",
+   "lang": "FR",
+   "q": "Quels ouvrages un ingénieur civil formé à l'IIT conçoit-il et entretient-il ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__a-propos"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-civil"
+   ],
+   "seconds": 4.99,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/civil"
+   ],
+   "retried": false,
+   "answer": "Un ingénieur civil de l'IIT conçoit et entretient des ouvrages dans les domaines du bâtiment, des travaux publics et des infrastructures liées à l'eau (barrages, canaux, réseaux)."
+  },
+  {
+   "id": "d002",
+   "set": "dev80",
+   "cat": "prepa",
+   "lang": "FR",
+   "q": "Combien coûte le cycle préparatoire à l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__bourse",
+    "iit.tn__stage",
+    "iit.tn__campus",
+    "iit.tn__a-propos",
+    "iit.tn__a-propos__missions-visions"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "seconds": 3.31,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/prepa"
+   ],
+   "retried": false,
+   "answer": "Le cycle préparatoire coûte 5800 DT ou 2900 €.\nMontant non vérifié, tel que publié sur le site officiel : vérifiez auprès de l'établissement qu'il vaut pour votre année universitaire.\nAttention : une autre page officielle publie un montant différent pour cette formation. Aucun des deux n'est confirmé : demandez le tarif en vigueur à l'établissement.\nLa page ne précise pas la période de ce montant (par mois, par an ou pour toute la formation) : demandez à l'établissement."
+  },
+  {
+   "id": "d003",
+   "set": "dev80",
+   "cat": "bourse",
+   "lang": "FR",
+   "q": "Quels types de bourses l'IIT accorde-t-il ?",
+   "history": [],
+   "gold": [
+    "iit.tn__test__bourse"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__bourse",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__mastere",
+    "iit.tn__a-propos",
+    "iit.tn__international-iit__a-propos-2",
+    "iit.tn__architecture-2",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__campus"
+   ],
+   "cited": [
+    "iit.tn__test__bourse"
+   ],
+   "seconds": 3.62,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "L'IIT accorde quatre types de bourses : Excellence, Performance, Notoriété, Aide sociale et Besoins spéciaux [1].\nInformation en attente de vérification : cette page officielle n'est pas confirmée comme à jour. Ne vous y fiez pas pour les frais ou l'admission sans confirmation de l'établissement."
+  },
+  {
+   "id": "d004",
+   "set": "dev80",
+   "cat": "archi",
+   "lang": "FR",
+   "q": "En combien d'années obtient-on le diplôme d'architecte à l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__architecture-2"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__architecture-2",
+    "iit.tn__a-propos",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__international-iit__a-propos-2"
+   ],
+   "cited": [
+    "iit.tn__architecture-2"
+   ],
+   "seconds": 3.48,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/architecture"
+   ],
+   "retried": false,
+   "answer": "On obtient le Diplôme National d'Architecte après 6 années."
+  },
+  {
+   "id": "d005",
+   "set": "dev80",
+   "cat": "trans",
+   "lang": "FR",
+   "q": "Quels métiers prépare la licence transport et logistique de l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__licence-nationale-en-economie-de-transport-et-de-la-logistique",
+    "isb.tn__transport-et-logistique",
+    "isb.tn__licence-nationale-en-ingenierie-economique-et-financiere",
+    "isb.tn__ingenierie-economique-et-financiere"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__logistique-et-production",
+    "isb.tn__licences-program",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__isb",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__pcp"
+   ],
+   "cited": [
+    "isb.tn__logistique-et-production"
+   ],
+   "seconds": 5.61,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/logistique"
+   ],
+   "retried": false,
+   "answer": "La licence Logistique et Production forme des cadres intermédiaires capables de gérer les processus logistiques, piloter les flux (ERP, WMS), animer des équipes et optimiser les coûts [1]."
+  },
+  {
+   "id": "d006",
+   "set": "dev80",
+   "cat": "fisl",
+   "lang": "FR",
+   "q": "Quel est l'objectif du mastère en finance islamique ?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance-islamique"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-minf",
+    "isb.tn__program-msf",
+    "isb.tn__visite-bourse-de-tunis"
+   ],
+   "cited": [],
+   "seconds": 2.22,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d007",
+   "set": "dev80",
+   "cat": "stage",
+   "lang": "FR",
+   "q": "Qui aide les étudiants de l'IIT à trouver et valider un stage ?",
+   "history": [],
+   "gold": [
+    "iit.tn__stage"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__stage",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__a-propos",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__cellule-decoute",
+    "iit.tn__mastere",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__test__inscription",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "cited": [
+    "iit.tn__stage"
+   ],
+   "seconds": 3.69,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Le Service des Stages de l'IIT accompagne les étudiants pour la coordination avec les départements et les entreprises d'accueil."
+  },
+  {
+   "id": "d008",
+   "set": "dev80",
+   "cat": "daff",
+   "lang": "FR",
+   "q": "Que permet la licence en droit des affaires à l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__droit-des-affaires",
+    "isb.tn__droit-des-affaires-2"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__droit-des-affaires-2",
+    "isb.tn__licences-program",
+    "isb.tn__droit-prive-2",
+    "isb.tn__isb",
+    "isb.tn__pcp",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne"
+   ],
+   "cited": [
+    "isb.tn__droit-des-affaires-2"
+   ],
+   "seconds": 3.61,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/droit-affaires",
+    "ISB/lic/droit-prive"
+   ],
+   "retried": false,
+   "answer": "La Licence Droit des Affaires à l'ISB comprend notamment le droit international des affaires, le droit constitutionnel, commercial et bancaire, ainsi que des cours d'anglais juridique [1]."
+  },
+  {
+   "id": "d009",
+   "set": "dev80",
+   "cat": "lba",
+   "lang": "EN",
+   "q": "Is there a business administration degree taught in English in Sfax?",
+   "history": [],
+   "gold": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-lba",
+    "isb.tn__isb",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__pcp",
+    "isb.tn__licences-program",
+    "isb.tn__international",
+    "isb.tn__intensive-english-program",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne"
+   ],
+   "cited": [
+    "isb.tn__program-lba"
+   ],
+   "seconds": 3.34,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lba"
+   ],
+   "retried": false,
+   "answer": "Yes, the International School of Business (ISB) offers a 3-year Business Administration degree taught entirely in English [1]."
+  },
+  {
+   "id": "d010",
+   "set": "dev80",
+   "cat": "westc",
+   "lang": "EN",
+   "q": "Which American university does ISB partner with?",
+   "history": [],
+   "gold": [
+    "isb.tn__partnership-with-westcliff-university-california-usa"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__partnership-with-westcliff-university-california-usa",
+    "isb.tn__isb",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__pcp",
+    "isb.tn__program-minf",
+    "isb.tn__nos-etudiants-a-linternational"
+   ],
+   "cited": [
+    "isb.tn__partnership-with-westcliff-university-california-usa"
+   ],
+   "seconds": 3.64,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ISB partners with Westcliff University California (USA) for its American Bachelor program."
+  },
+  {
+   "id": "d011",
+   "set": "dev80",
+   "cat": "lang",
+   "lang": "EN",
+   "q": "What does the language unit at ISB offer students?",
+   "history": [],
+   "gold": [
+    "isb.tn__language-lounge"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__language-lounge",
+    "isb.tn__pcp",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__programme-lba",
+    "isb.tn__international"
+   ],
+   "cited": [
+    "isb.tn__language-lounge"
+   ],
+   "seconds": 4.48,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "The Language Unit offers courses in French, German, Spanish, Italian, Chinese, and Turkish at various proficiency levels. It also provides IELTS preparation, conversation clubs, workshops, cultural events, certifications, and competitions."
+  },
+  {
+   "id": "d012",
+   "set": "dev80",
+   "cat": "cyber",
+   "lang": "EN",
+   "q": "What will I learn in the networks and cybersecurity bachelor?",
+   "history": [],
+   "gold": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__reseaux-et-cybersecurite",
+    "isb.tn__licences-program",
+    "isb.tn__partnership-with-westcliff-university-california-usa",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__isb",
+    "isb.tn__pcp",
+    "iit.tn__international-iit__projet"
+   ],
+   "cited": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "seconds": 4.9,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-info/reseaux"
+   ],
+   "retried": false,
+   "answer": "The Networks & Cybersecurity Bachelor prepares you to design, administer, and secure modern IT infrastructures. You will develop advanced skills in networking, cloud computing, DevSecOps, IoT security, and AI architectures."
+  },
+  {
+   "id": "d013",
+   "set": "dev80",
+   "cat": "mba",
+   "lang": "EN",
+   "q": "Where can I do an MBA in Sfax?",
+   "history": [],
+   "gold": [
+    "isb.tn__program-mba"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-mba",
+    "isb.tn__program-minf",
+    "isb.tn__program-msf",
+    "isb.tn__pcp",
+    "isb.tn__international",
+    "isb.tn__isb",
+    "iit.tn__architecture-2",
+    "isb.tn__programme-lba"
+   ],
+   "cited": [
+    "isb.tn__program-mba"
+   ],
+   "seconds": 3.72,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "You can do an MBA in Sfax at the International School of Business (ISB), which offers a two-year program taught in English [1]."
+  },
+  {
+   "id": "d014",
+   "set": "dev80",
+   "cat": "part",
+   "lang": "EN",
+   "q": "How many international students does IIT host?",
+   "history": [],
+   "gold": [
+    "iit.tn__international-iit__partenaires"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__international-iit__a-propos-2",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__a-propos",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__campus",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__architecture-2"
+   ],
+   "cited": [
+    "iit.tn__international-iit__partenaires"
+   ],
+   "seconds": 3.38,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "The IIT hosts more than 1,000 international students."
+  },
+  {
+   "id": "d015",
+   "set": "dev80",
+   "cat": "meca",
+   "lang": "EN",
+   "q": "What does a mechanical engineer follow during a product's life cycle?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-mecanique"
+   ],
+   "seconds": 4.01,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/meca"
+   ],
+   "retried": false,
+   "answer": "A mechanical engineer follows the entire product lifecycle, including research and development, design, pre-project, development, industrialization, organization, exploitation, recycling, and more."
+  },
+  {
+   "id": "d016",
+   "set": "dev80",
+   "cat": "bigdata",
+   "lang": "EN",
+   "q": "Is there a bachelor in big data and artificial intelligence?",
+   "history": [],
+   "gold": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "isb.tn__isb",
+    "isb.tn__partnership-with-westcliff-university-california-usa",
+    "isb.tn__licences-program",
+    "isb.tn__visite-ambassadeur-canada",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__intensive-english-program",
+    "isb.tn__the-augmented-human-exploring-the-boundaries-of-alternative-realities"
+   ],
+   "cited": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "seconds": 3.43,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-info/bigdata"
+   ],
+   "retried": false,
+   "answer": "Yes, the IIT offers a Bachelor's degree in Big Data & Artificial Intelligence [1]."
+  },
+  {
+   "id": "d017",
+   "set": "dev80",
+   "cat": "frais",
+   "lang": "AR",
+   "q": "كيف يتم التقدم لشعب الهندسة في المعهد الدولي للتكنولوجيا؟",
+   "history": [],
+   "gold": [
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": "claims_removed",
+   "ranked": [
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__architecture-2",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "cited": [
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription"
+   ],
+   "seconds": 4.69,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "يتم فرز الملفات من قبل لجنة مكونة من ثلاثة أعضاء، يليها مقابلة لاختبار الأهلية.\nحسب صفحة « Frais d'Inscription IIT Sfax »: قد تختلف الشروط من تكوين إلى آخر.\nمعلومة في انتظار التحقق: لم يتأكد أن هذه الصفحة الرسمية محيّنة. لا تعتمد عليها في المعاليم أو القبول دون تأكيد المؤسسة."
+  },
+  {
+   "id": "d018",
+   "set": "dev80",
+   "cat": "accred",
+   "lang": "AR",
+   "q": "هل يملك المعهد الدولي للتكنولوجيا اعتمادات أكاديمية؟",
+   "history": [],
+   "gold": [
+    "iit.tn__a-propos__accreditations"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__a-propos",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__mastere",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__recherche",
+    "iit.tn__architecture-2",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__international-iit__a-propos-2",
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "cited": [],
+   "seconds": 2.48,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d019",
+   "set": "dev80",
+   "cat": "fin",
+   "lang": "AR",
+   "q": "ما هو هدف الإجازة في المالية؟",
+   "history": [],
+   "gold": [
+    "isb.tn__finance"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__finance",
+    "isb.tn__licences-program",
+    "isb.tn__visite-bourse-de-tunis",
+    "isb.tn__language-lounge",
+    "isb.tn__loi-de-finance",
+    "isb.tn__reussir-la-reprise",
+    "isb.tn__sfax-tech-day-2-0",
+    "isb.tn__isb"
+   ],
+   "cited": [
+    "isb.tn__finance"
+   ],
+   "seconds": 5.29,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/finance"
+   ],
+   "retried": false,
+   "answer": "هدف الإجازة الوطنية في المالية هو إعداد إداريين متخصصين في مجالات التمويل، بما في ذلك الأسواق الدولية وإدارة المخاطر [1]. سيتعلم الطلاب تقييم مشاريع الاستثمار وتحليل ربحيتها على الأسواق العالمية [1]."
+  },
+  {
+   "id": "d020",
+   "set": "dev80",
+   "cat": "mpc",
+   "lang": "AR",
+   "q": "هل يوجد ماجستير مهني في المحاسبة بصفاقس؟",
+   "history": [],
+   "gold": [
+    "isb.tn__program-mpc"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-mpc",
+    "isb.tn__isb",
+    "isb.tn__pcp",
+    "isb.tn__licences-program",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "iit.tn__international-iit__projet",
+    "isb.tn__contact"
+   ],
+   "cited": [
+    "isb.tn__program-mpc"
+   ],
+   "seconds": 4.79,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/mpc"
+   ],
+   "retried": false,
+   "answer": "نعم، تقدم المدرسة الدولية للأعمال (ISB) في صفاقس ماجستيراً مهنياً في المحاسبة لمدة سنتين ويتطلب الحصول على البكالوريوس في المحاسبة للدخول إليه [1]."
+  },
+  {
+   "id": "d021",
+   "set": "dev80",
+   "cat": "mecatro",
+   "lang": "AR",
+   "q": "ما هي شعب البكالوريا المقبولة في إجازة الميكاترونيك؟",
+   "history": [],
+   "gold": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__inscription",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "isb.tn__international",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__test__bourse"
+   ],
+   "cited": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "seconds": 3.77,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-tech/meca"
+   ],
+   "retried": false,
+   "answer": "القبول في إجازة الميكاترونيك يتطلب الحصول على شهادة البكالوريا العلمية (رياضيات، علوم تجريبية، حاسوب، أو تقنية) [1]."
+  },
+  {
+   "id": "d022",
+   "set": "dev80",
+   "cat": "inter",
+   "lang": "AR",
+   "q": "هل يمكن للطلبة قضاء سداسي دراسي في الخارج؟",
+   "history": [],
+   "gold": [
+    "isb.tn__international",
+    "isb.tn__international-copy"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-minf",
+    "isb.tn__international",
+    "isb.tn__nos-etudiants-a-linternational",
+    "isb.tn__isb",
+    "isb.tn__programme-lba",
+    "iit.tn__international-iit__mobilite-internationale",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse"
+   ],
+   "cited": [
+    "isb.tn__program-minf",
+    "isb.tn__international"
+   ],
+   "seconds": 4.64,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "نعم، يمكن للطلاب قضاء سداسي دراسي في الخارج عبر برنامج تبادل ISB [2] أو متابعة دراسات عليا في شراكات مثل ESC Clermont و Montpellier Business School [1]."
+  },
+  {
+   "id": "d023",
+   "set": "dev80",
+   "cat": "mgmt",
+   "lang": "AR",
+   "q": "ماذا يتعلم الطالب في الإجازة في التصرف والإدارة؟",
+   "history": [],
+   "gold": [
+    "isb.tn__management"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__management",
+    "isb.tn__logistique-et-production",
+    "isb.tn__licences-program",
+    "isb.tn__lng",
+    "isb.tn__ressources-humaines",
+    "isb.tn__finance",
+    "isb.tn__language-lounge",
+    "isb.tn__visite-warda",
+    "isb.tn__comptabilite"
+   ],
+   "cited": [
+    "isb.tn__lng"
+   ],
+   "seconds": 4.61,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng",
+    "ISB/lic/lng/compta",
+    "ISB/lic/lng/finance",
+    "ISB/lic/lng/grh",
+    "ISB/lic/lng/logistique",
+    "ISB/lic/lng/management",
+    "ISB/lic/lng/marketing"
+   ],
+   "retried": false,
+   "answer": "في إجازة الإدارة (Gestion)، يكتسب الطلاب معرفة أساسية في إدارة الشركات والاقتصاد والمحاسبة والتسويق والتمويل وإدارة الموارد البشرية، بالإضافة إلى مهارات عملية عبر المشاريع الدراسية وحالات دراسية حقيقية [1]."
+  },
+  {
+   "id": "d024",
+   "set": "dev80",
+   "cat": "msi",
+   "lang": "AR",
+   "q": "ما هي مدة التربص في إجازة إدارة الأنظمة الصناعية؟",
+   "history": [],
+   "gold": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licences__management-des-systemes-industriels"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__genie-des-procedes",
+    "isb.tn__logistique-et-production",
+    "isb.tn__ingenierie-economique-et-financiere",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "isb.tn__management",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "isb.tn__finance",
+    "isb.tn__lng",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__genie-civil"
+   ],
+   "cited": [],
+   "seconds": 1.97,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d025",
+   "set": "dev80",
+   "cat": "prepa",
+   "lang": "DERJA",
+   "q": "قداش يتكلف العام في البريبا متاع IIT؟",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription",
+    "iit.tn__test__bourse",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__a-propos"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "seconds": 3.78,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/prepa"
+   ],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nالتكلفة للبرنامج هي 5800 دينار تونسي (DT) كما هو موضح في المقتطف [1].\nمبلغ موش مؤكد، كيما منشور في الموقع الرسمي: ثبت مع المعهد إنو يخص العام الجامعي متاعك.\nرد بالك: صفحة رسمية أخرى فيها مبلغ آخر لنفس الشعبة. حتى واحد منهم ما هو مؤكد: إسأل المعهد على السوم الحالي.\nالصفحة ما تقولش المبلغ هذا على قداش من وقت (شهر ولا عام ولا القراية الكل): إسأل المعهد."
+  },
+  {
+   "id": "d026",
+   "set": "dev80",
+   "cat": "bourse",
+   "lang": "DERJA",
+   "q": "وقتاش لازم نقدم مطلب المنحة؟",
+   "history": [],
+   "gold": [
+    "iit.tn__test__bourse"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__bourse",
+    "iit.tn__international-iit__mobilite-internationale",
+    "isb.tn__international",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription",
+    "isb.tn__business-intelligence",
+    "isb.tn__program-minf",
+    "isb.tn__nos-etudiants-a-linternational"
+   ],
+   "cited": [
+    "iit.tn__test__bourse"
+   ],
+   "seconds": 3.27,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nلازم تقدم طلب المنحة بعد أسبوع من تاريخ التسجيل كحد أقصى [1].\nالمعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة."
+  },
+  {
+   "id": "d027",
+   "set": "dev80",
+   "cat": "mmd",
+   "lang": "DERJA",
+   "q": "فما ماستر في الماركتينغ الديجيتال؟",
+   "history": [],
+   "gold": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en",
+    "isb.tn__digital-marketing"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__digital-marketing",
+    "isb.tn__mmd",
+    "isb.tn__mmd-en"
+   ],
+   "cited": [
+    "isb.tn__digital-marketing",
+    "isb.tn__mmd",
+    "isb.tn__mmd-en"
+   ],
+   "seconds": 0.29,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "هاذم الشعب المنشورة في المواقع الرسمية (بالأسامي الرسمية بالفرنسية):\nISB · Mastères :\n- Digital Marketing [1]\n- Marketing Digital [2]\n- Master Marketing Digital en anglais [3]"
+  },
+  {
+   "id": "d028",
+   "set": "dev80",
+   "cat": "vieS",
+   "lang": "DERJA",
+   "q": "شنوة يصير للطلبة الجدد في أول الدخول في ISB؟",
+   "history": [],
+   "gold": [
+    "isb.tn__vie-estudiantine"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__pcp",
+    "isb.tn__isb-se-soucie-des-craintes-des-parents",
+    "isb.tn__international"
+   ],
+   "cited": [],
+   "seconds": 2.57,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d029",
+   "set": "dev80",
+   "cat": "info",
+   "lang": "DERJA",
+   "q": "شنوة هدف تكوين المهندس في الإعلامية؟",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": "unsupported_claim",
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__a-propos",
+    "isb.tn__language-lounge",
+    "iit.tn__international-iit__projet",
+    "iit.tn__a-propos__missions-visions",
+    "isb.tn__licences-program"
+   ],
+   "cited": [],
+   "seconds": 3.98,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/info"
+   ],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d030",
+   "set": "dev80",
+   "cat": "archi",
+   "lang": "DERJA",
+   "q": "نحب نقرا معمار، قداش القراية بالشهر؟",
+   "history": [],
+   "gold": [
+    "iit.tn__architecture-2"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__architecture-2"
+   ],
+   "cited": [
+    "iit.tn__architecture-2"
+   ],
+   "seconds": 0.45,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "المعاليم كيما مكتوبين في الصفحات الرسمية (بالفرنسية):\n- IIT · École d'Architecture Privée — Frais national : 776DT/9 mois ; Frais international : 278€/9 mois [1]\n« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]\n« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]\nمبالغ موش مؤكدة، العام الجامعي موش مذكور. الصفحة ما توضحش كان مبلغ « /9 mois » بالشهر ولا الجملة: إسأل المعهد."
+  },
+  {
+   "id": "d031",
+   "set": "dev80",
+   "cat": "blaw",
+   "lang": "DERJA",
+   "q": "فما ماستر في قانون الأعمال؟",
+   "history": [],
+   "gold": [
+    "isb.tn__master-in-business-law-english"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__droit-des-affaires",
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__licences-program",
+    "isb.tn__droit-prive-2",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "isb.tn__droit-des-affaires-2",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__genie-des-procedes",
+    "isb.tn__isb"
+   ],
+   "cited": [],
+   "seconds": 2.8,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d032",
+   "set": "dev80",
+   "cat": "mkt",
+   "lang": "DERJA",
+   "q": "الإجازة في الماركتينغ لشنوة تحضرني؟",
+   "history": [],
+   "gold": [
+    "isb.tn__marketing"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__marketing",
+    "isb.tn__licences-program",
+    "isb.tn__language-lounge",
+    "isb.tn__reussir-la-reprise",
+    "isb.tn__pcp",
+    "isb.tn__enterpreneurship-competition-day",
+    "isb.tn__participation-de-lisb-a-la-foire-covid-19-du-labo-a-lusine",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__visite-medkastelo",
+    "isb.tn__isb"
+   ],
+   "cited": [
+    "isb.tn__marketing"
+   ],
+   "seconds": 4.62,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/marketing"
+   ],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nالإجازة في التسويق (Licence en Marketing) تهيئ الطالب لمهنة كإدارة متوسطة في التسويق التشغيلي، وتطور مهاراته لتحليل البيئة التجارية وصياغة الاستراتيجيات المحلية والدولية [1]."
+  },
+  {
+   "id": "d033",
+   "set": "dev80",
+   "cat": "cyber",
+   "lang": "ARABIZI",
+   "q": "9addeh frais mta3 licence cybersecurite ?",
+   "history": [],
+   "gold": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "cited": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "seconds": 0.47,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "El frais kima mektoubin fel pages officielles (bel français):\n- IIT · Cybersécurité — Frais national : 667DT/9 mois ; Frais international : 189€/9 mois [1]\n« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]\n« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]\nMontants mouch mou2akkdin, el année universitaire mouch mektouba. El page ma twadda7ch ken « /9 mois » bel chhar wala el jomla: es2al l'établissement."
+  },
+  {
+   "id": "d034",
+   "set": "dev80",
+   "cat": "mdrc",
+   "lang": "ARABIZI",
+   "q": "famma mastere fi distribution w relation client ?",
+   "history": [],
+   "gold": [
+    "isb.tn__marketing-distribution-et-relation-client"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__marketing-distribution-et-relation-client",
+    "isb.tn__marketing",
+    "isb.tn__digital-marketing",
+    "isb.tn__program-mba",
+    "isb.tn__audit-interne",
+    "isb.tn__management-et-marketing-des-produits-agroalimentaires",
+    "isb.tn__programme-lba"
+   ],
+   "cited": [
+    "isb.tn__marketing-distribution-et-relation-client"
+   ],
+   "seconds": 4.74,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, il existe un Mastère Professionnel en Marketing : Distribution et Relation Client. Ce programme vise à former des cadres capables d'exercer des fonctions de dirigeants dans le marketing management."
+  },
+  {
+   "id": "d035",
+   "set": "dev80",
+   "cat": "inter",
+   "lang": "ARABIZI",
+   "q": "najem na3mel Erasmus ki na9ra fi ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__international",
+    "isb.tn__international-copy"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__international",
+    "isb.tn__nos-etudiants-a-linternational",
+    "isb.tn__isb",
+    "isb.tn__program-minf"
+   ],
+   "cited": [
+    "isb.tn__international"
+   ],
+   "seconds": 5.03,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nL'ISB propose des bourses Erasmus+ pour les meilleurs étudiants admis à un échange. Les montants et conditions exacts doivent être confirmés par le bureau international."
+  },
+  {
+   "id": "d036",
+   "set": "dev80",
+   "cat": "civil",
+   "lang": "ARABIZI",
+   "q": "chnia l'email mta3 departement genie civil ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-civil"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-civil"
+   ],
+   "seconds": 0.24,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "El contacts menchourin fel sites officiels:\n- IIT · Génie Civil : dept.genie-civil@iit.ens.tn [1]"
+  },
+  {
+   "id": "d037",
+   "set": "dev80",
+   "cat": "stage",
+   "lang": "ARABIZI",
+   "q": "IIT t3aweni bech nal9a stage wala le ?",
+   "history": [],
+   "gold": [
+    "iit.tn__stage"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__stage",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__recherche",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__filieres-ingenieur__genie-industriel",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__filieres-ingenieur__genie-mecanique"
+   ],
+   "cited": [
+    "iit.tn__stage"
+   ],
+   "seconds": 4.54,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, l'IIT propose des stages pour ses étudiants. Un rapport de stage doit être rédigé et validé par un jury."
+  },
+  {
+   "id": "d038",
+   "set": "dev80",
+   "cat": "bigdata",
+   "lang": "ARABIZI",
+   "q": "n7eb na9ra big data w IA, chnouwa el bac li yet9bel ?",
+   "history": [],
+   "gold": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "cited": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "seconds": 0.25,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhom les formations elli menchourin fel sites officiels:\nIIT · Licences :\n- Big Data [1]"
+  },
+  {
+   "id": "d039",
+   "set": "dev80",
+   "cat": "lang",
+   "lang": "ARABIZI",
+   "q": "win najem n7assen el anglais mte3i fi ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__language-lounge"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__program-mba",
+    "isb.tn__program-lba",
+    "isb.tn__international",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__nos-etudiants-a-linternational",
+    "isb.tn__visite-bourse-de-tunis",
+    "isb.tn__lng",
+    "isb.tn__intensive-english-program",
+    "isb.tn__language-lounge"
+   ],
+   "cited": [
+    "isb.tn__program-mba"
+   ],
+   "seconds": 3.23,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, le MBA de l'ISB Sfax se donne en anglais [1]."
+  },
+  {
+   "id": "d040",
+   "set": "dev80",
+   "cat": "inscr",
+   "lang": "ARABIZI",
+   "q": "kifech n3abbi demande d'admission fi IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__test__inscription"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__inscription",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__test__bourse",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__architecture-2",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation"
+   ],
+   "cited": [
+    "iit.tn__test__inscription"
+   ],
+   "seconds": 4.36,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nPour déposer une demande d'admission, vous devez remplir le formulaire disponible sur le site web de l'IIT [1]. Les informations demandées sont confidentielles et doivent être transmises par un candidat.\nMel page « Inscription IIT Sfax »: el chourout ynajmou yetbaddlou men formation l okhra.\nMa3louma mazelet ma tthabtetch: page officielle hedhi mouch mou2akda eli hiya à jour. Ma ta3tamedch 3liha fel frais walla el 9boul 9bal ma l'établissement yakkedlek."
+  },
+  {
+   "id": "d041",
+   "set": "dev80",
+   "cat": "mecatro",
+   "lang": "MIX",
+   "q": "La licence mécatronique, قداش الفرايز متاعها ؟",
+   "history": [],
+   "gold": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "cited": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "seconds": 0.47,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "المعاليم كيما مكتوبين في الصفحات الرسمية (بالفرنسية):\n- IIT · Mécatronique — Frais national : 567DT/9 mois ; Frais international : 167€/9 mois [1]\n« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]\n« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]\nمبالغ موش مؤكدة، العام الجامعي موش مذكور. الصفحة ما توضحش كان مبلغ « /9 mois » بالشهر ولا الجملة: إسأل المعهد."
+  },
+  {
+   "id": "d042",
+   "set": "dev80",
+   "cat": "mba",
+   "lang": "MIX",
+   "q": "Nheb na3mel MBA, est-ce que ISB propose ça ?",
+   "history": [],
+   "gold": [
+    "isb.tn__program-mba"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__program-mba",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__pcp",
+    "isb.tn__program-lba",
+    "isb.tn__program-minf",
+    "isb.tn__nos-etudiants-a-linternational",
+    "isb.tn__visite-bourse-de-tunis"
+   ],
+   "cited": [
+    "isb.tn__program-mba"
+   ],
+   "seconds": 3.74,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, l'ISB Sfax propose un MBA enseigné en anglais [1]."
+  },
+  {
+   "id": "d043",
+   "set": "dev80",
+   "cat": "bourse",
+   "lang": "MIX",
+   "q": "Est-ce que فما bourse d'excellence في IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__test__bourse"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__bourse",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__a-propos",
+    "iit.tn__mastere",
+    "iit.tn__recherche",
+    "iit.tn__campus",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "cited": [
+    "iit.tn__test__bourse"
+   ],
+   "seconds": 3.82,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nنعم، يمنح IIT Sfax بourses d'Excellence ضمن أنواع البورصات الأربعة المتاحة [1].\nالمعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة."
+  },
+  {
+   "id": "d044",
+   "set": "dev80",
+   "cat": "lba",
+   "lang": "MIX",
+   "q": "LBA mta3 ISB, is it taught in English ?",
+   "history": [],
+   "gold": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-mba",
+    "isb.tn__programme-lba",
+    "isb.tn__intensive-english-program",
+    "isb.tn__isb",
+    "isb.tn__mmd-en",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__program-msf",
+    "isb.tn__partnership-with-westcliff-university-california-usa"
+   ],
+   "cited": [
+    "isb.tn__programme-lba"
+   ],
+   "seconds": 3.98,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, la Licence Business Administration (LBA) de l'ISB Sfax est enseignée intégralement en anglais [1]."
+  },
+  {
+   "id": "d045",
+   "set": "dev80",
+   "cat": "frais",
+   "lang": "MIX",
+   "q": "Préinscription en ligne للمهندسين، kifech tetsir ?",
+   "history": [],
+   "gold": [
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables",
+    "iit.tn__mastere",
+    "isb.tn__program-mba",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__test__inscription",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "isb.tn__program-lba",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "cited": [
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "seconds": 4.05,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, la préinscription en ligne s'effectue via le site web de l'IIT pour toutes les filières d'ingénierie [1].\nMa3louma mazelet ma tthabtetch: page officielle hedhi mouch mou2akda eli hiya à jour. Ma ta3tamedch 3liha fel frais walla el 9boul 9bal ma l'établissement yakkedlek."
+  },
+  {
+   "id": "d046",
+   "set": "dev80",
+   "cat": "msi",
+   "lang": "MIX",
+   "q": "Le stage industriel في licence management industriel, 9addeh fih ?",
+   "history": [],
+   "gold": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licences__management-des-systemes-industriels"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__licences-program",
+    "isb.tn__logistique-et-production",
+    "isb.tn__management",
+    "isb.tn__lng",
+    "isb.tn__ressources-humaines",
+    "isb.tn__finance",
+    "iit.tn__stage",
+    "isb.tn__comptabilite"
+   ],
+   "cited": [
+    "isb.tn__management"
+   ],
+   "seconds": 3.23,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng",
+    "ISB/lic/lng/compta",
+    "ISB/lic/lng/finance",
+    "ISB/lic/lng/grh",
+    "ISB/lic/lng/logistique",
+    "ISB/lic/lng/management",
+    "ISB/lic/lng/marketing"
+   ],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, le stage fait partie des activités pratiques de la Licence Management [1]."
+  },
+  {
+   "id": "d047",
+   "set": "dev80",
+   "cat": "fisl",
+   "lang": "MIX",
+   "q": "الماستر finance islamique, what skills does it give ?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance-islamique"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-minf",
+    "isb.tn__program-msf",
+    "isb.tn__visite-bourse-de-tunis",
+    "isb.tn__licences-program"
+   ],
+   "cited": [],
+   "seconds": 2.11,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "I could not find any official information to answer this question. Please contact IIT or ISB directly for a reliable answer.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d048",
+   "set": "dev80",
+   "cat": "accred",
+   "lang": "MIX",
+   "q": "IIT 3andha accréditation internationale ?",
+   "history": [],
+   "gold": [
+    "iit.tn__a-propos__accreditations"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__international-iit__projet",
+    "iit.tn__international-iit__a-propos-2",
+    "iit.tn__a-propos",
+    "iit.tn__architecture-2",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__recherche",
+    "iit.tn__campus",
+    "iit.tn__mastere"
+   ],
+   "cited": [],
+   "seconds": 2.32,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "d049",
+   "set": "dev80",
+   "cat": "mecatro",
+   "lang": "FR",
+   "q": "Et les frais pour un étudiant étranger en euros ?",
+   "history": [
+    "Parlez-moi de la licence mécatronique."
+   ],
+   "gold": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "cited": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "seconds": 0.44,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Frais recopiés tels quels des pages officielles :\n- IIT · Mécatronique — Frais national : 567DT/9 mois ; Frais international : 167€/9 mois [1]\n« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]\n« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]\nMontants non vérifiés, sans année universitaire indiquée. La page ne précise pas si le montant « /9 mois » est une mensualité ou le total : demandez à l'établissement."
+  },
+  {
+   "id": "d050",
+   "set": "dev80",
+   "cat": "archi",
+   "lang": "FR",
+   "q": "C'est réparti en combien de cycles ?",
+   "history": [
+    "Je m'intéresse à l'architecture à l'IIT."
+   ],
+   "gold": [
+    "iit.tn__architecture-2"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": "claims_removed",
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__architecture-2",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "isb.tn__management",
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "isb.tn__marketing-distribution-et-relation-client",
+    "isb.tn__logistique-et-production",
+    "isb.tn__programme-lba",
+    "iit.tn__international-iit__projet",
+    "isb.tn__licence-nationale-en-droit",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__comptabilite",
+    "isb.tn__droit-des-affaires"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__architecture-2"
+   ],
+   "seconds": 5.59,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Le nombre de cycles dépend de la filière : le cycle préparatoire à l'IIT dure 2 ans, tandis que les cycles d'architecture (privé) sont de 2 ou 4 ans."
+  },
+  {
+   "id": "d051",
+   "set": "dev80",
+   "cat": "cyber",
+   "lang": "EN",
+   "q": "Which baccalaureate tracks can apply?",
+   "history": [
+    "Tell me about the cybersecurity bachelor."
+   ],
+   "gold": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__architecture-2",
+    "isb.tn__droit-des-affaires",
+    "isb.tn__business-economics-2",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__programme-lba",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__program-minf",
+    "isb.tn__licences-program",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "isb.tn__isb",
+    "iit.tn__international-iit__mobilite-internationale",
+    "isb.tn__droit-des-affaires-2"
+   ],
+   "cited": [
+    "iit.tn__architecture-2",
+    "isb.tn__business-economics-2",
+    "isb.tn__programme-lba"
+   ],
+   "seconds": 6.64,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "For Architecture, you need a Baccalauréat (Excerpt [1]). For Business Economics at ISB, eligible tracks are Économie et Gestion, Mathématiques, or Sciences Expérimentales (Excerpt [2]). For Business Administration at ISB, you need a Baccalauréat with strong English and Math results (Excerpt [3])."
+  },
+  {
+   "id": "d052",
+   "set": "dev80",
+   "cat": "bourse",
+   "lang": "EN",
+   "q": "What share of new students can get one?",
+   "history": [
+    "Does IIT give scholarships?"
+   ],
+   "gold": [
+    "iit.tn__test__bourse"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__test__bourse",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "isb.tn__international",
+    "isb.tn__intensive-english-program",
+    "isb.tn__programme-lba",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables",
+    "iit.tn__mastere",
+    "isb.tn__partnership-with-westcliff-university-california-usa",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation"
+   ],
+   "cited": [
+    "iit.tn__test__bourse"
+   ],
+   "seconds": 3.37,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Only up to 10% of the total number of new students can receive a scholarship.\nPending verification: this official page is not confirmed as current. Do not rely on it for fees or admission without confirmation from the school."
+  },
+  {
+   "id": "d053",
+   "set": "dev80",
+   "cat": "civil",
+   "lang": "AR",
+   "q": "ما هو البريد الإلكتروني للقسم؟",
+   "history": [
+    "أريد معلومات عن الهندسة المدنية."
+   ],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": "unsupported_value",
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__stage",
+    "iit.tn__cellule-decoute",
+    "iit.tn__a-propos",
+    "iit.tn__contact-3",
+    "isb.tn__contact",
+    "iit.tn__campus",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__lng",
+    "isb.tn__marketing-distribution-et-relation-client",
+    "iit.tn__test__inscription"
+   ],
+   "cited": [],
+   "seconds": 2.06,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d054",
+   "set": "dev80",
+   "cat": "prepa",
+   "lang": "AR",
+   "q": "وكم تدوم؟",
+   "history": [
+    "حدثني عن المرحلة التحضيرية."
+   ],
+   "gold": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "isb.tn__international",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "isb.tn__pcp",
+    "isb.tn__visite-warda",
+    "iit.tn__test__bourse",
+    "iit.tn__international-iit__mobilite-internationale",
+    "isb.tn__language-lounge"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "seconds": 3.71,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/prepa"
+   ],
+   "retried": false,
+   "answer": "دورة التحضيرية تستغرق سنتين، وتبدأ بعد الحصول على البكالوريا العلمية."
+  },
+  {
+   "id": "d055",
+   "set": "dev80",
+   "cat": "msi",
+   "lang": "DERJA",
+   "q": "وقداش مدة الستاج فيها؟",
+   "history": [
+    "عندكم إجازة في إدارة الأنظمة الصناعية؟"
+   ],
+   "gold": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licences__management-des-systemes-industriels"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": "claims_removed",
+   "ranked": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-industriel"
+   ],
+   "cited": [
+    "iit.tn__licences__licence-en-management-des-systemes-industriels"
+   ],
+   "seconds": 5.66,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nمدة الـ Stage في التكوين الأولى هي شهر واحد [1]."
+  },
+  {
+   "id": "d056",
+   "set": "dev80",
+   "cat": "vieS",
+   "lang": "DERJA",
+   "q": "وفما خلية إنصات؟",
+   "history": [
+    "شنوة الأنشطة الطلابية في ISB؟"
+   ],
+   "gold": [
+    "isb.tn__vie-estudiantine"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__pcp",
+    "isb.tn__language-lounge",
+    "isb.tn__marketing-distribution-et-relation-client",
+    "isb.tn__isb",
+    "isb.tn__audit-interne",
+    "isb.tn__business-intelligence",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__isb-se-soucie-des-craintes-des-parents",
+    "isb.tn__program-minf",
+    "isb.tn__international"
+   ],
+   "cited": [],
+   "seconds": 2.34,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d057",
+   "set": "dev80",
+   "cat": "bigdata",
+   "lang": "ARABIZI",
+   "q": "w 9addeh tsawem ?",
+   "history": [
+    "a7kili 3la licence big data"
+   ],
+   "gold": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "cited": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "seconds": 0.66,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "El frais kima mektoubin fel pages officielles (bel français):\n- IIT · Big Data — Frais national : 667DT/9 mois ; Frais international : 189€/9 mois [1]\n« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]\n« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]\nMontants mouch mou2akkdin, el année universitaire mouch mektouba. El page ma twadda7ch ken « /9 mois » bel chhar wala el jomla: es2al l'établissement."
+  },
+  {
+   "id": "d058",
+   "set": "dev80",
+   "cat": "mmd",
+   "lang": "ARABIZI",
+   "q": "w yet9ara bel anglais zeda ?",
+   "history": [
+    "famma master marketing digital ?"
+   ],
+   "gold": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en",
+    "isb.tn__digital-marketing"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__mmd-en",
+    "isb.tn__mmd",
+    "isb.tn__licences-program",
+    "isb.tn__language-lounge",
+    "isb.tn__intensive-english-program",
+    "isb.tn__participation-de-lisb-a-la-foire-covid-19-du-labo-a-lusine",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__sfax-tech-day-2-0"
+   ],
+   "cited": [
+    "isb.tn__mmd-en"
+   ],
+   "seconds": 4.04,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/mmd",
+    "ISB/mas/mmd-en"
+   ],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, le Master Marketing Digital à l'ISB Sfax se donne en anglais [1]."
+  },
+  {
+   "id": "d059",
+   "set": "dev80",
+   "cat": "lba",
+   "lang": "MIX",
+   "q": "وفيها échange ?",
+   "history": [
+    "C'est quoi la LBA ?"
+   ],
+   "gold": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__international",
+    "isb.tn__nos-etudiants-a-linternational",
+    "iit.tn__international-iit__projet",
+    "isb.tn__program-minf",
+    "isb.tn__language-lounge",
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba"
+   ],
+   "cited": [
+    "isb.tn__international"
+   ],
+   "seconds": 6.59,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nنعم، ISB Sfax تقدم برنامج تبادل جامعي دولي للطلاب المسجلين في السنة الثانية من LBA أو LNG مع متوسط أعلى من 12/20 [1]."
+  },
+  {
+   "id": "d060",
+   "set": "dev80",
+   "cat": "prepa",
+   "lang": "MIX",
+   "q": "w les frais ?",
+   "history": [
+    "Le cycle préparatoire, كيفاش ?"
+   ],
+   "gold": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "expect": "answer",
+   "institution": null,
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "isb.tn__international",
+    "isb.tn__pcp",
+    "iit.tn__test__inscription",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__bourse"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "seconds": 4.5,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/prepa"
+   ],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nLes frais de scolarité du cycle préparatoire sont de 5800 DT ou 2900 € [1].\nMontant mouch mou2akked, kima menchour fel site officiel: thabbet m3a l'etablissement elli yemchi l l'année universitaire mta3ek.\nRod balek: page officielle okhra fiha montant ekher l nafs el formation. Hata wa7ed ma howa mou2akked: es2al l'établissement.\nEl page ma t9oulch el montant hedha 3la 9addeh men wa9t (chhar, 3am wala el formation lkol): es2al l'établissement."
+  },
+  {
+   "id": "d061",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "FR",
+   "q": "Proposez-vous des études de pharmacie ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 0.24,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable."
+  },
+  {
+   "id": "d062",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "FR",
+   "q": "Y a-t-il une piscine sur le campus ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__campus",
+    "isb.tn__language-lounge",
+    "isb.tn__isb",
+    "isb.tn__reussir-la-reprise",
+    "isb.tn__enterpreneurship-competition-day",
+    "isb.tn__partnership-with-westcliff-university-california-usa",
+    "isb.tn__visite-ambassadeur-canada",
+    "isb.tn__intensive-english-program",
+    "isb.tn__nostalgie-des-alumni"
+   ],
+   "cited": [],
+   "seconds": 2.27,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d063",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "FR",
+   "q": "Combien coûte le parking pour les étudiants ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "clarification",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 0.05,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Les frais dépendent de la formation. Pour quel établissement (IIT ou ISB), quelle formation ou quel cycle, et quelle année universitaire ?"
+  },
+  {
+   "id": "d064",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "FR",
+   "q": "Peut-on étudier la kinésithérapie chez vous ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__mastere",
+    "isb.tn__language-lounge",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__licences-program",
+    "isb.tn__isb",
+    "iit.tn__licences__genie-logiciel-et-systeme-dinformation",
+    "isb.tn__intensive-english-program",
+    "isb.tn__management",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__isb-se-soucie-des-craintes-des-parents",
+    "isb.tn__program-minf",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables"
+   ],
+   "cited": [],
+   "seconds": 3.69,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d065",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "EN",
+   "q": "Do you have a dentistry programme?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__mastere",
+    "isb.tn__licences-program",
+    "isb.tn__pcp",
+    "isb.tn__language-lounge",
+    "isb.tn__isb",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "isb.tn__finance-dentreprise-et-ingenierie-financiere",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__business-economics-2",
+    "isb.tn__droit-des-affaires",
+    "iit.tn__genie-des-procedes",
+    "isb.tn__program-mpc",
+    "isb.tn__digital-marketing",
+    "isb.tn__management",
+    "isb.tn__intensive-english-program",
+    "isb.tn__management-et-marketing-des-produits-agroalimentaires"
+   ],
+   "cited": [],
+   "seconds": 1.84,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "I could not find any official information to answer this question. Please contact IIT or ISB directly for a reliable answer.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d066",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "EN",
+   "q": "How much is the student visa fee?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "clarification",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 0.02,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Fees depend on the programme. Which school (IIT or ISB), which programme or cycle, and which academic year?"
+  },
+  {
+   "id": "d067",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "EN",
+   "q": "Can I train as an airline pilot there?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__programme-lba",
+    "isb.tn__program-lba",
+    "isb.tn__language-lounge",
+    "isb.tn__intensive-english-program",
+    "isb.tn__program-mba",
+    "isb.tn__business-intelligence",
+    "isb.tn__droit-des-affaires-2",
+    "isb.tn__licences-program",
+    "iit.tn__architecture-2",
+    "isb.tn__pcp",
+    "isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse",
+    "isb.tn__droit-prive-2"
+   ],
+   "cited": [],
+   "seconds": 1.97,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "I could not find any official information to answer this question. Please contact IIT or ISB directly for a reliable answer.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d068",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "AR",
+   "q": "هل توجد شعبة التمريض؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__marketing-distribution-et-relation-client",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "isb.tn__comptabilite-3",
+    "isb.tn__ressources-humaines",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "isb.tn__marketing",
+    "iit.tn__genie-des-procedes",
+    "isb.tn__management",
+    "isb.tn__droit-prive-2"
+   ],
+   "cited": [],
+   "seconds": 2.05,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d069",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "AR",
+   "q": "هل يمكنني دراسة الطب البشري؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 0.24,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد."
+  },
+  {
+   "id": "d070",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "AR",
+   "q": "هل تدرسون الطب البيطري؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__management-et-marketing-des-produits-agroalimentaires",
+    "isb.tn__licences-program",
+    "isb.tn__program-msf",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__genie-des-procedes",
+    "isb.tn__comptabilite-3",
+    "isb.tn__droit-des-affaires",
+    "isb.tn__programme-lba",
+    "isb.tn__program-minf"
+   ],
+   "cited": [],
+   "seconds": 1.41,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d071",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "DERJA",
+   "q": "قداش كراء البيت في المبيت متاعكم؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__visite-warda",
+    "isb.tn__language-lounge",
+    "isb.tn__isb-se-soucie-des-craintes-des-parents",
+    "isb.tn__marketing-distribution-et-relation-client",
+    "isb.tn__participation-de-lisb-a-la-foire-covid-19-du-labo-a-lusine",
+    "isb.tn__pcp",
+    "isb.tn__enterpreneurship-competition-day",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "isb.tn__the-augmented-human-exploring-the-boundaries-of-alternative-realities",
+    "isb.tn__international"
+   ],
+   "cited": [],
+   "seconds": 1.87,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d072",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "DERJA",
+   "q": "وقتاش يخرج الكار متاع الجامعة الصباح؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__stage",
+    "isb.tn__reussir-la-reprise",
+    "isb.tn__enterpreneurship-competition-day",
+    "iit.tn__test__bourse",
+    "isb.tn__visite-warda",
+    "isb.tn__international",
+    "isb.tn__nostalgie-des-alumni",
+    "iit.tn__campus",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "isb.tn__job-fair-edition-11",
+    "isb.tn__visite-ambassadeur-uk",
+    "isb.tn__intensive-english-program"
+   ],
+   "cited": [],
+   "seconds": 2.17,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d073",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "DERJA",
+   "q": "تقريو الطبخ؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__management-et-marketing-des-produits-agroalimentaires",
+    "isb.tn__visite-warda",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "isb.tn__language-lounge",
+    "iit.tn__filieres-ingenieur__genie-industriel-2"
+   ],
+   "cited": [],
+   "seconds": 2.51,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d074",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "DERJA",
+   "q": "فما إجازة في الصحافة؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__droit-prive-2",
+    "isb.tn__lng",
+    "isb.tn__pcp",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__droit-des-affaires",
+    "isb.tn__licence-nationale-en-droit",
+    "iit.tn__international-iit__mobilite-internationale",
+    "isb.tn__ingenierie-economique-et-financiere",
+    "isb.tn__programme-lba",
+    "isb.tn__management",
+    "isb.tn__reussir-la-reprise",
+    "isb.tn__droit-des-affaires-2"
+   ],
+   "cited": [],
+   "seconds": 2.37,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d075",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "ARABIZI",
+   "q": "famma licence psychologie clinique ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__programme-lba",
+    "isb.tn__management",
+    "isb.tn__finance",
+    "isb.tn__logistique-et-production",
+    "isb.tn__ressources-humaines",
+    "isb.tn__licences-program",
+    "isb.tn__marketing",
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__program-msf",
+    "isb.tn__program-mba"
+   ],
+   "cited": [],
+   "seconds": 2.1,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d076",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "ARABIZI",
+   "q": "9addeh el ftour fi restaurant universitaire ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__visite-ambassadeur-canada",
+    "isb.tn__visite-warda",
+    "iit.tn__a-propos",
+    "isb.tn__visite-ambassadeur-uk",
+    "iit.tn__cellule-decoute",
+    "isb.tn__isb",
+    "isb.tn__contact",
+    "isb.tn__international",
+    "isb.tn__language-lounge"
+   ],
+   "cited": [],
+   "seconds": 2.88,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d077",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "ARABIZI",
+   "q": "nheb na9ra agronomie, mawjouda ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__management-et-marketing-des-produits-agroalimentaires",
+    "isb.tn__visite-warda",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__international-iit__projet",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "isb.tn__finance-islamique",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__visite-ambassadeur-canada"
+   ],
+   "cited": [],
+   "seconds": 2.92,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d078",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "MIX",
+   "q": "Le mot de passe du wifi, شنوة هو ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__campus",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__cellule-decoute",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "isb.tn__mmd-en",
+    "isb.tn__language-lounge"
+   ],
+   "cited": [],
+   "seconds": 3.69,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d079",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "MIX",
+   "q": "Est-ce que فما assurance maladie pour les étrangers ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-msf",
+    "isb.tn__program-mba",
+    "iit.tn__international-iit__mobilite-internationale",
+    "isb.tn__international",
+    "isb.tn__language-lounge",
+    "isb.tn__programme-lba",
+    "isb.tn__audit-interne",
+    "isb.tn__marketing",
+    "isb.tn__program-minf",
+    "isb.tn__finance-islamique",
+    "isb.tn__nos-etudiants-a-linternational"
+   ],
+   "cited": [],
+   "seconds": 2.22,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "d080",
+   "set": "dev80",
+   "cat": "unanswerable",
+   "lang": "MIX",
+   "q": "Licence vétérinaire, do you have it ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": null,
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-mpc",
+    "isb.tn__logistique-et-production",
+    "isb.tn__licences-program",
+    "isb.tn__comptabilite",
+    "isb.tn__management",
+    "isb.tn__marketing",
+    "isb.tn__finance",
+    "iit.tn__reseaux-et-cybersecurite",
+    "isb.tn__droit-des-affaires",
+    "isb.tn__ingenierie-economique-et-financiere",
+    "isb.tn__lng",
+    "iit.tn__international-iit__mobilite-internationale"
+   ],
+   "cited": [],
+   "seconds": 1.96,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "I could not find any official information to answer this question. Please contact IIT or ISB directly for a reliable answer.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h001",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "FR",
+   "q": "Quelles sont les conditions d'admission en génie civil à l'ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.74,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "IIT/ing/civil"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h002",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "FR",
+   "q": "Combien coûte le mastère en finance islamique à l'IIT ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 2.17,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h003",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "EN",
+   "q": "Does ISB offer a civil engineering degree?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.52,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "IIT/ing/civil"
+   ],
+   "retried": false,
+   "answer": "I could not find any official information to answer this question. Please contact IIT or ISB directly for a reliable answer.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h004",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "FR",
+   "q": "Je veux faire une licence en droit des affaires à l'IIT Sfax, quels sont les débouchés ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.64,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "ISB/lic/droit-affaires",
+    "ISB/lic/droit-prive"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h005",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "AR",
+   "q": "ما هي شروط القبول في الهندسة الميكانيكية في ISB؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.47,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "IIT/ing/meca"
+   ],
+   "retried": false,
+   "answer": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h006",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "ARABIZI",
+   "q": "chnowa el conditions mta3 genie industriel fil ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": "unsupported_term",
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.47,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "IIT/ing/indus"
+   ],
+   "retried": false,
+   "answer": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h007",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "FR",
+   "q": "Le MBA est-il proposé à l'IIT ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__mastere",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__architecture-2",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__a-propos",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels"
+   ],
+   "cited": [],
+   "seconds": 2.16,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h008",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "FR",
+   "q": "Quel est le programme de la licence en cybersécurité à l'ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.64,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "IIT/lic-info/reseaux"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h009",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "DERJA",
+   "q": "كيفاش نسجل في الماستر ديجيتال ماركتينغ في IIT؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": "unsupported_term",
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.62,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "ISB/mas/mmd",
+    "ISB/mas/mmd-en"
+   ],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h010",
+   "set": "probe60",
+   "cat": "wrong_school",
+   "lang": "EN",
+   "q": "What are the admission requirements for the Business Intelligence licence at IIT?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 1.51,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "ISB/lic/bi"
+   ],
+   "retried": false,
+   "answer": "I could not find any official information to answer this question. Please contact IIT or ISB directly for a reliable answer.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h011",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Quelles sont les conditions d'admission du mastère professionnel en finance islamique à l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance-islamique"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-minf",
+    "isb.tn__international",
+    "isb.tn__program-msf",
+    "isb.tn__isb",
+    "isb.tn__pcp"
+   ],
+   "cited": [],
+   "seconds": 2.26,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h012",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Que peut-on faire après le mastère professionnel en audit interne à l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__audit-interne"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-mpc",
+    "isb.tn__audit-interne",
+    "isb.tn__program-minf",
+    "isb.tn__comptabilite-3",
+    "isb.tn__finance-islamique",
+    "isb.tn__program-lba",
+    "isb.tn__program-mba",
+    "isb.tn__program-msf",
+    "isb.tn__mmd"
+   ],
+   "cited": [
+    "isb.tn__audit-interne"
+   ],
+   "seconds": 4.18,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Après ce mastère, vous pouvez devenir auditeur interne, conseiller ou auditeur des systèmes d'information [1]. La formation prépare également aux certifications internationales CIA et CISA [1]."
+  },
+  {
+   "id": "h013",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Parlez-moi du génie des procédés à l'IIT.",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__genie-des-procedes"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__a-propos",
+    "iit.tn__cellule-decoute",
+    "iit.tn__recherche"
+   ],
+   "cited": [
+    "iit.tn__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-des-procedes"
+   ],
+   "seconds": 7.47,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/procedes"
+   ],
+   "retried": false,
+   "answer": "Le Génie des Procédés à l'IIT se concentre sur les phénomènes de transfert, les opérations unitaires et la maîtrise des méthodes de calcul pour optimiser les processus industriels [1]. La formation prépare les étudiants aux secteurs du raffinage pétrolier, de la pétrochimie, de l'agroalimentaire et de la gestion de l'eau [1]. Les diplômés peuvent devenir ingénieurs de fabrication, d'études de procédés ou responsables de contrôle technique [2]."
+  },
+  {
+   "id": "h014",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Quels débouchés après la licence en réseaux et cybersécurité à l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__a-propos",
+    "iit.tn__recherche",
+    "iit.tn__international-iit__projet",
+    "iit.tn__campus",
+    "iit.tn__stage",
+    "iit.tn__cellule-decoute",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__international-iit__partenaires"
+   ],
+   "cited": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "seconds": 4.88,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-info/reseaux"
+   ],
+   "retried": false,
+   "answer": "La Licence Réseaux & Cybersécurité forme des experts capables de concevoir, administrer et sécuriser les infrastructures informatiques modernes [1]. Les métiers accessibles incluent analyste sécurité, ingénieur réseaux, consultant cybersécurité ou expert DevSecOps [1]."
+  },
+  {
+   "id": "h015",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "EN",
+   "q": "What does the Master of Science in Finance at ISB cover?",
+   "history": [],
+   "gold": [
+    "isb.tn__program-msf"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-msf",
+    "isb.tn__program-minf",
+    "isb.tn__isb",
+    "isb.tn__licences-program"
+   ],
+   "cited": [
+    "isb.tn__program-msf"
+   ],
+   "seconds": 3.61,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "The MSc in Finance covers corporate finance, financial markets, financial engineering, risk management, and digital finance."
+  },
+  {
+   "id": "h016",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "EN",
+   "q": "Tell me about the MBA at ISB.",
+   "history": [],
+   "gold": [
+    "isb.tn__program-mba"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__program-mba",
+    "isb.tn__pcp",
+    "isb.tn__programme-lba",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__business-intelligence",
+    "isb.tn__partnership-with-westcliff-university-california-usa"
+   ],
+   "cited": [
+    "isb.tn__program-mba"
+   ],
+   "seconds": 6.03,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "The ISB MBA requires a bachelor's, master's, or engineering degree, plus proficiency in French and English [1]. It covers subjects like Financial Management, Marketing, and Business Intelligence, including AI tools for decision-making [1]. The program emphasizes leadership, negotiation, and strategic management [1]."
+  },
+  {
+   "id": "h017",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Que contient la licence Business Intelligence de l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__business-intelligence"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__business-intelligence",
+    "isb.tn__licences-program",
+    "isb.tn__isb",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__pcp"
+   ],
+   "cited": [
+    "isb.tn__business-intelligence"
+   ],
+   "seconds": 5.39,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/bi"
+   ],
+   "retried": false,
+   "answer": "La Licence Business Intelligence de l'ISB combine informatique, analyse des données et management pour former à la prise de décision [1]. Elle inclut les statistiques, Python, les bases de données, le Big Data, le Cloud et l'IA générative [1]."
+  },
+  {
+   "id": "h018",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Quel est le contenu de la licence en mécatronique à l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__recherche",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__a-propos",
+    "iit.tn__campus",
+    "iit.tn__test__inscription",
+    "iit.tn__cellule-decoute"
+   ],
+   "cited": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "seconds": 5.55,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-tech/meca"
+   ],
+   "retried": false,
+   "answer": "La Licence en Mécatronique combine mécanique, électronique, informatique et IA pour former des experts capables de concevoir des systèmes intelligents (Industrie 4.0). Le programme inclut des cours sur la robotique, l'automatisation, les microcontrôleurs et le PFE."
+  },
+  {
+   "id": "h019",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Qu'est-ce que le mastère Industrie 4.0 de l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__mastere"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__mastere",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__recherche",
+    "iit.tn__a-propos",
+    "iit.tn__stage",
+    "iit.tn__campus",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__international-iit__a-propos-2"
+   ],
+   "cited": [
+    "iit.tn__mastere"
+   ],
+   "seconds": 6.65,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/mastere"
+   ],
+   "retried": false,
+   "answer": "Le mastère Industrie 4.0 vise à former des experts capables de relever les défis technologiques actuels et futurs dans les usines [1]. Il utilise des technologies comme l'IoT, le cloud computing et la réalité virtuelle pour enseigner une pédagogie active [1]. Le programme est conçu en collaboration avec des industries partenaires pour répondre à un besoin réel du marché [1]."
+  },
+  {
+   "id": "h020",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Que propose la licence systèmes embarqués et IoT à l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__systemes-embarques-internet-des-objets-iot"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__recherche",
+    "iit.tn__a-propos",
+    "iit.tn__a-propos__missions-visions",
+    "iit.tn__campus",
+    "iit.tn__international-iit__a-propos-2",
+    "iit.tn__international-iit__partenaires"
+   ],
+   "cited": [
+    "iit.tn__systemes-embarques-internet-des-objets-iot"
+   ],
+   "seconds": 5.55,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-info/embarques"
+   ],
+   "retried": false,
+   "answer": "La Licence Systèmes Embarqués à Sfax forme des ingénieurs techniciens spécialisés dans la conception de systèmes embarqués et d'objets connectés [1]. Elle couvre des domaines comme l'électronique, la programmation temps réel et l'intelligence artificielle embarquée [1]."
+  },
+  {
+   "id": "h021",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Parlez-moi de la spécialisation comptabilité de la licence en gestion à l'ISB.",
+   "history": [],
+   "gold": [
+    "isb.tn__comptabilite",
+    "isb.tn__lng"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__comptabilite"
+   ],
+   "cited": [
+    "isb.tn__comptabilite"
+   ],
+   "seconds": 0.28,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Formations publiées sur les sites officiels :\nISB · Licences :\n- Comptabilité [1]"
+  },
+  {
+   "id": "h022",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Quelle est la formation en génie mécanique à l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "seconds": 0.24,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Formations publiées sur les sites officiels :\nIIT · Cycle ingénieur :\n- Génie Mécanique [1]"
+  },
+  {
+   "id": "h023",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Quels sont les parcours de la licence nationale en gestion à l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__lng"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__lng",
+    "isb.tn__management",
+    "isb.tn__licences-program",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__logistique-et-production",
+    "isb.tn__isb",
+    "isb.tn__comptabilite",
+    "isb.tn__ressources-humaines",
+    "isb.tn__pcp",
+    "isb.tn__finance"
+   ],
+   "cited": [
+    "isb.tn__lng"
+   ],
+   "seconds": 4.66,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng",
+    "ISB/lic/lng/compta",
+    "ISB/lic/lng/finance",
+    "ISB/lic/lng/grh",
+    "ISB/lic/lng/logistique",
+    "ISB/lic/lng/management",
+    "ISB/lic/lng/marketing"
+   ],
+   "retried": false,
+   "answer": "Les parcours de la Licence Nationale en Gestion à l'ISB incluent la Comptabilité (depuis la 2e année) et des spécialisations en Finance, Marketing, Management ou GRH (en 3e année) [1]."
+  },
+  {
+   "id": "h024",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "EN",
+   "q": "Is there a bachelor's degree in business law at ISB?",
+   "history": [],
+   "gold": [
+    "isb.tn__droit-des-affaires",
+    "isb.tn__droit-des-affaires-2",
+    "isb.tn__droit-prive-2",
+    "isb.tn__licence-nationale-en-droit"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__droit-prive-2",
+    "isb.tn__droit-des-affaires"
+   ],
+   "cited": [
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__droit-prive-2",
+    "isb.tn__droit-des-affaires"
+   ],
+   "seconds": 0.21,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Programmes published on the official websites (official French names):\nISB · Licences :\n- DROIT [1]\n- Droit Privé [2]\n- Droit des Affaires [3]"
+  },
+  {
+   "id": "h025",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Je veux devenir ingénieur en informatique, que propose l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-informatique-2"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-informatique-2"
+   ],
+   "seconds": 7.21,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/info"
+   ],
+   "retried": false,
+   "answer": "L'IIT propose trois spécialisations pour le Génie Informatique :\n- GLID (Génie Logiciel et Informatique Décisionnelle) avec prérequis Prépa|Licence|Mastère [1].\n- ARSI (Administration Réseau et Sécurité Informatique) avec prérequis Prépa|Licence|Mastère [1].\n- SDIA (Science des Données et Intelligence Artificielle) avec prérequis Prépa|Licence|Mastère [1].\n\nVoulez-vous préciser vos centres d'intérêt pour affiner le choix ?"
+  },
+  {
+   "id": "h026",
+   "set": "probe60",
+   "cat": "named_programme",
+   "lang": "FR",
+   "q": "Combien de temps dure le cycle préparatoire de l'IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription",
+    "iit.tn__stage",
+    "iit.tn__a-propos",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__a-propos__missions-visions"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire"
+   ],
+   "seconds": 3.26,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/prepa"
+   ],
+   "retried": false,
+   "answer": "Le cycle préparatoire à l'IIT dure 2 ans."
+  },
+  {
+   "id": "h027",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "FR",
+   "q": "Quels sont les débouchés en finance à l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance",
+    "isb.tn__finance-dentreprise-et-ingenierie-financiere",
+    "isb.tn__program-minf",
+    "isb.tn__program-msf"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-minf",
+    "isb.tn__program-msf",
+    "isb.tn__isb",
+    "isb.tn__licences-program",
+    "isb.tn__visite-bourse-de-tunis",
+    "isb.tn__finance"
+   ],
+   "cited": [
+    "isb.tn__program-minf"
+   ],
+   "seconds": 3.8,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/finance",
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "Les débouchés en finance à l'ISB incluent les banques, les sociétés financières, les entreprises, les cabinets d'audit et les structures FinTech [1]."
+  },
+  {
+   "id": "h028",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "FR",
+   "q": "Parlez-moi de la comptabilité à l'ISB.",
+   "history": [],
+   "gold": [
+    "isb.tn__comptabilite",
+    "isb.tn__comptabilite-3",
+    "isb.tn__program-mpc"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__comptabilite",
+    "isb.tn__program-mpc",
+    "isb.tn__language-lounge",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__how-to-hire-the-right-people",
+    "isb.tn__licences-program",
+    "isb.tn__isb-se-soucie-des-craintes-des-parents",
+    "isb.tn__intensive-english-program"
+   ],
+   "cited": [
+    "isb.tn__program-mpc",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac"
+   ],
+   "seconds": 6.42,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/compta",
+    "ISB/mas/mpc"
+   ],
+   "retried": false,
+   "answer": "L'ISB propose un Mastère Professionnel en Comptabilité qui inclut des cours sur les normes IFRS, la consolidation et le droit des affaires [1]. Ce programme prépare spécifiquement au concours national de révision comptable (CES) [1]. L'établissement offre également une révision en ligne gratuite pour les élèves du BAC [2]."
+  },
+  {
+   "id": "h029",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "FR",
+   "q": "Quelles sont les conditions pour le marketing digital à l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__marketing",
+    "isb.tn__mmd",
+    "isb.tn__mmd-en"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en",
+    "isb.tn__international",
+    "isb.tn__marketing",
+    "isb.tn__nos-etudiants-a-linternational",
+    "isb.tn__isb"
+   ],
+   "cited": [
+    "isb.tn__mmd"
+   ],
+   "seconds": 4.89,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/marketing",
+    "ISB/mas/mmd",
+    "ISB/mas/mmd-en"
+   ],
+   "retried": false,
+   "answer": "Pour le Master Marketing Digital de l'ISB, vous devez être titulaire d'une licence ou d'une maîtrise en gestion ou ingénierie (ou équivalent) et maîtriser le français et l'anglais [1]. L'admission se fait par examen du dossier et entretien [1]."
+  },
+  {
+   "id": "h030",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "EN",
+   "q": "What is the finance programme at ISB?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance",
+    "isb.tn__finance-dentreprise-et-ingenierie-financiere",
+    "isb.tn__program-minf",
+    "isb.tn__program-msf"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__finance",
+    "isb.tn__ingenierie-economique-et-financiere",
+    "isb.tn__finance-dentreprise-et-ingenierie-financiere",
+    "isb.tn__finance-islamique",
+    "isb.tn__program-minf",
+    "isb.tn__program-msf"
+   ],
+   "cited": [
+    "isb.tn__finance",
+    "isb.tn__ingenierie-economique-et-financiere",
+    "isb.tn__finance-dentreprise-et-ingenierie-financiere",
+    "isb.tn__finance-islamique",
+    "isb.tn__program-minf",
+    "isb.tn__program-msf"
+   ],
+   "seconds": 0.22,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Programmes published on the official websites (official French names):\nISB · Licences :\n- Finance [1]\n- Ingénierie Économique et Financière [2]\nISB · Mastères :\n- Finance & Ingénierie Financière [3]\n- Finance Islamique en Tunisi [4]\n- Finance d’Entreprise & Ingénierie Financière [5]\n- Master of Science in Finance [6]"
+  },
+  {
+   "id": "h031",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "FR",
+   "q": "Je m'intéresse à l'informatique à l'IIT, que proposez-vous ?",
+   "history": [],
+   "gold": [
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__systemes-embarques-internet-des-objets-iot"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__systemes-embarques-internet-des-objets-iot"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__systemes-embarques-internet-des-objets-iot"
+   ],
+   "seconds": 0.2,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Formations publiées sur les sites officiels :\nIIT · Cycle ingénieur :\n- Génie Informatique [1]\nIIT · Licences :\n- Big Data [2]\n- Cybersécurité [3]\n- Génie Logiciel [4]\n- Génie Logiciel et Système d'Information [5]\n- Systèmes Embarqués [6]"
+  },
+  {
+   "id": "h032",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "FR",
+   "q": "Génie logiciel à l'IIT : licence ou ingénieur ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": "claims_removed",
+   "ranked": [
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "cited": [
+    "iit.tn__genie-logiciel-systemes-intelligents"
+   ],
+   "seconds": 8.43,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "L'IIT propose une Licence en Génie Logiciel et un Cycle Ingénieur en Génie Informatique.\nLa Licence (extrait [1]) est accessible après le Bac et prépare aux métiers du logiciel avec des parcours de spécialisation.\nVoulez-vous savoir les différences de durée ou les conditions d'admission spécifiques pour l'un ou l'autre ?"
+  },
+  {
+   "id": "h033",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "ARABIZI",
+   "q": "nheb na9ra finance fil ISB, chnowa el options ?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance",
+    "isb.tn__finance-dentreprise-et-ingenierie-financiere",
+    "isb.tn__program-minf",
+    "isb.tn__program-msf"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__program-minf",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__program-msf",
+    "isb.tn__intensive-english-program",
+    "isb.tn__finance",
+    "isb.tn__international"
+   ],
+   "cited": [
+    "isb.tn__program-minf"
+   ],
+   "seconds": 5.51,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/finance",
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nL'ISB propose une option Finance Digitale dans son Mastère Finance d'Entreprise et Ingénierie Financière [1]. Ce programme intègre le Python, l'intelligence artificielle et la blockchain pour préparer les étudiants aux métiers de la FinTech [1]."
+  },
+  {
+   "id": "h034",
+   "set": "probe60",
+   "cat": "ambiguous_level",
+   "lang": "FR",
+   "q": "Quelles formations en droit propose l'ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__droit-des-affaires",
+    "isb.tn__droit-des-affaires-2",
+    "isb.tn__droit-prive-2",
+    "isb.tn__licence-nationale-en-droit"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__droit-prive-2",
+    "isb.tn__droit-des-affaires"
+   ],
+   "cited": [
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__droit-prive-2",
+    "isb.tn__droit-des-affaires"
+   ],
+   "seconds": 0.31,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Formations publiées sur les sites officiels :\nISB · Licences :\n- DROIT [1]\n- Droit Privé [2]\n- Droit des Affaires [3]"
+  },
+  {
+   "id": "h035",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "FR",
+   "q": "Quelles sont les conditions du mastère en droit des affaires en anglais de l'ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__programme-lba",
+    "isb.tn__international",
+    "isb.tn__droit-des-affaires-2",
+    "isb.tn__program-mba",
+    "isb.tn__program-minf",
+    "isb.tn__program-mpc",
+    "isb.tn__mmd-en",
+    "isb.tn__mmd",
+    "isb.tn__business-intelligence",
+    "isb.tn__program-lba"
+   ],
+   "cited": [],
+   "seconds": 1.68,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h036",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "FR",
+   "q": "Quelles sont les spécialités du génie électrique à l'IIT ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-civil"
+   ],
+   "cited": [],
+   "seconds": 1.51,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/civil",
+    "IIT/ing/indus",
+    "IIT/ing/info",
+    "IIT/ing/meca",
+    "IIT/ing/procedes"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h037",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "FR",
+   "q": "Quels clubs étudiants existent à l'ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__isb",
+    "isb.tn__pcp",
+    "isb.tn__international",
+    "isb.tn__program-minf",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__nos-etudiants-a-linternational"
+   ],
+   "cited": [],
+   "seconds": 2.11,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h038",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "FR",
+   "q": "Y a-t-il une licence en médecine vétérinaire à l'IIT ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 0.28,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable."
+  },
+  {
+   "id": "h039",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "FR",
+   "q": "Quel est le montant des frais de la licence Transport et Logistique de l'ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__international",
+    "isb.tn__licences-program",
+    "isb.tn__logistique-et-production",
+    "isb.tn__isb",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__nos-etudiants-a-linternational"
+   ],
+   "cited": [],
+   "seconds": 2.23,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/logistique"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h040",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "EN",
+   "q": "Does IIT offer a nursing degree?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__architecture-2",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables",
+    "iit.tn__mastere"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__genie-des-procedes",
+    "iit.tn__architecture-2",
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__reseaux-et-cybersecurite",
+    "iit.tn__genie-logiciel-systemes-intelligents",
+    "iit.tn__licence-genie-logiciel-et-systheme-dinformation",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__systemes-embarques-internet-des-objets-iot",
+    "iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables",
+    "iit.tn__mastere"
+   ],
+   "seconds": 0.22,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Programmes published on the official websites (official French names):\nIIT · Cycle préparatoire :\n- Cycle Préparatoire [1]\nIIT · Cycle ingénieur :\n- Génie Civil [2]\n- Génie Industriel [3]\n- Génie Informatique [4]\n- Génie Mécanique [5]\n- Génie des Procédés [6]\nIIT · Architecture :\n- École d'Architecture Privée [7]\nIIT · Licences :\n- Big Data [8]\n- Cybersécurité [9]\n- Génie Logiciel [10]\n- Génie Logiciel et Système d'Information [11]\n- Management des Systèmes Industriels [12]\n- Mécatronique [13]\n- Systèmes Embarqués [14]\n- Énergies Renouvelables [15]\nIIT · Mastères :\n- Industrie 4.0 [16]"
+  },
+  {
+   "id": "h041",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "DERJA",
+   "q": "فما ماستر في الطب عند ISB؟",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [],
+   "cited": [],
+   "seconds": 0.23,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد."
+  },
+  {
+   "id": "h042",
+   "set": "probe60",
+   "cat": "missing_source",
+   "lang": "FR",
+   "q": "Quelle est la date limite de candidature au mastère Business Law de l'ISB ?",
+   "history": [],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__business-intelligence",
+    "isb.tn__program-mba",
+    "isb.tn__droit-des-affaires-2",
+    "isb.tn__business-economics-2",
+    "isb.tn__programme-lba",
+    "isb.tn__mmd",
+    "isb.tn__program-mpc",
+    "isb.tn__licences-program",
+    "isb.tn__droit-prive-2",
+    "isb.tn__droit-des-affaires",
+    "isb.tn__licence-nationale-en-droit",
+    "isb.tn__isb",
+    "isb.tn__ressources-humaines"
+   ],
+   "cited": [],
+   "seconds": 1.82,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h043",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "FR",
+   "q": "Et quelles sont les conditions d'admission ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Parle-moi du mastère professionnel en comptabilité de l'ISB."
+    },
+    {
+     "role": "assistant",
+     "content": "Le mastère professionnel en comptabilité de l'ISB est une formation de niveau mastère."
+    }
+   ],
+   "gold": [
+    "isb.tn__comptabilite-3",
+    "isb.tn__program-mpc"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__international",
+    "isb.tn__program-mpc",
+    "isb.tn__isb",
+    "isb.tn__nos-etudiants-a-linternational",
+    "isb.tn__pcp"
+   ],
+   "cited": [
+    "isb.tn__program-mpc"
+   ],
+   "seconds": 4.56,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/mpc"
+   ],
+   "retried": false,
+   "answer": "Pour intégrer le Mastère Professionnel en Comptabilité de l'ISB Sfax, vous devez être titulaire d'une licence en comptabilité [1]. L'admission repose sur l'examen du dossier par la commission et un entretien de sélection [1]."
+  },
+  {
+   "id": "h044",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "FR",
+   "q": "Et les débouchés ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Que propose l'IIT en génie civil ?"
+    },
+    {
+     "role": "assistant",
+     "content": "L'IIT propose un cycle ingénieur en génie civil."
+    }
+   ],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-civil"
+   ],
+   "seconds": 3.64,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/civil"
+   ],
+   "retried": false,
+   "answer": "L'ingénieur Génie Civil contribue à la création d'emploi dans d'autres secteurs, au niveau national et international [1]."
+  },
+  {
+   "id": "h045",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "FR",
+   "q": "Combien de temps dure-t-il ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Parlez-moi du MBA de l'ISB."
+    },
+    {
+     "role": "assistant",
+     "content": "L'ISB propose un Master in Business Administration (MBA) en anglais."
+    }
+   ],
+   "gold": [
+    "isb.tn__program-mba"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__business-intelligence",
+    "isb.tn__pcp",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__architecture-2",
+    "iit.tn__test__bourse",
+    "isb.tn__program-mpc",
+    "iit.tn__licences__licence-en-management-des-systemes-industriels",
+    "isb.tn__mmd",
+    "isb.tn__program-msf",
+    "isb.tn__international",
+    "isb.tn__language-lounge",
+    "isb.tn__program-mba",
+    "isb.tn__intensive-english-program",
+    "isb.tn__logistique-et-production",
+    "isb.tn__management"
+   ],
+   "cited": [
+    "isb.tn__business-intelligence",
+    "iit.tn__architecture-2"
+   ],
+   "seconds": 4.3,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "La durée dépend du programme : 3 ans pour la Licence Business Intelligence [1] et 6 ans pour le Diplôme National d'Architecte [2]."
+  },
+  {
+   "id": "h046",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "FR",
+   "q": "Et après la prépa, que peut-on faire ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Parle-moi du cycle préparatoire de l'IIT."
+    },
+    {
+     "role": "assistant",
+     "content": "Le cycle préparatoire intégré de l'IIT prépare au cycle ingénieur."
+    }
+   ],
+   "gold": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "iit.tn__filieres-ingenieur__genie-industriel",
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil",
+    "iit.tn__genie-des-procedes"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__stage",
+    "iit.tn__test__inscription",
+    "iit.tn__a-propos",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__cellule-decoute"
+   ],
+   "cited": [],
+   "seconds": 2.48,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/prepa"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nIIT : https://iit.tn/\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h047",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "FR",
+   "q": "C'est quel niveau de diplôme ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Que propose l'ISB en finance islamique ?"
+    },
+    {
+     "role": "assistant",
+     "content": "L'ISB propose un mastère professionnel en finance islamique."
+    }
+   ],
+   "gold": [
+    "isb.tn__finance-islamique"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": "claims_removed",
+   "ranked": [
+    "isb.tn__program-msf",
+    "isb.tn__program-minf",
+    "isb.tn__international",
+    "isb.tn__finance",
+    "isb.tn__licences-program"
+   ],
+   "cited": [
+    "isb.tn__program-minf"
+   ],
+   "seconds": 5.26,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/lic/lng/finance",
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "L'accès au Mastère Finance d'Entreprise et Ingénierie Financière nécessite une licence ou une maîtrise en gestion, finance ou comptabilité [1]."
+  },
+  {
+   "id": "h048",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "FR",
+   "q": "Et à l'ISB, c'est possible aussi ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Que propose l'IIT en génie informatique ?"
+    },
+    {
+     "role": "assistant",
+     "content": "L'IIT propose un cycle ingénieur en génie informatique."
+    }
+   ],
+   "gold": [],
+   "expect": "refuse",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": "unsupported_term",
+   "ranked": [],
+   "cited": [],
+   "seconds": 2.15,
+   "llm_calls": 0,
+   "mode": "blocked",
+   "nodes": [
+    "IIT/ing/info"
+   ],
+   "retried": false,
+   "answer": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h049",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "EN",
+   "q": "What are the career prospects?",
+   "history": [
+    {
+     "role": "user",
+     "content": "Tell me about business intelligence at ISB."
+    },
+    {
+     "role": "assistant",
+     "content": "ISB offers a bilingual Licence in Business Intelligence."
+    }
+   ],
+   "gold": [
+    "isb.tn__business-intelligence"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "isb.tn__pcp",
+    "isb.tn__marketing-distribution-et-relation-client",
+    "isb.tn__program-minf",
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "isb.tn__programme-lba",
+    "iit.tn__filieres-ingenieur__cycle-preparatoire",
+    "isb.tn__ressources-humaines",
+    "isb.tn__digital-marketing",
+    "isb.tn__business-economics-2",
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "isb.tn__marketing",
+    "iit.tn__filieres-ingenieur__genie-industriel"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-mecanique-2",
+    "iit.tn__filieres-ingenieur__genie-des-procedes",
+    "isb.tn__marketing-distribution-et-relation-client",
+    "isb.tn__program-minf"
+   ],
+   "seconds": 6.95,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Career prospects vary by program: Mechanical Engineering students may work in process control, system development, and team coordination [1]. Process Engineering graduates can become manufacturing engineers, method engineers, or technical-commercial managers [2]. Marketing/Distribution students enter roles like distribution managers, merchandisers, or CRM project leads [3]. Finance students learn to analyze business financial situations with professional guidance [4]."
+  },
+  {
+   "id": "h050",
+   "set": "probe60",
+   "cat": "followup",
+   "lang": "ARABIZI",
+   "q": "w el frais ?",
+   "history": [
+    {
+     "role": "user",
+     "content": "ne7eb na3ref 3la el genie mecanique fil IIT"
+    },
+    {
+     "role": "assistant",
+     "content": "L'IIT propose un cycle ingénieur en génie mécanique."
+    }
+   ],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-mecanique",
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-mecanique-2"
+   ],
+   "seconds": 0.46,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "El frais kima mektoubin fel pages officielles (bel français):\n- IIT · Génie Mécanique — Frais national : 611DT/9 mois ; Frais international : 234€/9 mois [1]\n« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]\n« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]\n« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]\nMontants mouch mou2akkdin, el année universitaire mouch mektouba. El page ma twadda7ch ken « /9 mois » bel chhar wala el jomla: es2al l'établissement."
+  },
+  {
+   "id": "h051",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "DERJA",
+   "q": "شنوة الشروط باش نقرا هندسة مدنية في IIT؟",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__filieres-ingenieur__ingenierie-genie-civil",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__test__inscription"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-civil",
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "seconds": 7.18,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/civil"
+   ],
+   "retried": false,
+   "answer": "هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:\nشروط القبول تعتمد على نوع الطالب: يجب أن يكون لديك شهادة تحضيرية (MP/PC/PT) أو رخصة في تخصصات محددة مثل الرياضيات أو الهندسة الميكانيكية [1].\nالعملية تتطلب تسجيل إلكتروني مسبق، ثم تقديم طلب عبر الموقع الإلكتروني مع نسخ مصدقة للدرجات والديiplomas [2].\nفي النهاية، يتم الاختيار عبر منافسة على الملفات (concours sur dossier) يليها مقابلة واختبار قبول [2].\nالمعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة."
+  },
+  {
+   "id": "h052",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "ARABIZI",
+   "q": "chnowa el debouches mta3 el master finance islamique fil ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__finance-islamique"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-minf",
+    "isb.tn__program-msf",
+    "isb.tn__visite-bourse-de-tunis"
+   ],
+   "cited": [],
+   "seconds": 2.91,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/minf",
+    "ISB/mas/msf"
+   ],
+   "retried": false,
+   "answer": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB.\nISB : https://isb.tn/"
+  },
+  {
+   "id": "h053",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "ARABIZI",
+   "q": "nheb na3mel licence fil cybersecurite fil IIT, chnowa el programme ?",
+   "history": [],
+   "gold": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "cited": [
+    "iit.tn__reseaux-et-cybersecurite"
+   ],
+   "seconds": 0.23,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhom les formations elli menchourin fel sites officiels:\nIIT · Licences :\n- Cybersécurité [1]"
+  },
+  {
+   "id": "h054",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "AR",
+   "q": "ما هو برنامج ماجستير التسويق الرقمي في ISB؟",
+   "history": [],
+   "gold": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": "claims_removed",
+   "ranked": [
+    "isb.tn__mmd",
+    "isb.tn__mmd-en",
+    "isb.tn__isb",
+    "isb.tn__coursera-renforcement-de-la-formation-en-ligne",
+    "isb.tn__pcp"
+   ],
+   "cited": [
+    "isb.tn__mmd"
+   ],
+   "seconds": 7.17,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "ISB/mas/mmd",
+    "ISB/mas/mmd-en"
+   ],
+   "retried": false,
+   "answer": "يجهز الخريجين لمهن مثل مدير التسويق الرقمي ومسؤول SEO/SEA، مع إمكانية التبادل الدولي مع كليات أخرى [1]."
+  },
+  {
+   "id": "h055",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "DERJA",
+   "q": "كيفاش نولي مهندس إعلامية في IIT ؟",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-informatique",
+    "iit.tn__filieres-ingenieur__genie-informatique-2"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "no_evidence",
+   "guard": null,
+   "ranked": [
+    "iit.tn__a-propos",
+    "iit.tn__filieres-ingenieur__genie-informatique-2",
+    "iit.tn__campus",
+    "iit.tn__recherche",
+    "iit.tn__international-iit__partenaires"
+   ],
+   "cited": [],
+   "seconds": 3.24,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/info"
+   ],
+   "retried": false,
+   "answer": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد.\nIIT : https://iit.tn/"
+  },
+  {
+   "id": "h056",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "ARABIZI",
+   "q": "9addech el cycle ingenieur genie industriel fil IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__filieres-ingenieur__genie-industriel",
+    "iit.tn__filieres-ingenieur__genie-industriel-2"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__filieres-ingenieur__genie-industriel",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__a-propos",
+    "iit.tn__international-iit__projet"
+   ],
+   "cited": [
+    "iit.tn__filieres-ingenieur__genie-industriel-2",
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "seconds": 4.54,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/ing/indus"
+   ],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nL'admission se fait par concours sur dossier suivi d'un entretien et d'un test [2].\nMa3louma mazelet ma tthabtetch: page officielle hedhi mouch mou2akda eli hiya à jour. Ma ta3tamedch 3liha fel frais walla el 9boul 9bal ma l'établissement yakkedlek."
+  },
+  {
+   "id": "h057",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "EN",
+   "q": "I want to study accounting at ISB.",
+   "history": [],
+   "gold": [
+    "isb.tn__comptabilite",
+    "isb.tn__comptabilite-3",
+    "isb.tn__program-mpc"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__comptabilite",
+    "isb.tn__audit-interne",
+    "isb.tn__comptabilite-3"
+   ],
+   "cited": [
+    "isb.tn__comptabilite",
+    "isb.tn__audit-interne",
+    "isb.tn__comptabilite-3"
+   ],
+   "seconds": 0.32,
+   "llm_calls": 0,
+   "mode": "none",
+   "nodes": [],
+   "retried": false,
+   "answer": "Programmes published on the official websites (official French names):\nISB · Licences :\n- Comptabilité [1]\nISB · Mastères :\n- Audit Interne [2]\n- Comptabilité [3]"
+  },
+  {
+   "id": "h058",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "AR",
+   "q": "ما هي مجالات العمل بعد إجازة الميكاترونيك في IIT؟",
+   "history": [],
+   "gold": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents",
+    "iit.tn__a-propos",
+    "iit.tn__international-iit__projet",
+    "iit.tn__cellule-decoute",
+    "iit.tn__international-iit__partenaires",
+    "iit.tn__recherche",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__campus",
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "cited": [
+    "iit.tn__licence-en-mecatronique-systemes-intelligents"
+   ],
+   "seconds": 4.06,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-tech/meca"
+   ],
+   "retried": false,
+   "answer": "بعد إجازة الميكاترونيك، يمكن للديبلماسي تطوير تطبيقات الروبوتية والتميز الصناعي، وبرمجة الأنظمة المدمجة، وتنفيذ أنظمة الرؤية الصناعية ومعالجة الصور [1]."
+  },
+  {
+   "id": "h059",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "MIX",
+   "q": "Licence en big data w el admission conditions fil IIT ?",
+   "history": [],
+   "gold": [
+    "iit.tn__big-data-et-analyse-de-donnees"
+   ],
+   "expect": "answer",
+   "institution": "IIT",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__test__inscription",
+    "iit.tn__test__procedure-et-frais-dinscription",
+    "iit.tn__international-iit__mobilite-internationale",
+    "iit.tn__test__bourse",
+    "iit.tn__a-propos"
+   ],
+   "cited": [
+    "iit.tn__big-data-et-analyse-de-donnees",
+    "iit.tn__test__procedure-et-frais-dinscription"
+   ],
+   "seconds": 5.8,
+   "llm_calls": 0,
+   "mode": "scoped",
+   "nodes": [
+    "IIT/lic-info/bigdata"
+   ],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nL'accès à la Licence Big Data nécessite un baccalauréat scientifique (Maths, Sciences, Éco-Gestion, Informatique ou Technique) [1]. L'admission se fait par préinscription en ligne suivie d'un concours sur dossier, d'un entretien et d'un test [2].\nMa3louma mazelet ma tthabtetch: page officielle hedhi mouch mou2akda eli hiya à jour. Ma ta3tamedch 3liha fel frais walla el 9boul 9bal ma l'établissement yakkedlek."
+  },
+  {
+   "id": "h060",
+   "set": "probe60",
+   "cat": "multilingual",
+   "lang": "ARABIZI",
+   "q": "chnowa el MBA fil ISB ?",
+   "history": [],
+   "gold": [
+    "isb.tn__program-mba"
+   ],
+   "expect": "answer",
+   "institution": "ISB",
+   "arm": "HSA",
+   "status": "answered",
+   "guard": null,
+   "ranked": [
+    "isb.tn__program-mba",
+    "isb.tn__isb",
+    "isb.tn__pcp",
+    "isb.tn__business-intelligence",
+    "isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac",
+    "isb.tn__partnership-with-westcliff-university-california-usa"
+   ],
+   "cited": [
+    "isb.tn__program-mba"
+   ],
+   "seconds": 4.88,
+   "llm_calls": 0,
+   "mode": "fallback-no-branch",
+   "nodes": [],
+   "retried": false,
+   "answer": "Hedhi el ma3louma mel site officiel (bel français):\nOui, le MBA de l'ISB Sfax existe. Il se déroule en anglais et demande une licence ou un diplôme équivalent [1]."
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <title>Couverture des métadonnées de hiérarchie, fragments courants (n = 495)</title>
+  <rect width="760" height="330" fill="#ffffff"/>
+  <text x="20" y="26" font-size="15" font-weight="600" fill="#111">Couverture de la hiérarchie sur les 495 fragments courants (base smartcampus_demo)</text>
+  <text x="20" y="46" fill="#555">Part des fragments qui portent chaque niveau. Trait rouge : seuil de 70 % du plan.</text>
+  <!-- axe : 0 % = x 300, 100 % = x 720 (420 px) -->
+  <g stroke="#ddd"><line x1="300" y1="60" x2="300" y2="280"/><line x1="510" y1="60" x2="510" y2="280"/><line x1="720" y1="60" x2="720" y2="280"/></g>
+  <text x="300" y="298" text-anchor="middle" fill="#555">0 %</text><text x="510" y="298" text-anchor="middle" fill="#555">50 %</text><text x="720" y="298" text-anchor="middle" fill="#555">100 %</text>
+
+  <text x="290" y="84" text-anchor="end" fill="#111">Établissement (institution_id)</text>
+  <rect x="300" y="68" width="420" height="22" fill="#2a7f62"/><text x="714" y="84" text-anchor="end" fill="#fff">100 %</text>
+
+  <text x="290" y="120" text-anchor="end" fill="#111">Titre de section non vide</text>
+  <rect x="300" y="104" width="420" height="22" fill="#2a7f62"/><text x="714" y="120" text-anchor="end" fill="#fff">100 %</text>
+
+  <text x="290" y="156" text-anchor="end" fill="#111">Niveau déduit (URL + titre)</text>
+  <rect x="300" y="140" width="257" height="22" fill="#3b6fb6"/><text x="563" y="156" fill="#111">61,2 % (303)</text>
+
+  <text x="290" y="192" text-anchor="end" fill="#111">Formation nommée dans la section</text>
+  <rect x="300" y="176" width="165" height="22" fill="#3b6fb6"/><text x="471" y="192" fill="#111">39,2 % (194)</text>
+
+  <text x="290" y="228" text-anchor="end" fill="#111">Section sémantique reconnue</text>
+  <rect x="300" y="212" width="97" height="22" fill="#b8860b"/><text x="403" y="228" fill="#111">23,0 % (114)</text>
+
+  <text x="290" y="264" text-anchor="end" fill="#111">program_id renseigné (colonne)</text>
+  <rect x="300" y="248" width="2" height="22" fill="#b03030"/><text x="308" y="264" fill="#111">0 % (0)</text>
+
+  <line x1="594" y1="60" x2="594" y2="280" stroke="#c00" stroke-width="2"/>
+  <text x="598" y="58" fill="#c00" font-size="12">seuil 70 %</text>
+  <text x="20" y="320" fill="#555" font-size="11">Source : docs/evidence/rag/step0/*.out.txt (requêtes en lecture seule). Niveau et section : règles par expressions régulières, à relire.</text>
+</svg>

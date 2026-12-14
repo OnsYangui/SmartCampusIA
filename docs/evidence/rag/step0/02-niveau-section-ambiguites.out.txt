@@ -1,0 +1,73 @@
+BEGIN
+=== I. niveau deductible (documents actifs)
+ etab |                    niveau                    | count 
+------+----------------------------------------------+-------
+ IIT  | (aucun : institutionnel, actualite, contact) |    14
+ IIT  | ingenieur                                    |    10
+ IIT  | licence                                      |    11
+ IIT  | mastere                                      |     1
+ IIT  | prepa                                        |     1
+ ISB  | (aucun : institutionnel, actualite, contact) |    27
+ ISB  | licence                                      |    18
+ ISB  | mastere                                      |    11
+(8 rows)
+
+=== J. niveau deductible (fragments courants)
+ etab |  niveau   | fragments 
+------+-----------+-----------
+ IIT  | (aucun)   |        55
+ IIT  | ingenieur |        89
+ IIT  | licence   |        51
+ IIT  | mastere   |         5
+ IIT  | prepa     |         7
+ ISB  | (aucun)   |       137
+ ISB  | licence   |        90
+ ISB  | mastere   |        61
+(8 rows)
+
+=== K. bruit des titres de section (en-tetes de page ISB)
+ entetes_parasites | tout_en_majuscules | total 
+-------------------+--------------------+-------
+                51 |                112 |   495
+(1 row)
+
+=== L. section semantique deductible du titre de section
+            section_semantique            | fragments 
+------------------------------------------+-----------
+ (autre / nom de formation / titre libre) |       381
+ international                            |        41
+ contact                                  |        21
+ debouches                                |        18
+ programme                                |        16
+ admission                                |        13
+ frais                                    |         5
+(7 rows)
+
+=== M. formation nommee dans le titre de section (heading numerote avec un nom de formation)
+ section_nomme_une_formation | total 
+-----------------------------+-------
+                         194 |   495
+(1 row)
+
+=== N. pages doublons d une meme formation (meme nom apres nettoyage du titre)
+ etab | niveau  |          nom_normalise          | pages |                           urls                           
+------+---------+---------------------------------+-------+----------------------------------------------------------
+ ISB  | licence | licence business administration |     2 | isb.tn/programme-lba/  isb.tn/program-lba/
+ ISB  | licence | licence droit des affaires      |     2 | isb.tn/droit-des-affaires/  isb.tn/droit-des-affaires-2/
+(2 rows)
+
+=== O. memes noms de formation presents a plusieurs niveaux (ambiguite de niveau)
+     nom      | niveaux |    lesquels     
+--------------+---------+-----------------
+ comptabilité |       2 | licence,mastere
+ finance      |       2 | licence,mastere
+(2 rows)
+
+=== P. pages sans niveau : liste (institutionnel, evenements)
+ etab | pages |                                                                                                                                                                                                                                                                                                                                                                                                                 string_agg                                                                                                                                                                                                                                                                                                                                                                                                                 
+------+-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ IIT  |    14 | international-iit/partenaires/, international-iit/projet/, test/inscription/, test/procedure-et-frais-dinscription/, test/bourse/, recherche/, international-iit/a-propos-2/, stage/, campus/, cellule-decoute/, a-propos/missions-visions/, international-iit/mobilite-internationale/, contact-3/, a-propos/
+ ISB  |    27 | isb/, loi-de-finance/, nos-etudiants-a-linternational/, sfax-tech-day-2-0/, visite-ambassadeur-canada/, the-augmented-human-exploring-the-boundaries-of-alternative-realities/, visite-bourse-de-tunis/, visite-ambassadeur-uk/, visite-warda/, visite-medkastelo/, nostalgie-des-alumni/, participation-de-lisb-a-la-foire-covid-19-du-labo-a-lusine/, reussir-la-reprise/, contact/, licences-program/, language-lounge/, international/, partenariat-avec-luniversite-de-wesford-geneve-suisse/, pcp/, partnership-with-westcliff-university-california-usa/, intensive-english-program/, coursera-renforcement-de-la-formation-en-ligne/, isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac/, enterpreneurship-competition-day/, isb-se-soucie-des-craintes-des-parents/, how-to-hire-the-right-people/, job-fair-edition-11/
+(2 rows)
+
+ROLLBACK

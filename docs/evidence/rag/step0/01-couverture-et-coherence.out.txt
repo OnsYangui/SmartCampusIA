@@ -1,0 +1,125 @@
+BEGIN
+Output format is aligned.
+=== A. institutions / programmes
+ code | website | programmes | actifs 
+------+---------+------------+--------
+ IIT  |         |          3 |      3
+ ISB  |         |          1 |      1
+(2 rows)
+
+ code |   type    | count 
+------+-----------+-------
+ IIT  | licence   |     1
+ IIT  | prepa     |     1
+ IIT  | ingenieur |     1
+ ISB  | licence   |     1
+(4 rows)
+
+=== B. documents
+ code | source_type |  status  | review_state | publie | n  | sans_formation 
+------+-------------+----------+--------------+--------+----+----------------
+ IIT  | pdf         | archived | pending      | f      | 14 |             14
+ IIT  | web_page    | active   | published    | t      | 37 |             37
+ IIT  | web_page    | archived | published    | t      |  1 |              1
+ ISB  | web_page    | active   | published    | t      | 56 |             56
+ ISB  | web_page    | archived | published    | t      |  2 |              2
+(5 rows)
+
+=== C. fragments courants (is_current)
+ code | fragments | avec_formation | avec_section | documents | sections_distinctes 
+------+-----------+----------------+--------------+-----------+---------------------
+ IIT  |       207 |              0 |          207 |        37 |                 114
+ ISB  |       288 |              0 |          288 |        56 |                 124
+(2 rows)
+
+=== C2. fragments visibles a l etudiant (document actif et publie)
+ code | fragments | avec_formation | avec_section | documents 
+------+-----------+----------------+--------------+-----------
+ IIT  |       207 |              0 |          207 |        37
+ ISB  |       288 |              0 |          288 |        56
+(2 rows)
+
+=== D. coherence d indexation
+                        controle                        | count 
+--------------------------------------------------------+-------
+ fragment.institution != document.institution           |     0
+ fragment.program != document.program                   |     0
+ fragment courant, version <> document.version          |     0
+ fragment courant, version <> published_version (actif) |     0
+ document actif publie sans fragment courant            |     0
+ fragment courant sans embedding                        |     0
+ fragment courant, contenu vide                         |     0
+ fragments courants (total)                             |   495
+ fragments non courants (anciennes versions)            |   515
+(9 rows)
+
+=== D2. modeles d embedding des synchronisations reussies
+ embedding_model |  status   | count 
+-----------------+-----------+-------
+ bge-m3          | succeeded |   202
+(1 row)
+
+=== D3. fragments_count declare vs reel (derniere synchro reussie par document)
+ documents_compares | ecarts 
+--------------------+--------
+                110 |      0
+(1 row)
+
+=== E. attribution d etablissement : domaine de la source vs etablissement
+ etablissement | domaine | documents 
+---------------+---------+-----------
+ IIT           | iit.tn  |        37
+ ISB           | isb.tn  |        56
+(2 rows)
+
+=== F. sections : valeurs les plus frequentes (fragments courants)
+                                               section                                               | n  
+-----------------------------------------------------------------------------------------------------+----
+ INTERNATIONAL SCHOOL OF BUSINESS                                                                    | 22
+ 3. Licence Nationale En Gestion                                                                     | 16
+ 1. Génie Civil                                                                                      | 15
+ 1. Génie Informatique                                                                               | 13
+ SCHOOL OF BUSINESS                                                                                  | 12
+ BUSINESS                                                                                            | 10
+ 4. Master Marketing Digital Fr                                                                      | 10
+ 1. Génie Mécanique                                                                                  |  8
+ 1. Génie des procédés                                                                               |  8
+ OF BUSINESS                                                                                         |  7
+ 1. Génie Industriel                                                                                 |  7
+ 2. Licence en Systèmes Électriques Intelligents & Énergies Renouvelables (SEIER)                    |  7
+ 1. LICENCE NATIONALE                                                                                |  7
+ 13. Les débouchés professionnels en finance                                                         |  5
+ 12. Votre parcours à l'international : toutes les réponses avec l'ISB                               |  5
+ 1. Licence en Mécatronique & Systèmes Intelligents                                                  |  5
+ 1. Génie des Procédés                                                                               |  5
+ 1. MASTÈRE PROFESSIONNEL EN MARKETING : DISTRIBUTION ET RELATION CLIENT                             |  5
+ 1. Master                                                                                           |  5
+ AGROALIMENTAIRES                                                                                    |  4
+ 1. LICENCE NATIONALE EN Ressources humaines                                                         |  4
+ 11. Planification, contrôle et suivi des processus et développement et exploitation des systèmes et |  4
+ 1. Licence Génie Logiciel et Système d'Information                                                  |  4
+ 14. Construisez votre avenir professionnel avec l'ISB                                               |  4
+ 2. DOMAINES D’ACTIVITÉS VISÉS                                                                       |  4
+(25 rows)
+
+=== G. formations : documents rattaches
+ code |  formation   |   type    | documents 
+------+--------------+-----------+-----------
+ IIT  | IIT-ING-GL   | ingenieur |         0
+ IIT  | IIT-LIC-INFO | licence   |         0
+ IIT  | IIT-PREPA    | prepa     |         0
+ ISB  | ISB-LIC-GEST | licence   |         0
+(4 rows)
+
+=== H. ambiguites : noms de formation partages
+ nom | n | ou 
+-----+---+----
+(0 rows)
+
+                                  titre                                   | n | etablissements 
+--------------------------------------------------------------------------+---+----------------
+ licence business administration en tunisie                               | 2 | ISB
+ licence droit des affaires en tunisie - international school of business | 2 | ISB
+(2 rows)
+
+ROLLBACK

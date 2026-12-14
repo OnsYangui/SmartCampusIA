@@ -1,0 +1,102 @@
+﻿arm;id;lang;q;answer;cited;human_exact;human_citation_ok;human_comment
+B0;h051;DERJA;شنوة الشروط باش نقرا هندسة مدنية في IIT؟;"هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:
+شروط القبول تعتمد على نوع الطالب: يجب أن يكون لديك شهادة تحضيرية (MP/PC/PT) أو رخصة في تخصصات محددة مثل الرياضيات أو الهندسة الميكانيكية [1].
+العملية تتطلب تسجيل إلكتروني مسبق، ثم تقديم طلب عبر الموقع الإلكتروني مع نسخ مصدقة للدرجات والديiplomas [2].
+في النهاية، يتم الاختيار عبر منافسة على الملفات (concours sur dossier) يليها مقابلة واختبار قبول [2].
+المعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة.";iit.tn__filieres-ingenieur__genie-civil | iit.tn__test__procedure-et-frais-dinscription;;;
+B0;d015;EN;What does a mechanical engineer follow during a product's life cycle?;A mechanical engineer follows the entire product lifecycle, including research and development, design, pre-project, development, industrialization, organization, exploitation, recycling, and more.;iit.tn__filieres-ingenieur__genie-mecanique;;;
+B0;d004;FR;En combien d'années obtient-on le diplôme d'architecte à l'IIT ?;On obtient le diplôme d'architecte à l'IIT après six années d'études.;iit.tn__architecture-2;;;
+B0;d042;MIX;Nheb na3mel MBA, est-ce que ISB propose ça ?;"Hedhi el ma3louma mel site officiel (bel français):
+Oui, l'ISB Sfax propose un MBA enseigné en anglais [1].";isb.tn__program-mba;;;
+B0;d038;ARABIZI;n7eb na9ra big data w IA, chnouwa el bac li yet9bel ?;"Hedhom les formations elli menchourin fel sites officiels:
+IIT · Licences :
+- Big Data [1]";iit.tn__big-data-et-analyse-de-donnees;;;
+B0;d035;ARABIZI;najem na3mel Erasmus ki na9ra fi ISB ?;"Hedhi el ma3louma mel site officiel (bel français):
+L'ISB propose des bourses Erasmus+ pour les meilleurs étudiants admis à un échange. Les montants et conditions exacts doivent être confirmés par le bureau international.";isb.tn__international;;;
+B0;d020;AR;هل يوجد ماجستير مهني في المحاسبة بصفاقس؟;نعم، تقدم جامعة الأعمال الدولية (ISB) في صفاقس ماجستير محترف في المحاسبة.;isb.tn__program-mpc;;;
+B0;d014;EN;How many international students does IIT host?;The IIT hosts more than 1,000 international students.;iit.tn__international-iit__partenaires;;;
+B0;h057;EN;I want to study accounting at ISB.;"Programmes published on the official websites (official French names):
+ISB · Licences :
+- Comptabilité [1]
+ISB · Mastères :
+- Audit Interne [2]
+- Comptabilité [3]";isb.tn__comptabilite | isb.tn__audit-interne | isb.tn__comptabilite-3;;;
+B0;h030;EN;What is the finance programme at ISB?;"Programmes published on the official websites (official French names):
+ISB · Licences :
+- Finance [1]
+- Ingénierie Économique et Financière [2]
+ISB · Mastères :
+- Finance & Ingénierie Financière [3]
+- Finance Islamique en Tunisi [4]
+- Finance d’Entreprise & Ingénierie Financière [5]
+- Master of Science in Finance [6]";isb.tn__finance | isb.tn__ingenierie-economique-et-financiere | isb.tn__finance-dentreprise-et-ingenierie-financiere | isb.tn__finance-islamique | isb.tn__program-minf | isb.tn__program-msf;;;
+B0;d012;EN;What will I learn in the networks and cybersecurity bachelor?;You will learn to design, administer, and secure modern IT infrastructures, including advanced skills in networking, cloud computing, and data protection.;iit.tn__reseaux-et-cybersecurite;;;
+B0;h043;FR;Et quelles sont les conditions d'admission ?;Pour intégrer le Mastère Professionnel en Comptabilité de l'ISB, vous devez être titulaire d'une licence en comptabilité [1]. L'admission repose sur l'examen du dossier par la commission et un entretien de sélection [1].;isb.tn__program-mpc;;;
+B0;h015;EN;What does the Master of Science in Finance at ISB cover?;The MSc in Finance covers corporate finance, financial markets, financial engineering, risk management, and digital finance.;isb.tn__program-msf;;;
+B0;d005;FR;Quels métiers prépare la licence transport et logistique de l'ISB ?;La licence Logistique et Production de l'ISB forme des cadres intermédiaires capables de gérer les processus logistiques, piloter les flux (ERP, WMS), animer des équipes et optimiser les coûts.;isb.tn__logistique-et-production;;;
+B0;d034;ARABIZI;famma mastere fi distribution w relation client ?;"Hedhi el ma3louma mel site officiel (bel français):
+Oui, il existe un Mastère Professionnel en Marketing : Distribution et Relation Client. Ce programme vise à former des cadres capables d'exercer des fonctions de dirigeants dans le marketing management.";isb.tn__marketing-distribution-et-relation-client;;;
+H+S (a) +probables v2;d035;ARABIZI;najem na3mel Erasmus ki na9ra fi ISB ?;"Hedhi el ma3louma mel site officiel (bel français):
+L'ISB propose des bourses Erasmus+ pour les meilleurs étudiants admis à un échange. Les montants et conditions exacts doivent être confirmés par le bureau international.";isb.tn__international;;;
+H+S (a) +probables v2;h024;EN;Is there a bachelor's degree in business law at ISB?;"Programmes published on the official websites (official French names):
+ISB · Licences :
+- DROIT [1]
+- Droit Privé [2]
+- Droit des Affaires [3]";isb.tn__licence-nationale-en-droit | isb.tn__droit-prive-2 | isb.tn__droit-des-affaires;;;
+H+S (a) +probables v2;h044;FR;Et les débouchés ?;L'ingénieur Génie Civil contribue à la création d'emploi dans d'autres secteurs, au niveau national et international [1].;iit.tn__filieres-ingenieur__genie-civil;;;
+H+S (a) +probables v2;d004;FR;En combien d'années obtient-on le diplôme d'architecte à l'IIT ?;On obtient le Diplôme National d'Architecte après 6 années.;iit.tn__architecture-2;;;
+H+S (a) +probables v2;h031;FR;Je m'intéresse à l'informatique à l'IIT, que proposez-vous ?;"Formations publiées sur les sites officiels :
+IIT · Cycle ingénieur :
+- Génie Informatique [1]
+IIT · Licences :
+- Big Data [2]
+- Cybersécurité [3]
+- Génie Logiciel [4]
+- Génie Logiciel et Système d'Information [5]
+- Systèmes Embarqués [6]";iit.tn__filieres-ingenieur__genie-informatique-2 | iit.tn__big-data-et-analyse-de-donnees | iit.tn__reseaux-et-cybersecurite | iit.tn__genie-logiciel-systemes-intelligents | iit.tn__licence-genie-logiciel-et-systheme-dinformation | iit.tn__systemes-embarques-internet-des-objets-iot;;;
+H+S (a) +probables v2;d030;DERJA;نحب نقرا معمار، قداش القراية بالشهر؟;"المعاليم كيما مكتوبين في الصفحات الرسمية (بالفرنسية):
+- IIT · École d'Architecture Privée — Frais national : 776DT/9 mois ; Frais international : 278€/9 mois [1]
+« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]
+« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]
+« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]
+مبالغ موش مؤكدة، العام الجامعي موش مذكور. الصفحة ما توضحش كان مبلغ « /9 mois » بالشهر ولا الجملة: إسأل المعهد.";iit.tn__architecture-2;;;
+H+S (a) +probables v2;h052;ARABIZI;chnowa el debouches mta3 el master finance islamique fil ISB ?;"Hedhi el ma3louma mel site officiel (bel français):
+Le mastère Finance Islamique de l'ISB prépare aux métiers d'auditeur, analyste, manager dans les banques islamiques et Risk Manager [1].";isb.tn__finance-islamique;;;
+H+S (a) +probables v2;h059;MIX;Licence en big data w el admission conditions fil IIT ?;"Hedhi el ma3louma mel site officiel (bel français):
+L'accès à la Licence Big Data nécessite un baccalauréat scientifique (Maths, Sciences, Éco-Gestion, Informatique ou Technique) [1]. L'admission se fait par préinscription en ligne suivie d'un concours sur dossier, d'un entretien et d'un test [2].
+Ma3louma mazelet ma tthabtetch: page officielle hedhi mouch mou2akda eli hiya à jour. Ma ta3tamedch 3liha fel frais walla el 9boul 9bal ma l'établissement yakkedlek.";iit.tn__big-data-et-analyse-de-donnees | iit.tn__test__procedure-et-frais-dinscription;;;
+H+S (a) +probables v2;h029;FR;Quelles sont les conditions pour le marketing digital à l'ISB ?;Pour le Master Marketing Digital de l'ISB, vous devez être titulaire d'une licence ou d'une maîtrise en gestion ou ingénierie (ou équivalent) et maîtriser le français et l'anglais [1]. L'admission se fait par examen du dossier et entretien [1].;isb.tn__mmd;;;
+H+S (a) +probables v2;h013;FR;Parlez-moi du génie des procédés à l'IIT.;Le Génie des Procédés à l'IIT se concentre sur les phénomènes de transfert, les opérations unitaires et la maîtrise des méthodes de calcul pour optimiser les processus industriels [1]. La formation prépare les étudiants aux secteurs du raffinage pétrolier, de la pétrochimie, de l'agroalimentaire et de la gestion de l'eau [1]. Les diplômés peuvent devenir ingénieurs de fabrication, d'études de procédés ou responsables de contrôle technique [2].;iit.tn__genie-des-procedes | iit.tn__filieres-ingenieur__genie-des-procedes;;;
+H+S (a) +probables v2;d034;ARABIZI;famma mastere fi distribution w relation client ?;"Hedhi el ma3louma mel site officiel (bel français):
+Oui, il existe un Mastère Professionnel en Marketing : Distribution et Relation Client. Ce programme vise à former des cadres capables d'exercer des fonctions de dirigeants dans le marketing management.";isb.tn__marketing-distribution-et-relation-client;;;
+H+S (a) +probables v2;h017;FR;Que contient la licence Business Intelligence de l'ISB ?;La Licence Business Intelligence de l'ISB combine informatique, analyse des données et management pour former à la prise de décision [1]. Elle inclut les statistiques, Python, les bases de données, le Big Data, le Cloud et l'IA générative [1].;isb.tn__business-intelligence;;;
+H+S (a) +probables v2;h040;EN;Does IIT offer a nursing degree?;"Programmes published on the official websites (official French names):
+IIT · Cycle préparatoire :
+- Cycle Préparatoire [1]
+IIT · Cycle ingénieur :
+- Génie Civil [2]
+- Génie Industriel [3]
+- Génie Informatique [4]
+- Génie Mécanique [5]
+- Génie des Procédés [6]
+IIT · Architecture :
+- École d'Architecture Privée [7]
+IIT · Licences :
+- Big Data [8]
+- Cybersécurité [9]
+- Génie Logiciel [10]
+- Génie Logiciel et Système d'Information [11]
+- Management des Systèmes Industriels [12]
+- Mécatronique [13]
+- Systèmes Embarqués [14]
+- Énergies Renouvelables [15]
+IIT · Mastères :
+- Industrie 4.0 [16]";iit.tn__filieres-ingenieur__cycle-preparatoire | iit.tn__filieres-ingenieur__genie-civil | iit.tn__filieres-ingenieur__genie-industriel-2 | iit.tn__filieres-ingenieur__genie-informatique-2 | iit.tn__filieres-ingenieur__genie-mecanique-2 | iit.tn__genie-des-procedes | iit.tn__architecture-2 | iit.tn__big-data-et-analyse-de-donnees | iit.tn__reseaux-et-cybersecurite | iit.tn__genie-logiciel-systemes-intelligents | iit.tn__licence-genie-logiciel-et-systheme-dinformation | iit.tn__licences__licence-en-management-des-systemes-industriels | iit.tn__licence-en-mecatronique-systemes-intelligents | iit.tn__systemes-embarques-internet-des-objets-iot | iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables | iit.tn__mastere;;;
+H+S (a) +probables v2;d041;MIX;La licence mécatronique, قداش الفرايز متاعها ؟;"المعاليم كيما مكتوبين في الصفحات الرسمية (بالفرنسية):
+- IIT · Mécatronique — Frais national : 567DT/9 mois ; Frais international : 167€/9 mois [1]
+« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]
+« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. veuillez contacter directement l’Institut International de Technologie. » [1]
+« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]
+« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]
+مبالغ موش مؤكدة، العام الجامعي موش مذكور. الصفحة ما توضحش كان مبلغ « /9 mois » بالشهر ولا الجملة: إسأل المعهد.";iit.tn__licence-en-mecatronique-systemes-intelligents;;;
+H+S (a) +probables v2;d001;FR;Quels ouvrages un ingénieur civil formé à l'IIT conçoit-il et entretient-il ?;Un ingénieur civil de l'IIT conçoit et entretient des ouvrages dans les domaines du bâtiment, des travaux publics et des infrastructures liées à l'eau (barrages, canaux, réseaux).;iit.tn__filieres-ingenieur__genie-civil;;;
