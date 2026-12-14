@@ -1,0 +1,91 @@
+﻿cas;langue;avec_reponse;question;reponse;statut;sources_citees;human_exact;human_langue;human_invention;human_commentaire
+l031;DERJA;True;نجم ندخل لمنصة Coursera بلاش؟;نعم، يمكن للطلاب والأكاديميين الوصول إلى منصة Coursera مجاناً وفقاً لشراكة ISB مع Coursera [1].;answered;isb.tn__coursera-renforcement-de-la-formation-en-ligne;;;;
+l032;DERJA;True;فما إجازة في الطاقات المتجددة؟;إجازة في الطاقات المتجددة غير موجودة؛ يوجد فقط دورة بكالوريوس في هذا المجال [1]، بينما دورة الهندسة الميكانيكية تتطلب تحضيراً عاماً أو بكالوريوس سابقة [5].;answered;iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables iit.tn__filieres-ingenieur__genie-mecanique-2;;;;
+l033;DERJA;True;شكون يعاوني نلقى خدمة بعد ما نتخرج من ISB؟;بعد التخرج، يضمن ISB الانتقال السلس إلى وظائف ناجحة بفضل خدماته المهنية القوية وشبكات الصناعات.;answered;isb.tn__isb;;;;
+l034;DERJA;True;قداش تتكلف القراية في هندسة الطرائق؟;لا توجد معلومات رسمية في المستندات عن تكاليف الدراسة في هندسة العمليات.;no_evidence;;;;;
+l035;DERJA;True;عندكم مراجعة بلاش لتلامذة الباك؟;نعم، تقدم ISB مراجعة مجانية عبر الإنترنت لطلاب البكالوريا.;answered;isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac;;;;
+l036;DERJA;True;شنوة هي مسابقة الروبوات اللي تعملوها؟;"مسابقة الروبوتات هي ""IIT Robots v2.0""، وهي حدث يجمع طلاباً ومهنيين من تونس لتصميم وبرمجة روبوتات لإكمال مهام معقدة [1].";answered;iit.tn__campus;;;;
+l037;DERJA;True;نحب نعمل ماستر في التدقيق الداخلي، عندكم؟;"نعم، المدرسة الدولية للأعمال (ISB) في سفساف تقدم ماستر محترف في التدقيق الداخلي.
+المستوى الدراسي يشمل تطوير المهارات التقنية والتحضير للحصول على شهادات دولية مثل CIA وCISA [1].
+البرنامج يهدف إلى إعداد الطلاب ليكونوا مدققين داخليين أو مستشارين في مجال نظم المعلومات [2].
+لا توجد تفاصيل حول الرسوم الدراسية أو مواعيد التسجيل في المستندات المقدمة.
+هل تريد معرفة معلومات إضافية عن الوثائق المطلوبة للتسجيل؟";answered;isb.tn__audit-interne isb.tn__audit-interne;;;;
+l038;DERJA;True;قداش الفرايز متاع إجازة الأنظمة المدمجة؟;إجازة الأنظمة المدمجة (Embedded Systems) بتكون عند IIT بس، وتطلب بـ BAC مع مادة تقنية. التكاليف 667 دينار تونسي و189 يورو شهريًا.;answered;iit.tn__systemes-embarques-internet-des-objets-iot;;;;
+l039;DERJA;True;وين جاية ISB بالضبط؟;ISB يقع في منطقة Technopole بوسط مدينة صفاقس، تونس [1] [2] [3].;answered;isb isb.tn__isb isb.tn__isb;;;;
+l040;DERJA;True;فما ماستر يخص المواد الغذائية؟;ماستر 'Management & Marketing Agroalimentaire' يركز على إدارة وتسويق المنتجات الغذائية [1][2]. أما ماستر 'Marketing, Distribution & Relation Client' فيغطي توزيع وخدمة العملاء بشكل عام، وليس مواد غذائية فقط [3][4][5].;answered;isb.tn__management-et-marketing-des-produits-agroalimentaires isb.tn__management-et-marketing-des-produits-agroalimentaires isb.tn__marketing-distribution-et-relation-client isb.tn__marketing-distribution-et-relation-client isb.tn__marketing-distribution-et-relation-client;;;;
+l041;ARABIZI;True;9addeh el frais mta3 licence genie logiciel ?;Frais licence Génie Logiciel: 189€ pour 9 mois [1].;answered;iit.tn__genie-logiciel-systemes-intelligents;;;;
+l042;ARABIZI;True;famma mastere fi industrie 4.0 ?;Oui, il existe un Mastère Industrie 4.0 à Sfax [1]. Ce programme forme des experts en informatique et nouvelles technologies pour relever les défis de l'industrie 4.0 [1]. Il inclut des matières comme la réalité virtuelle et le cloud computing [1], et prépare aux métiers d'expert en sécurité ou de développeur logiciel [2].;answered;iit.tn__mastere iit.tn__mastere;;;;
+l043;ARABIZI;True;chnouwa net3allem fi licence ressources humaines ?;Fi license Ressources Humaines, 7rouf la n3allem: Assistant/Assistante de gestion, Gestionnaire paie, Chargé des compétences, Coach en développement, et Consultant en GRH. Kouna 7rouf DRH Responsable formation, et Responsable carrières.;answered;isb.tn__ressources-humaines isb.tn__ressources-humaines;;;;
+l044;ARABIZI;True;chnia Sfax Tech Day ?;Le Sfax Tech Day est une journée scientifique organisée par les écoles d'ingénieurs et ISB à Sfax.;answered;isb.tn__sfax-tech-day-2-0;;;;
+l045;ARABIZI;True;famma partenariat m3a jem3a fi swisra ?;Naa, ISB tmekki partnership ma University Wesford Geneva f-Swisra [5].;answered;isb.tn__partenariat-avec-luniversite-de-wesford-geneve-suisse;;;;
+l046;ARABIZI;True;n7eb na9ra business intelligence, 9addeh men 3am ?;Business Intelligence (BI) se trefed f'MBA [2] fl'ISB b'ktema 'analyser des données' wa 'prendre des décisions stratégiques'. F'master Business Economics, BI ma nqaddeh l-3am wla mta9awwa.;answered;isb.tn__program-mba;;;;
+l047;ARABIZI;True;IIT 3andhom brevet fi energie solaire ?;IIT 3andhom brevet fi energie solaire? Yes, they have an official patent for a solar energy system [1].;answered;iit.tn__recherche;;;;
+l048;ARABIZI;True;licence comptabilite chnia t5arrej ?;Je ne trouve aucune information officielle sur une licence comptabilité à Chnia ou T5arrej dans les extraits fournis.;no_evidence;;;;;
+l049;ARABIZI;True;famma clubs w sport fi IIT ?;Les extraits mentionnent des clubs comme le Club Robotique, mais ne listent pas explicitement un club sportif.;no_evidence;;;;;
+l050;ARABIZI;True;nheb na3mel master finance bel anglais, mawjoud ?;Oo, jwem b l'arabizi tounsi (7rouf latiniya). L'ISB Sfax fih Master of Science in Finance ykta3 bil l'inglis [1] [3].;answered;isb.tn__program-msf isb.tn__program-msf;;;;
+l051;MIX;True;Génie industriel, قداش les frais en 9 mois ?;Les frais sont de 611 DT pour 9 mois [3].;answered;iit.tn__filieres-ingenieur__genie-industriel-2;;;;
+l052;MIX;True;الماستر finance d'entreprise, fih option finance digitale ?;Oui, l'ISB Sfax propose une option Finance Digitale dans son Mastère en Finance d'Entreprise et Ingénierie Financière [2] [3] [4].;answered;isb.tn__program-minf isb.tn__program-minf isb.tn__program-minf;;;;
+l053;MIX;True;Centre de carrière mta3 ISB, is it free ?;Oo, la PCP à l'ISB est gratuite [2].;answered;isb.tn__pcp;;;;
+l054;MIX;True;Les smart grids, نقراوهم في أنا licence ?;نعم، يدرس Smart Grids في برنامج «الليسنس في أنظمة الكهرباء الذكية والطاقة المتجددة» [1] و[2].;answered;iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables;;;;
+l055;MIX;True;Nheb nekhdem fi supply chain, quelle licence فما ?;Pour travailler dans la supply chain (chaîne logistique), vous pouvez choisir la Licence Nationale en Logistique et Production [1] ou la Licence Nationale en Transport et Logistique [3].;answered;isb.tn__logistique-et-production isb.tn__transport-et-logistique;;;;
+l056;MIX;True;Partenariat Coursera, 9addeh men course fih ?;L'accès au catalogue Coursera est gratuit pour les étudiants et le personnel ISB [1]. Le document ne liste pas les cours spécifiques disponibles.;answered;isb.tn__coursera-renforcement-de-la-formation-en-ligne;;;;
+l057;MIX;True;Génie des procédés, l'email متاع département ?;L'email du département est dep.procedes@iit.ens.tn [1].;answered;iit.tn__genie-des-procedes;;;;
+l058;MIX;True;IIT depuis quand mawjouda, and which education model ?;L'IIT a été inaugurée le 23 août 2012 [2]. Elle utilise un modèle d'éducation innovant avec une organisation semestrielle inspirée du système nord-américain [1, 3].;answered;iit.tn__a-propos iit.tn__a-propos__missions-visions iit.tn__a-propos;;;;
+l059;MIX;True;Licence droit privé, فما ولا لا ?;لا توجد معلومات رسمية في المستندات حول ما إذا كانت التكلفة مجانية أم مدفوعة.;no_evidence;;;;;
+l060;MIX;True;La visite à la Bourse, chkoun mcha ?;La visite à la Bourse de Tunis a été une expérience immersive où les étudiants ont découvert le fonctionnement du marché financier tunisien.;answered;isb.tn__visite-bourse-de-tunis;;;;
+l070;DERJA;True;وشنوة البكالوريا المقبولة؟;البكالوريا المقبولة في الهندسة البرمجية هي رياضيات، علوم، إعلامية، اقتصاد، إدارة، أو تقنية [1] [3].;answered;conditions conditions;;;;
+l071;DERJA;True;وقداش تتكلف؟;لا توجد معلومات رسمية عن تكلفة برنامج هندسة الطرائق في المستندات المقدمة.;no_evidence;;;;;
+l072;DERJA;True;وشنوة الهدف متاعو؟;نعم، هناك ماستر في التدقيق الداخلي من ISB Sfax يهدف إلى إعداد المراجعين الداخليين وتطوير مهاراتهم التقنية والبشرية [1].;answered;isb.tn__audit-interne;;;;
+l073;ARABIZI;True;w chkoun el responsable ?;Les extraits fournis ne mentionnent pas le programme Licence Systèmes Embarqués ni les responsables spécifiques pour ce domaine.;no_evidence;;;;;
+l074;ARABIZI;True;w bflous ?;Oui, ISB propose une révision en ligne gratuite pour les élèves du BAC [2].;answered;isb.tn__isb-offre-une-revision-en-ligne-gratuite-aux-eleves-du-bac;;;;
+l075;ARABIZI;True;w 9addeh frais ?;Frais d'inscription: 567DT/9 mois [2]. Frais de scolarité: 167€/9 mois [2].;answered;iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables;;;;
+l076;MIX;True;w combien de crédits ?;Le nombre de crédits pour la licence BI n'est pas spécifié dans les extraits fournis.;no_evidence;;;;;
+l077;MIX;True;وشكون ينجم يشارك ?;نظراً لغياب معلومات رسمية عن أسماء المشاركين في مسابقة IIT Robots v2.0، لا يمكنني الإجابة على سؤالك.;no_evidence;;;;;
+l078;MIX;True;what do we learn ?;The provided excerpts do not contain information about the Human Resources (Licence ressources humaines) program or its curriculum.;no_evidence;;;;;
+l091;DERJA;False;تعلموا الحلاقة؟;لا توجد معلومات رسمية في المستندات حول تعلم الحلاقة.;no_evidence;;;;;
+l092;DERJA;False;فما تخفيض في التران للطلبة متاعكم؟;لا يوجد تخفيض محدد في المبلغ المذكور في المستندات، لكن هناك خصم 5% للطالب الذي يدفع كامل الرسوم فور التسجيل [1][2].;answered;procedure iit.tn__test__procedure-et-frais-dinscription;;;;
+l093;DERJA;False;نحب نقرا العلاج الطبيعي، عندكم؟;لا توجد معلومات رسمية في المستندات المرفقة بخصوص العلاج الطبيعي.;no_evidence;;;;;
+l094;DERJA;False;فما إجازة في الفلاحة البيولوجية؟;لا توجد معلومات رسمية عن إجازة في الفلاحة البيولوجية من المستندات المقدمة.;no_evidence;;;;;
+l095;ARABIZI;False;famma orthophonie 3andkom ?;Ma9tch fihma d-orthophonie m3a ISB, wa ma7louti fiha fihma d-IIT.;no_evidence;;;;;
+l096;ARABIZI;False;ta3tiw permis de conduire lel tolba ?;Ma3rj 7a9t 7l-3khtab w.;no_evidence;;;;;
+l097;ARABIZI;False;nheb nwalli sage femme, 3andkom ?;Ma9t3a 7l-3khtab 3la sghar 7ndak 7nwa3 7l-mqadama.;no_evidence;;;;;
+l098;ARABIZI;False;famma licence theatre ?;Je ne trouve aucune information sur une licence théâtre dans les extraits fournis.;no_evidence;;;;;
+l099;MIX;False;Optométrie, فما chez vous ?;L'extrait ne mentionne pas d'offre ou de programme en optométrie.;no_evidence;;;;;
+l100;MIX;False;J'ai perdu ma carte, 9addeh el duplicata ?;L'extrait ne mentionne pas la procédure pour obtenir un duplicata de carte d'identité.;no_evidence;;;;;
+l101;MIX;False;La licence géologie, is it available ?;Non, aucune information sur la licence Géologie n'est disponible dans les extraits fournis.;no_evidence;;;;;
+l102;MIX;False;Les beaux-arts, تقريوهم ?;"لا يوجد معلومات رسمية في المستندات عن برنامج أو تخصص في الفنون الجميلة (Les beaux-arts).
+يمكنني تزويدك بمعلومات عن مجالات الهندسة، الطاقة، البلاستيك، المياه، والقطاعات الصناعية الأخرى.
+هل ترغب في معرفة تفاصيل عن أحد هذه المجالات المحددة؟";no_evidence;;;;;
+l080;FR;False;Quel est le prix de l'abonnement à la salle de sport ?;Les extraits fournis ne mentionnent aucun détail concernant les frais d'abonnement à la salle de sport.;no_evidence;;;;;
+l008;FR;True;Quelles expertises acquiert un diplômé de la licence en comptabilité ?;Un diplômé de la licence en comptabilité acquiert des expertises en comptabilité, droit, fiscalité et finance, notamment pour établir des politiques budgétaires, optimiser les investissements et gérer des comptes individuels [1].;answered;isb.tn__comptabilite;;;;
+l002;FR;True;L'IIT a-t-il obtenu un brevet d'invention ?;Oui, l'IIT Sfax a obtenu un brevet d'invention relatif à un système photovoltaïque et thermique [1].;answered;iit.tn__recherche;;;;
+l087;AR;False;هل توجد إجازة في علم الآثار؟;لا توجد معلومات رسمية عن وجود إجازة في علم الآثار في المستندات المتاحة.;no_evidence;;;;;
+l018;EN;True;How many years and credits is the Business Intelligence bachelor?;The Business Intelligence bachelor's degree at ISB Sfax lasts 3 years and consists of 180 credits [1].;answered;isb.tn__business-intelligence isb.tn__business-intelligence;;;;
+l016;EN;True;Is there a degree focused on renewable energy and smart grids?;Yes, the IIT offers a Bachelor's degree in Renewable Energies at Sfax that covers Smart Grids.;answered;iit.tn__licence-en-systemes-electriques-intelligents-energies-renouvelables;;;;
+l015;EN;True;What is the INTESA project about?;The INTESA project aims to strengthen innovation capacity among partners in the agro-industrial sector by using living labs and quadruple helix methodologies [1]. It focuses on transferring innovative technologies to increase the value of sustainable greenhouse production while raising consumer awareness about sustainability [1, 2].;answered;iit.tn__international-iit__projet iit.tn__international-iit__projet;;;;
+l009;FR;True;Quels postes après la licence logistique et production ?;La licence logistique et formation vise à former des cadres intermédiaires capables de diriger des équipes, gérer des projets logistiques et optimiser les processus opérationnels [2]. Les diplômés peuvent prétendre à des postes tels que responsable logistique, gestionnaire de production ou chef de service logistique dans tout type d'entreprise [1].;answered;isb.tn__logistique-et-production isb.tn__logistique-et-production;;;;
+l007;FR;True;Les étudiants de l'ISB ont-ils visité la Bourse de Tunis ?;Oui, les étudiants de l'International School of Business (ISB) ont participé à une visite académique exceptionnelle à la Bourse de Tunis [1].;answered;isb.tn__visite-bourse-de-tunis;;;;
+l065;EN;True;How many specialisations are available?;The provided excerpts do not specify the total number of specializations available at ISB or IIT.;no_evidence;;;;;
+l006;FR;True;Quel mastère prépare au marketing des produits alimentaires ?;"Le mastère Management &amp; Marketing Agroalimentaire [1], [4] est conçu pour former des cadres spécialisés dans le marketing et la vente de produits alimentaires.";answered;isb.tn__management-et-marketing-des-produits-agroalimentaires isb.tn__management-et-marketing-des-produits-agroalimentaires;;;;
+l068;AR;True;وما هو هدفه؟;نعم، يوجد ماجستير في الصناعة 4.0 من IIT Sfax يهدف إلى تدريب خبراء في الحوسبة والتقنيات الجديدة مثل IoT والبيانات الضخمة [1].;answered;iit.tn__mastere;;;;
+l028;AR;True;ما هو البريد الإلكتروني لقسم الهندسة الصناعية؟;لا يوجد بريد إلكتروني رسمي مذكور في المستندات للهندسة الصناعية، حيث يركز النص على الهندسة المدنية والماستر 4.0.;no_evidence;;;;;
+l003;FR;True;En quelle année l'IIT a-t-il été fondé ?;L'IIT a été fondée en 2012.;answered;iit.tn__a-propos iit.tn__a-propos__missions-visions;;;;
+l088;AR;False;هل تدرسون الصيدلة؟;لا توجد معلومات رسمية في المستندات المتاحة بخصوص تدريس تخصص الصيدلة في ISB Sfax.;no_evidence;;;;;
+l090;AR;False;هل يمكن دراسة الجيولوجيا؟;لا توجد معلومات رسمية في المستندات المتاحة بخصوص برنامج جيولوجيا. المعلومات الموجودة تركز فقط على الهندسة المدنية والهندسة الكيميائية.;no_evidence;;;;;
+l014;EN;True;Where is the ISB campus located?;The ISB campus is located in the Technopole of Sfax, Tunisia [1].;answered;isb.tn__isb;;;;
+l084;EN;False;Can I study marine biology?;The provided excerpts do not mention marine biology, so I cannot answer this question based on the available data.;no_evidence;;;;;
+l063;FR;True;C'est payant ?;Non, le centre de carrière est gratuit [1].;answered;isb.tn__pcp;;;;
+l067;AR;True;كم تبلغ المعاليم؟;لا توجد معلومات رسمية في المستندات المتاحة عن معدل المعاملات للهندسة الصناعية.;no_evidence;;;;;
+l086;EN;False;Is there childcare for student parents?;Les extraits fournis ne mentionnent pas de services d'assistance aux parents ou de garderie pour les étudiants.;no_evidence;;;;;
+l082;FR;False;Avez-vous une formation en hôtellerie ?;Non, les extraits ne mentionnent pas de formation en hôtellerie.;no_evidence;;;;;
+l023;AR;True;هل يوجد ماجستير حول الصناعة 4.0؟;"نعم، يوجد ماجستير في «الصناعة 4.0» في Sfax [1].
+البرنامج يهدف إلى تدريب خبراء في الحوسبة والتقنيات الجديدة للتحديات الصناعية المستقبلية [1].
+المجالات تشمل الأمن السيبراني، الواقع الافتراضي، والبيانات الضخمة [2].
+هل تريد معرفة تفاصيل التسجيل أو الرسوم؟";answered;iit.tn__mastere iit.tn__mastere;;;;
+l021;AR;True;هل تنظم الجامعة مسابقات في الروبوتيك؟;"نعم، ينظم IIT Sfax مسابقة روبرتيكس بعنوان ""IIT Robots v2.0"" [1]، كما يشارك طلابه في أنشطة رقمية عبر نادي الروبوتات [2].";answered;iit.tn__campus iit.tn__filieres-ingenieur__cycle-preparatoire;;;;
+l029;AR;True;ما هي رسالة المعهد تجاه طلبته؟;رسالة IIT Sfax هي تزويد الطلاب بتكوين عملي لمواكبة احتياجات المتخصصين والموظفين [2]. أما ISB Sfax فتسعى إلى إعداد طلاب ناجحين في عالم الأعمال العالمي مع التركيز على التميز الأكاديمي والابتكار [3].;answered;iit.tn__a-propos isb.tn__isb;;;;
+l061;FR;True;Quels bacs sont acceptés ?;Les documents officiels ne mentionnent pas les bacs spécifiques acceptés pour la licence en énergies renouvelables. Ils indiquent seulement que les candidats doivent avoir une moyenne supérieure à 12 ou un GPA supérieur à 2,67.;no_evidence;;;;;
+l081;FR;False;Existe-t-il un mastère en astrophysique ?;Non, aucun extrait ne mentionne un mastère en astrophysique.;no_evidence;;;;;
+l089;AR;False;هل يوجد قسم للموسيقى؟;لا توجد معلومات رسمية في المستندات المقدمة عن وجود قسم موسيقى.;no_evidence;;;;;
+l064;EN;True;How much is it in euros?;The provided excerpts do not contain information about the cost of the embedded systems bachelor program or its fees in euros.;no_evidence;;;;;
+l019;EN;True;What is process engineering about?;Process engineering combines disciplines to transform raw materials into products using unit operations, calculation methods, and simulation [2]. It addresses global challenges like energy management, optimal material transformation, and environmental risk reduction [1][2].;answered;iit.tn__genie-des-procedes iit.tn__filieres-ingenieur__genie-des-procedes;;;;

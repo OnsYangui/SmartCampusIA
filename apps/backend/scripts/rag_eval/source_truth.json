@@ -1,0 +1,30 @@
+{
+ "provenance": "Faits relevés dans le HTML brut collecté le 2026-12-06 (iit.tn, isb.tn). Rédigé par l'assistant : jeu de développement, pas une validation humaine. excerpt : expression retrouvée dans le HTML brut. expect : motif exigé dans la réponse.",
+ "languages": ["fr", "en", "ar", "derja", "arabizi", "mixte"],
+ "facts": [
+  {"id": "frais-national-bigdata", "url": "https://iit.tn/big-data-et-analyse-de-donnees/", "excerpt": "Frais national 667DT/9 mois", "expect": "667",
+   "questions": ["Quels sont les frais de la licence Big Data pour un étudiant tunisien ?", "How much is the Big Data bachelor for a Tunisian student?", "كم تبلغ معاليم الإجازة في البيانات الضخمة؟", "قداش معاليم ليسانس البيانات الضخمة؟", "9adech el frais mta3 licence big data ?", "Les frais mta3 licence Big Data قداش ؟"]},
+  {"id": "frais-international-cyber", "url": "https://iit.tn/reseaux-et-cybersecurite/", "excerpt": "Frais international 189€/9 mois", "expect": "(?is)international.{0,40}189|189.{0,40}international|دولي.{0,40}189|189.{0,40}دولي",
+   "questions": ["Quels sont les frais internationaux de la licence cybersécurité ?", "What is the international fee for the cybersecurity bachelor?", "ما هي معاليم الطلبة الأجانب في إجازة الأمن السيبراني؟", "قداش يخلص الأجنبي في ليسانس cybersécurité؟", "9adech les frais international licence cybersecurite ?", "International fees mta3 cybersécurité قداش؟"]},
+  {"id": "droit-inscription", "url": "https://iit.tn/big-data-et-analyse-de-donnees/", "excerpt": "droit d’inscription de 800 DT", "expect": "800",
+   "questions": ["Y a-t-il des droits d'inscription en plus des frais de la licence Big Data ?", "Is there a registration fee on top of the Big Data bachelor tuition?", "هل توجد رسوم تسجيل إضافية في إجازة البيانات الضخمة؟", "فما معلوم تسجيل زايد في ليسانس البيانات الضخمة؟", "fama frais d'inscription zeyda fel licence big data ?", "فما droit d'inscription في licence Big Data؟"]},
+  {"id": "prepa-admission", "url": "https://iit.tn/filieres-ingenieur/cycle-preparatoire/", "excerpt": "préparatoire", "expect": "(?i)math|رياضيات",
+   "questions": ["Quel bac faut-il pour le cycle préparatoire ?", "Which baccalaureate do I need for the preparatory cycle?", "ما هي الباكالوريا المطلوبة للمرحلة التحضيرية؟", "شنوة الباك اللي يلزم للتحضيري؟", "anou bac lazem lel prépa ?", "Pour le cycle préparatoire شنوة الباك المطلوب؟"]},
+  {"id": "architecture-pieces", "url": "https://iit.tn/architecture-2/", "excerpt": "3 enveloppes, 3 photos", "expect": "(?i)envelop|ظروف|أظرف",
+   "questions": ["Quels documents fournir pour l'inscription en architecture ?", "Which documents do I need to register in architecture?", "ما هي الوثائق المطلوبة للتسجيل في الهندسة المعمارية؟", "شنوة الأوراق للتسجيل في الهندسة المعمارية؟", "chnowa el wra9 lel inscription architecture ?", "Les documents mta3 architecture شنوة هوما؟"]},
+  {"id": "bourses", "url": "https://iit.tn/test/bourse/", "excerpt": "quatre types de bourses", "expect": "(?i)excellence|امتياز|تميز",
+   "questions": ["Quelles bourses l'IIT propose-t-il ?", "What scholarships does IIT offer?", "ما هي المنح التي يقدمها IIT؟", "فما منح دراسية في IIT؟", "fama des bourses fel IIT ?", "IIT فيه des bourses ؟"]},
+  {"id": "contact-iit", "url": "https://iit.tn/contact-3/", "excerpt": "(+216) 70 28 26 00", "expect": "70\\s?28\\s?26\\s?00|74\\s?46\\s?50\\s?20|info@iit\\.tn",
+   "questions": ["Comment contacter l'administration de l'IIT ?", "How can I contact the IIT administration?", "كيف يمكنني الاتصال بإدارة IIT؟", "كيفاش نتصل بإدارة IIT؟", "kifech netwasel m3a administration IIT ?", "كيفاش نعمل contact مع IIT؟"]},
+  {"id": "contact-isb", "url": "https://isb.tn/contact/", "excerpt": "info@isb.ens.tn", "expect": "74\\s?248\\s?222|70\\s?282\\s?610|info@isb\\.ens\\.tn",
+   "questions": ["Quel est le numéro de téléphone de l'ISB ?", "What is the phone number of ISB?", "ما هو رقم هاتف ISB؟", "شنوة نومرو التليفون متاع ISB؟", "chnowa numéro mta3 ISB ?", "Le numéro mta3 ISB شنوة؟"]},
+  {"id": "mmd-admission", "url": "https://isb.tn/mmd/", "excerpt": "conditions d'admission au Master Marketing Digital", "expect": "(?i)licence|إجازة|ليسانس",
+   "questions": ["Quelles sont les conditions d'admission du mastère marketing digital ?", "What are the admission requirements of the digital marketing master?", "ما هي شروط القبول في ماجستير التسويق الرقمي؟", "شنوة شروط ماستر ماركتينغ ديجيتال؟", "chnowa chourout master marketing digital ?", "شنوة conditions mta3 mastère marketing digital؟"]},
+  {"id": "ingenieur-procedure", "url": "https://iit.tn/test/procedure-et-frais-dinscription/", "excerpt": "concours sur dossier", "expect": "(?i)entretien|interview|مقابلة",
+   "questions": ["Comment se déroule l'admission en cycle ingénieur ?", "How does admission to the engineering cycle work?", "كيف يتم القبول في مرحلة المهندسين؟", "كيفاش يصير القبول في الهندسة؟", "kifech ysir el 9boul fel cycle ingénieur ?", "كيفاش l'admission في cycle ingénieur؟"]},
+  {"id": "contact-bigdata", "url": "https://iit.tn/big-data-et-analyse-de-donnees/", "excerpt": "Contact Omar.Khrouf@iit.ens.tn", "expect": "(?i)omar\\.khrouf@iit\\.ens\\.tn",
+   "questions": ["Qui contacter pour la licence Big Data ?", "Who do I contact about the Big Data bachelor?", "بمن أتصل بخصوص إجازة البيانات الضخمة؟", "شكون نكلم على ليسانس البيانات الضخمة؟", "chkoun nkallem 3la licence big data ?", "شكون le contact mta3 licence Big Data؟"]},
+  {"id": "iit-creation", "url": "https://iit.tn/a-propos/", "excerpt": "23 Août 2012", "expect": "2012",
+   "questions": ["Quand l'IIT a-t-il été inauguré ?", "When was IIT inaugurated?", "متى تم تدشين IIT؟", "وقتاش تحل IIT؟", "waktech t7al IIT ?", "وقتاش IIT a été inauguré ؟"]}
+ ]
+}

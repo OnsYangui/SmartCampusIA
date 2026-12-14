@@ -1,0 +1,7 @@
+{
+  "threshold": 0.4211166673565996,
+  "retention": 0.9722222222222222,
+  "rejection": 0.3333333333333333,
+  "n_answerable": 36,
+  "n_unanswerable": 6
+}

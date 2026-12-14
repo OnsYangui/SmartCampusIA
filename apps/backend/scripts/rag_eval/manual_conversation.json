@@ -1,0 +1,93 @@
+{
+ "provenance": "Conversation saisie par l'utilisateur dans le frontend le 2026-12-07 (base d'aperçu). « before » = réponses reçues.",
+ "conversations": [
+  [
+   {
+    "q": "aaslema",
+    "before": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable."
+   }
+  ],
+  [
+   {
+    "q": "Bonjour, comment peux-tu m'aider ?",
+    "before": "Je suis votre assistant d'orientation pour les universités ISB et IIT à Sfax. Je peux vous informer sur les programmes, les règles d'admission, les frais, les dates et les documents requis [1][2][3]."
+   },
+   {
+    "q": "Quelle est la différence entre IIT et ISB ?",
+    "before": "Je n'ai trouvé aucune information officielle pour répondre à cette question. Contactez directement l'IIT ou l'ISB pour une réponse fiable."
+   },
+   {
+    "q": "Quels sont les documents nécessaires pour l'inscription à l'IIT ?",
+    "before": "Les candidats doivent fournir des copies certifiées conformes aux originaux de leurs diplômes (Bac, diplômes) et relevés de notes [3]."
+   },
+   {
+    "q": "Est-ce que le service de préparation à la carrière est gratuit ?",
+    "before": "Oui, le dispositif de Préparation à la Carrière Professionnelle (PCP) proposé par l'ISB est gratuit [1]."
+   },
+   {
+    "q": "Quelles sont les formations proposées en informatique ?",
+    "before": "Les documents nécessaires pour l'inscription à l'IIT incluent des copies certifiées conformes aux originaux des diplômes (Bac, etc.) et des relevés de notes [3]."
+   },
+   {
+    "q": "ما هي الاختصاصات الموجودة في المعهد الدولي للتكنولوجيا؟",
+    "before": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد."
+   },
+   {
+    "q": "ما هي الوثائق المطلوبة للتسجيل؟",
+    "before": "للالتحاق بالـ IIT، يجب تقديم نسخة معتمدة من شهادة البكالوريا ورسائل الدرجات، بالإضافة إلى صورة جواز السفر وإثبات إتقان اللغة (مستوى B2) [1][3]."
+   },
+   {
+    "q": "هل بطاقة التعريف الوطنية ضرورية للتسجيل؟",
+    "before": "نعم، يجب تقديم نسخة من جواز السفر (بطاقة التعريف الوطنية) كوثيقة إلزامية للتسجيل [5]."
+   },
+   {
+    "q": "ما هي شروط القبول في هندسة الإعلامية؟",
+    "before": "لم أجد أي معلومة رسمية للإجابة عن هذا السؤال. يرجى الاتصال مباشرة بالمعهد."
+   },
+   {
+    "q": "كيف يمكنني التواصل مع إدارة المعهد؟",
+    "before": "يمكنك التواصل مع الإدارة عبر البريد الإلكتروني: issam.ksentini@iit.ens.tn, ilhem.borcheni@iit.ens.tn, said.taktak@iit.ens.tn أو hager.bejaoui@iit.ens.tn [1]."
+   },
+   {
+    "q": "عسلامة، نحب نقرا في IIT، كيفاش نعمل؟",
+    "before": "أهلاً بك! يمكنك التسجيل عبر الموقع الإلكتروني أو الاتصال بالبريد الإلكتروني للإدارة [1]."
+   },
+   {
+    "q": "شنوة الأوراق اللي يلزمني نحضرهم للتسجيل؟",
+    "before": "للالتحاق بالـ IIT، يجب تقديم نسخة معتمدة من شهادة البكالوريا ورسائل الدرجات، بالإضافة إلى صورة جواز سفر وإثبات إتقان اللغة (مستوى B2) [1][3]."
+   },
+   {
+    "q": "نحب نقرا إعلامية، شنوة الاختصاصات الموجودة؟",
+    "before": "الاختصاصات المتاحة تشمل: الإدارة والمصيانة للشبكات، تطوير التطبيقات، تخطيط الشبكات، البنوك والالتزام، نشر البرمجيات، وتصميم أنظمة المعلومات [1]."
+   },
+   {
+    "q": "قداش تكلف القراية في المعهد؟",
+    "before": "ما لقيتش معلومة رسمية باش نجاوبك على السؤال هذا. اتصل مباشرة بالمعهد."
+   },
+   {
+    "q": "كيفاش نجم نتصل بالإدارة؟",
+    "before": "يمكنك التواصل مع الإدارة عبر البريد الإلكتروني: issam.ksentini@iit.ens.tn, ilhem.borcheni@iit.ens.tn, said.taktak@iit.ens.tn أو hager.bejaoui@iit.ens.tn [1]."
+   },
+   {
+    "q": "Aslema, n7eb na9ra fi IIT, kifech na3mel?",
+    "before": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB."
+   },
+   {
+    "q": "Chnouma les documents eli lezemni lel inscription?",
+    "before": "للاستجابة على سؤالك عن الوثائق المطلوبة للتسجيل، يجب تقديم نموذج التسجيل، السيرة الذاتية ورسالة الدافعية، شهادة النجاح والدرجات، نسخة من جواز السفر، وإثبات إتقان اللغة [1][2]."
+   },
+   {
+    "q": "9adech les frais d'inscription?",
+    "before": "فريسة التسجيل لـ IIT Sfax هي 5800 دينار تونسي أو 2900 يورو [3]."
+   },
+   {
+    "q": "N7eb na9ra informatique, chnowa les specialites mawjoudin?",
+    "before": "الاختصاصات المتاحة في الهندسة informática تشمل: الإدارة والمصيانة للشبكات، تطوير التطبيقات، تخطيط الشبكات، البنوك والالتزام، نشر البرمجيات، وتصميم أنظمة المعلومات [3]."
+   },
+   {
+    "q": "Kifech najem netwasel m3a administration?",
+    "before": "Ma l9itech ma3louma rasmiya bech njewbek 3al so2al hedha. Ettasel directement bel IIT walla ISB."
+   }
+  ]
+ ]
+}
