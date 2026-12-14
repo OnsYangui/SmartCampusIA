@@ -1,0 +1,82 @@
+{
+ "regle": "liste d'exclusion pour analyse de sensibilité ; ces questions restent dans le jeu principal",
+ "ids_exclus_B": [
+  "B004",
+  "B005",
+  "B009",
+  "B019",
+  "B021",
+  "B035",
+  "B044",
+  "B048",
+  "B055",
+  "B059",
+  "B061",
+  "B072",
+  "B097",
+  "B112",
+  "B117",
+  "B140",
+  "B157",
+  "B176",
+  "B183",
+  "B191",
+  "B192",
+  "B193",
+  "B194",
+  "B204",
+  "B205",
+  "B206",
+  "B208",
+  "B219",
+  "B229"
+ ],
+ "n_exclus": 29,
+ "B_complet": {
+  "answerable": {
+   "DERJA": 30,
+   "ARABIZI": 30,
+   "EN": 30,
+   "FR": 40,
+   "AR": 30
+  },
+  "unanswerable": {
+   "FR": 8,
+   "EN": 8,
+   "AR": 8,
+   "DERJA": 8,
+   "ARABIZI": 8
+  },
+  "wrong_institution": {
+   "AR": 4,
+   "ARABIZI": 4,
+   "EN": 4,
+   "FR": 4,
+   "DERJA": 4
+  }
+ },
+ "B_sans_les_exclus": {
+  "answerable": {
+   "DERJA": 24,
+   "ARABIZI": 24,
+   "EN": 24,
+   "FR": 33,
+   "AR": 26
+  },
+  "unanswerable": {
+   "FR": 8,
+   "EN": 8,
+   "AR": 8,
+   "DERJA": 8,
+   "ARABIZI": 8
+  },
+  "wrong_institution": {
+   "AR": 4,
+   "ARABIZI": 4,
+   "EN": 4,
+   "FR": 4,
+   "DERJA": 4
+  }
+ },
+ "total_B_sans_exclus": 191
+}

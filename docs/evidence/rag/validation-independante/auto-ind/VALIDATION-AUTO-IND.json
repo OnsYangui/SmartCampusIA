@@ -1,0 +1,198 @@
+{
+ "controles": [
+  {
+   "controle": "schema complet, origin=IA, modèle local",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "controle": "identifiants uniques",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "controle": "tirage A inchangé (SHA-256 gelé avant correction)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "controle": "quarantaine tracée (11 éléments avec motif) et absente du jeu B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "controle": "B : les questions conservées sont identiques à la version pré-correction ; les nouvelles viennent de l'espace de graines 8000",
+   "ok": true,
+   "detail": "3 nouvelles ; 217 conservées"
+  },
+  {
+   "controle": "composition conforme aux quotas (160/40/20 par tirage)",
+   "ok": true,
+   "detail": "écarts : {}"
+  },
+  {
+   "controle": "preuves littérales dans l'instantané ET le texte indexé, pages joignables",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "controle": "aucun élément principal ne s'appuie sur les 10 pages incertaines/ambiguës",
+   "ok": true,
+   "detail": "0 signalé(s) : []"
+  },
+  {
+   "controle": "sujets « sans réponse » absents de tout le corpus",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "controle": "« mauvais établissement » : programme absent de l'établissement nommé",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "controle": "langue/écriture conforme au quota",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "controle": "correctif arabe : toutes les questions AR avec réponse passent par base FR + réécriture et sont en écriture arabe",
+   "ok": true,
+   "detail": "60 questions AR avec réponse (attendu 60) ; échecs : []"
+  },
+  {
+   "controle": "aucune fuite des questions de développement (cosinus 3-grammes < 0,75)",
+   "ok": true,
+   "detail": "max 0.71 (A195) ; ≥0,6 : 11"
+  },
+  {
+   "controle": "aucun doublon ni quasi-doublon interne (cosinus < 0,75)",
+   "ok": true,
+   "detail": "max 0.73 ('B080', 'B089')"
+  },
+  {
+   "controle": "tirages A et B indépendants : aucun fait (phrase-preuve) commun",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "controle": "suivis : historique à 2 tours",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "statistiques": {
+  "distribution": {
+   "A": {
+    "answerable": {
+     "FR": 40,
+     "DERJA": 30,
+     "EN": 30,
+     "ARABIZI": 30,
+     "AR": 30
+    },
+    "unanswerable": {
+     "FR": 8,
+     "EN": 8,
+     "ARABIZI": 8,
+     "AR": 8,
+     "DERJA": 8
+    },
+    "wrong_institution": {
+     "EN": 4,
+     "DERJA": 4,
+     "AR": 4,
+     "ARABIZI": 4,
+     "FR": 4
+    }
+   },
+   "B": {
+    "answerable": {
+     "DERJA": 30,
+     "ARABIZI": 30,
+     "EN": 30,
+     "FR": 40,
+     "AR": 30
+    },
+    "unanswerable": {
+     "FR": 8,
+     "EN": 8,
+     "AR": 8,
+     "DERJA": 8,
+     "ARABIZI": 8
+    },
+    "wrong_institution": {
+     "AR": 4,
+     "ARABIZI": 4,
+     "EN": 4,
+     "FR": 4,
+     "DERJA": 4
+    }
+   }
+  },
+  "pages_distinctes_answerable": 71,
+  "page_la_plus_utilisee": [
+   [
+    "https://iit.tn/filieres-ingenieur/genie-industriel-2/",
+    11
+   ],
+   [
+    "https://isb.tn/enterpreneurship-competition-day/",
+    10
+   ],
+   [
+    "https://isb.tn/program-minf/",
+    10
+   ]
+  ],
+  "etablissements_answerable": {
+   "ISB": 184,
+   "IIT": 136
+  },
+  "multi_source": 9,
+  "suivis": 70,
+  "diagnostic_incertains": 13,
+  "dialecte_synthetique": 168,
+  "rejets": {
+   "A": {
+    "titre_recopie": 50,
+    "question_sans_reference": 240,
+    "preuve_non_litterale_dans_extrait": 67,
+    "passe2_preuve_differente": 45,
+    "passe2_sans_preuve_litterale": 8,
+    "question_recopie_la_preuve": 11,
+    "reecriture_invalide": 17,
+    "langue_incorrecte": 303,
+    "preuve_absente_du_texte_indexe": 7,
+    "programme_existe_aussi_ailleurs": 18,
+    "suivi_nomme_le_programme": 6,
+    "preuve_non_discriminante": 3,
+    "longueur": 4,
+    "json_invalide": 4,
+    "doublon": 5,
+    "institution_absente": 2
+   },
+   "B": {
+    "question_sans_reference": 285,
+    "langue_incorrecte": 296,
+    "preuve_non_litterale_dans_extrait": 101,
+    "meme_fait_que_tirage_A": 62,
+    "preuve_non_discriminante": 3,
+    "suivi_nomme_le_programme": 6,
+    "question_recopie_la_preuve": 20,
+    "passe2_sans_preuve_litterale": 14,
+    "json_invalide": 4,
+    "titre_recopie": 54,
+    "passe2_preuve_differente": 53,
+    "preuve_absente_du_texte_indexe": 12,
+    "reecriture_invalide": 11,
+    "doublon": 13,
+    "programme_existe_aussi_ailleurs": 18,
+    "longueur": 2,
+    "institution_absente": 2,
+    "fuite_developpement": 1
+   }
+  }
+ },
+ "echecs": []
+}

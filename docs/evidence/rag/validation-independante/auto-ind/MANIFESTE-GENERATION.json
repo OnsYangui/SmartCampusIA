@@ -1,0 +1,80 @@
+{
+ "genere_le": "2026-12-14T05:25:31",
+ "origine_des_questions": "IA (modèle local, aucune question étudiante ni annotation humaine)",
+ "modele": "qwen3.5:4b",
+ "modele_digest": "e0b8c85c75aad2573ff49bec177ebb1013772fba665a53d64c04266439a2222d",
+ "options_ollama": {
+  "temperature": 0.7,
+  "temperature_passe2": 0.0,
+  "temperature_reecriture_dialecte": 0.3,
+  "num_ctx": 4096,
+  "num_predict": 350,
+  "think": false,
+  "format": "json"
+ },
+ "prompt_version": "v1",
+ "prompts_sha256": "0c08a632b5dfe31998dbf4ce152d41044b474a902852b2bce40051df0337f7a2",
+ "exemples_dialecte": "rédigés par l'assistant (non issus d'étudiants) : voir generate.SHOTS",
+ "graines": {
+  "A": 1000,
+  "B": 2000,
+  "D": 3000,
+  "graine_item": "BASE*100000 + slot*100 + tentative (champ seed de chaque élément)"
+ },
+ "tentatives_max_par_slot": 10,
+ "corpus": {
+  "pages": 93,
+  "http200": 93,
+  "pages_exclues_du_principal": [
+   "https://iit.tn/licences/genie-logiciel-et-systeme-dinformation/",
+   "https://iit.tn/licences/licence-en-management-des-systemes-industriels/",
+   "https://iit.tn/licences/management-des-systemes-industriels/",
+   "https://isb.tn/audit-interne/",
+   "https://isb.tn/digital-marketing/",
+   "https://isb.tn/finance-islamique/",
+   "https://isb.tn/ingenierie-economique-et-financiere/",
+   "https://isb.tn/licence-nationale-en-droit/",
+   "https://isb.tn/management-et-marketing-des-produits-agroalimentaires/",
+   "https://isb.tn/marketing-distribution-et-relation-client/"
+  ],
+  "snapshot_sha256_file": "50ace2d502096fb48ebfaf795fd083b6e62295d94649f379d740cd75f205a356"
+ },
+ "materiel": {
+  "gpu": "NVIDIA GeForce RTX 3050, 6144 MiB",
+  "python": "3.13.1",
+  "os": "Windows-11-10.0.26300-SP0"
+ },
+ "deviation_du_plan": "pages attendues = toutes les pages (≤ 3) contenant la phrase-preuve mot pour mot (snapshot ET texte indexé), au lieu de jumelles par similarité TF-IDF ≥ 0,85 : plus strict, texte seul",
+ "hachages": {
+  "AUTO-IND-A.jsonl": "3b65101338a0cd883475db119e5c4bdf31b1bbbc1ed37b5d87a82030c0200a4e",
+  "AUTO-IND-B.jsonl": "1f7bd190ac051b9d0975f03bfda114144099897c2e22efbc7b95da3dfa48d482",
+  "AUTO-IND-D.jsonl": "6ee690a1a9aa39860c7b2af7b256bd6928d7e06d5c62ad25e0a60d9cd822751f",
+  "rejets-A.jsonl": "a7b6be169526335926573d398458e7251059f70397c13ba9ea09505042cdc09b",
+  "rejets-B.jsonl": "ef8959fc32e2c91eeb314a4b073870a8f6062dc03323f00fd4827c4da045dea1",
+  "rejets-D.jsonl": "fe96b8aeec314d0d0049476ceace9d01b7bc9bc3b4de1e5cc12a15f272c78800",
+  "pages.jsonl": "3d55429d34ddb2a26cb51c9030dba39481aee4074d9586d6bb3eddfaa220b27d",
+  "SNAPSHOT-SHA256.txt": "50ace2d502096fb48ebfaf795fd083b6e62295d94649f379d740cd75f205a356",
+  "generate.py": "2f43bac1e0547b243266782aaec1f63b92ee18ba8bdcdd289c50947ccc2f8b89",
+  "common.py": "3a659f4d7f7957f7c717928ebe4857744e10d4a9c8d220b83a64c7765078e4db",
+  "snapshot.py": "fd09d42e1e60c3a1c6131c0cc51335d30067df4dbd6c796a3e21ccebeceee556",
+  "validate.py": "23a6aad527b887a6c094b4d4d610a52fe5ffbbf52b47900f35c228729925acc3",
+  "VALIDATION-AUTO-IND.json": "2a0c858cb57056030ddd07ddde457b5f62f0fe9aa86898bf28ed7bc2568dc2d3",
+  "SCRIPTS-A-B.sha256": "73e16dc1b943220115e5857a7789fbf0b4bb6f33063ff9577a0a77baf7342f44",
+  "rejets-A-fill.jsonl": "47423203da31a7bad51fdda8d6fc6cc8c49fd2bba7356c3641e37ccbb9d1edd2",
+  "rejets-B-fill.jsonl": "5ed44d56c544e84a053596b935a987daba661b812426e727d889ee440b934460",
+  "rejets-B-fill6000.jsonl": "387093a4f4b9de760f25dc39aee4ef0db8584ee5da95e940c1c1e2d1113aa8ff",
+  "rejets-B-fill7000.jsonl": "714e011fd5d10a36a0ccde5b7bc57057331e118823563b1e2e9fab649f55ca92",
+  "rejets-B-fill8000.jsonl": "fbe9d5cbc95e6efdee4dbca812b92677a6aa270ea1d79e1b427658f581f96fd2",
+  "AUTO-IND-B.pre-correction3.jsonl": "60e7ef9b6b5c13f7bc5a7dfcca333f3292d3c95c041cb881a84829382d1e1b85",
+  "sensitivity.py": "8dd967d272346187a69b13dd82baa0bd92537d52c919dfdd943ccad1654e32da",
+  "SENSIBILITE-exclusion-faits-equivalents.json": "1a4fb475514602c465ce7107fb9eca187fd5a10d5f2fca4083c6c4c79e81741c",
+  "AUTO-IND-B.pre-correction2.jsonl": "7eb2faff52b8818dfef9d72c96cc8489941cda36c492c2022cac8efee65f70d1",
+  "audit-croise-A-B.json": "2ef139ccab6a6d26e09047b9fd09a2a1ab66a8dfcb8734f68281f23cda792027",
+  "audit_cross.py": "a90c372eae6f7c6b42779486199caf38d7f2af9811ac613918eb2226938fde64",
+  "LIMITES-METHODOLOGIQUES.md": "9a6bb8ebad5501d2f085df2108324a00ab6136c12ac38f41df3357be44601e8e",
+  "generate.AB.py.txt": "63ea2a1ed23c1810e30a56d6f299660095d52a8dffd44b79d5135e3120a9ffa1",
+  "quarantaine-B.jsonl": "5747dc03be6b414bec667dd2a0f91225f46d3e8a426a7e4a525bcc0b6cdba5e4",
+  "A-FROZEN.sha256": "3a3ee3b0a5c2c0f0d5662f4155e787b1d36f2ad5889b7213b373e5049f648243",
+  "AUTO-IND-B.pre-correction.jsonl": "8155ac2d63c4a748526476f61e8596f94bb5cd73bdafa8d580d3cd640be55aa2"
+ }
+}
