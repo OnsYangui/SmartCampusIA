@@ -1,0 +1,15 @@
+# Resolved together on 2026-12-08 for Linux x86_64 / Python 3.12 (uv pip compile). Not yet run.
+torch==2.8.0
+torchvision==0.23.0
+transformers==5.2.0
+tokenizers==0.22.2
+trl==0.22.2
+peft==0.22.0
+accelerate==1.16.0
+datasets==4.8.5
+unsloth==2026.12.5
+unsloth_zoo==2026.12.4
+torchao==0.18.0
+sentencepiece
+protobuf
+psutil
