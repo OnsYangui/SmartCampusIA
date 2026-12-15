@@ -13,8 +13,6 @@ import { useEffect, useRef } from "react"
 import { useChat } from "@/components/chat/chat-provider"
 import { ProfileReply } from "@/components/chat/profile-reply"
 import { AccountPrompt } from "@/components/chat/account-prompt"
-import { ConfirmationCard } from "@/components/chat/confirmation-card"
-import { ProcedureView, visibleText } from "@/components/chat/procedure-view"
 import { useI18n } from "@/components/i18n-provider"
 import { Button } from "@/components/ui/button"
 import { splitCitations } from "@/lib/citations"
@@ -148,7 +146,7 @@ export function ChatPanel({
                     {message.role === "user" ? t.chat.you : t.chat.assistant}
                   </span>
                   {splitCitations(
-                    visibleText(message),
+                    message.content,
                     message.sources?.flatMap((source) =>
                       source.href && source.number ? [source.number] : []
                     ) ?? []
@@ -209,13 +207,6 @@ export function ChatPanel({
                       </li>
                     ))}
                   </ul>
-                ) : null}
-                <ProcedureView
-                  message={message}
-                  latest={index === messages.length - 1}
-                />
-                {message.confirmation ? (
-                  <ConfirmationCard message={message} index={index} />
                 ) : null}
                 <p
                   className={cn(

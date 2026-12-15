@@ -473,37 +473,6 @@ export const fr = {
       interest: (label: string) => `Ce qui m'intéresse : ${label}.`,
       guided: "Remplir le parcours d'orientation guidé",
     },
-    procedure: {
-      progressTitle: "Préinscription · informations",
-      progressLabel: "Informations de préinscription",
-      slotLabel: (number: number, day: string, start: string, end: string) =>
-        `Créneau ${number} : ${day}, ${start} à ${end}`,
-      slotsHint: "Clique sur un créneau, ou réponds avec son numéro.",
-      validFor: (minutes: number) => `Valable encore ${minutes} min`,
-      consent:
-        "Rien n'est enregistré avant ton clic. En confirmant, tu acceptes le traitement de tes données pour ta candidature.",
-      edit: "Modifier",
-      editGroup: (group: string) => `Modifier : ${group}`,
-      cancel: "Annuler",
-      otherSlot: "Choisir un autre créneau",
-      sending: "Envoi en cours…",
-      booking: "Réservation…",
-      confirmSend: "Confirmer et envoyer",
-      confirmSlot: "Confirmer ce créneau",
-      sentBadge: "Envoyée",
-      bookedBadge: "Réservé",
-      sentTitle: "Préinscription envoyée",
-      sentText: "Statut : préinscrit.",
-      bookedTitle: "Entretien confirmé",
-      bookedText:
-        "Le créneau est bloqué pour toi. Statut : entretien planifié.",
-      nextStepsLabel: "Suite de ta candidature",
-      nextSteps: ["Préinscrit", "Étude du dossier", "Orientation", "Entretien"],
-      failed: "L'envoi n'a pas abouti. Réessaie dans un instant.",
-      expired:
-        "Cette confirmation n'est plus valable. Réécris ta demande pour afficher un nouveau récapitulatif.",
-      cancelled: "Annulé : rien n'a été enregistré.",
-    },
     account: {
       title: "Retrouvez cette conversation",
       text: "Connectez-vous ou créez un compte pour associer cette conversation à votre profil et poursuivre votre parcours.",
