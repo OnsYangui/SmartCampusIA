@@ -13,6 +13,8 @@ import { useEffect, useRef } from "react"
 import { useChat } from "@/components/chat/chat-provider"
 import { ProfileReply } from "@/components/chat/profile-reply"
 import { AccountPrompt } from "@/components/chat/account-prompt"
+import { ConfirmationCard } from "@/components/chat/confirmation-card"
+import { ToolBadges } from "@/components/chat/tool-badges"
 import { useI18n } from "@/components/i18n-provider"
 import { Button } from "@/components/ui/button"
 import { splitCitations } from "@/lib/citations"
@@ -133,6 +135,9 @@ export function ChatPanel({
                 )}
               </span>
               <div className="min-w-0">
+                {message.role === "assistant" && message.tools?.length ? (
+                  <ToolBadges tools={message.tools} />
+                ) : null}
                 <div
                   className={cn(
                     // Each line takes its own direction: Arabic sentences and French names.
@@ -175,6 +180,9 @@ export function ChatPanel({
                   <p className="mt-2 w-fit rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                     {t.chat.clarification}
                   </p>
+                ) : null}
+                {message.confirmation ? (
+                  <ConfirmationCard message={message} index={index} />
                 ) : null}
                 {message.status === "no_evidence" ? (
                   <p className="mt-2 w-fit rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">

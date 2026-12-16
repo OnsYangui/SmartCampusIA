@@ -18,12 +18,29 @@ export type ChatSource = {
   label: string
   href?: string | null
 }
+/** SA-63 — a write the agent prepared: nothing is saved before the candidate's click. */
+export type PendingAction = {
+  id: string
+  /** The tool that writes, e.g. `preinscrire`. */
+  outil: string
+  /** What will be saved: `action` (enregistrer, remplacer), `formation`, `code`, `etablissement`. */
+  recapitulatif: Record<string, string | null>
+  /** ISO time after which the server refuses the click. */
+  expire_le: string
+}
+/** What became of a PendingAction: saved, cancelled, or no longer valid. */
+export type Decision = "confirmee" | "annulee" | "expiree"
+
 export type ChatMessage = {
   role: "user" | "assistant"
   content: string
   sources?: ChatSource[]
   /** `no_evidence`, `clarification`, `smalltalk` or `answered`, as the API says. */
   status?: string
+  /** SA-62 — the agent's tools behind this answer, in order. */
+  tools?: string[]
+  confirmation?: PendingAction
+  decision?: Decision
   /** Time the message was added, in milliseconds. */
   at?: number
 }
@@ -51,6 +68,13 @@ type ChatContextValue = {
   openWithDraft: (draft: string) => void
   newConversation: () => Promise<void>
   retry: () => Promise<void>
+  /** SA-63 — the candidate's click on the confirmation card of message `index`. */
+  decide: (
+    index: number,
+    accepted: boolean,
+    /** The assistant's reply to show once saved or cancelled, in the visitor's language. */
+    replies: Partial<Record<Decision, string>>
+  ) => Promise<Decision | "forbidden" | "failed">
 }
 
 export const CONVERSATION_KEY = "smartcampus.conversation_id"
@@ -161,6 +185,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
               message: string
               status?: string
               sources?: ChatSource[]
+              tools?: string[]
+              confirmation?: PendingAction | null
             }
             // The validated answer replaces whatever was shown while it was written.
             setLive(IDLE)
@@ -171,6 +197,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
               sources: Array.isArray(result.sources)
                 ? result.sources
                 : undefined,
+              tools: result.tools?.length ? result.tools : undefined,
+              confirmation: result.confirmation ?? undefined,
             })
           }
         })
@@ -199,6 +227,55 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     conversationId.current = null
   }, [pending])
 
+  const decide = useCallback(
+    async (
+      index: number,
+      accepted: boolean,
+      replies: Partial<Record<Decision, string>>
+    ) => {
+      const pendingAction = messages[index]?.confirmation
+      const id =
+        conversationId.current ??
+        window.sessionStorage.getItem(CONVERSATION_KEY)
+      if (!pendingAction || !id) return "failed" as const
+      let response: Response
+      try {
+        // apiFetch: the route needs the candidate's session and its CSRF header.
+        response = await apiFetch(
+          `/sessions/${id}/confirmations/${pendingAction.id}`,
+          {
+            method: "POST",
+            body: JSON.stringify({ accepted }),
+          }
+        )
+      } catch {
+        return "failed" as const
+      }
+      if (response.status === 403) return "forbidden" as const
+      // 409 / 404: already decided, expired, or no longer allowed. Nothing was saved by this click.
+      const decision: Decision | null = response.ok
+        ? accepted
+          ? "confirmee"
+          : "annulee"
+        : response.status === 409 || response.status === 404
+          ? "expiree"
+          : null
+      if (!decision) return "failed" as const
+      setMessages((current) => {
+        const next = current.map((message, position) =>
+          position === index ? { ...message, decision } : message
+        )
+        window.sessionStorage.setItem(MESSAGES_KEY, JSON.stringify(next))
+        return next
+      })
+      const reply = replies[decision]
+      if (reply)
+        append({ role: "assistant", content: reply, status: "answered" })
+      return decision
+    },
+    [messages, append]
+  )
+
   const retry = useCallback(async () => {
     if (lastFailedMessage.current) await send(lastFailedMessage.current)
   }, [send])
@@ -218,6 +295,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       openWithDraft,
       newConversation,
       retry,
+      decide,
     }),
     [
       messages,
@@ -231,6 +309,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       openWithDraft,
       newConversation,
       retry,
+      decide,
     ]
   )
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>
