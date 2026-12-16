@@ -198,6 +198,8 @@ def test_a_greeting_is_answered_without_the_model(api, monkeypatch: pytest.Monke
         "sources": [],
         "citations": [],
         "passages": [],
+        "tools": [],
+        "confirmation": None,
     }
 
 

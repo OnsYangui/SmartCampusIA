@@ -28,6 +28,7 @@ os.environ["DATABASE_URL"] = _test_url(_runtime.database_url)
 os.environ["MIGRATION_DATABASE_URL"] = _test_url(_migration.migration_database_url)
 os.environ["INDEXING_INTERVAL_SECONDS"] = "0"  # tests run the indexing explicitly
 os.environ["CLAIM_VERIFICATION"] = "false"  # a real model call: tested on its own
+os.environ["AGENT_ENABLED"] = "false"  # the Router calls the model: tests/test_agent_routeur.py
 get_settings.cache_clear()
 get_migration_settings.cache_clear()
 

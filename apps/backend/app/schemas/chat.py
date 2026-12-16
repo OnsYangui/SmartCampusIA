@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, StringConstraints
@@ -65,3 +65,7 @@ class ChatResponse(BaseModel):
     sources: list[ChatSource] = []
     citations: list[Citation] = []
     passages: list[SourcePassage] = []
+    # SA-62 : les outils que l'agent a utilisés pour cette réponse, dans l'ordre.
+    tools: list[str] = []
+    # SA-63 : l'écriture qui attend le clic « Confirmer » (id, outil, recapitulatif, expire_le).
+    confirmation: dict[str, Any] | None = None
