@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     session_cookie_name: str = "sc_session"
     session_idle_ttl_minutes: int = 60 * 24  # expire après 24 h d'inactivité
     session_max_lifetime_days: int = 7  # durée de vie maximale, même si le visiteur reste actif
+    # E2 : durée de conservation des conversations des visiteurs anonymes, après leur dernière
+    # activité (proposition initiale, pas une politique approuvée) ; commande app.retention.
+    visitor_retention_days: int = Field(default=30, ge=1)
     session_max_messages: int = 30  # nombre maximal de messages d'un visiteur par session
     message_max_chars: int = 2000  # taille maximale d'un message
     memory_window_messages: int = 12  # nombre de messages récents donnés à l'agent

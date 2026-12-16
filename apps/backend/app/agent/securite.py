@@ -230,6 +230,21 @@ def _expirer_perimees(session: Session, conversation_id: uuid.UUID) -> None:
         _clore(perimee, "expiree", maintenant)
 
 
+def expirer_toutes_perimees(session: Session) -> int:
+    """Maintenance (E2) : clôt toutes les demandes dont le délai est passé, quelle que soit la
+    conversation, et leur retire le dossier. Renvoie leur nombre."""
+    maintenant = datetime.now(UTC)
+    perimees = session.scalars(
+        select(AgentConfirmation).where(
+            AgentConfirmation.status == "en_attente", AgentConfirmation.expires_at <= maintenant
+        )
+    ).all()
+    for perimee in perimees:
+        _clore(perimee, "expiree", maintenant)
+    session.flush()
+    return len(perimees)
+
+
 def _mettre_en_attente(
     session: Session, settings: Settings, acteur: Acteur, code: str, arguments: dict[str, Any]
 ) -> dict[str, Any]:

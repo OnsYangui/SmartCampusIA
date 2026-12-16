@@ -48,7 +48,7 @@ from app.agent.outils import (
     trouver_formation,
 )
 from app.core.config import Settings
-from app.models import Candidate
+from app.models import Candidate, Conversation
 from app.schemas.chat import ChatTurn
 from app.services.answering import SMALL_TALK, Citation, Emit, GroundedAnswer, answer, language_of
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
@@ -56,11 +56,33 @@ from app.services.guards import is_injection
 from app.services.indexing import Embedder
 from app.services.intent import institutions_in, intent_of
 from app.services.llm_gate import gate
+from app.services.memory import form_answer_placeholder
 
 logger = logging.getLogger(__name__)
 
 # SA-76 : les démarches menées pas à pas, et qui sait lire la réponse à leur question.
 DEMARCHES = {"preinscrire": preinscription, "reserver_entretien": rendezvous}
+
+
+def a_conserver(conversation: Conversation, texte: str) -> str:
+    """Ce que l'historique garde du message du candidat.
+
+    Tant qu'une question de la préinscription est posée, tout message du candidat est remplacé
+    par une trace sans valeur, qu'il soit compris ou non, long, avec un « ? » ou des chiffres :
+    on ne devine pas ce qui est personnel. Le texte reçu reste lu tel quel par l'agent pour ce
+    tour ; la valeur n'est gardée que dans la démarche en cours, puis dans le dossier confirmé.
+    Gardés tels quels : « annuler », le choix de la formation, la demande initiale (avant la
+    démarche) et tout message hors démarche.
+    """
+    demarche = conversation.agent_procedure
+    if not demarche or demarche.get("outil") != "preinscrire" or demarches.veut_annuler(texte):
+        return texte
+    champ = (demarches.correction(texte) or (demarche.get("champ"),))[0]
+    if champ is None or champ == "program_id":  # la formation choisie n'est pas un renseignement
+        return texte
+    return form_answer_placeholder(demarches.LIBELLES[champ][0])
+
+
 DOCUMENTS = "rechercher_documents"
 AUCUN = "aucun"
 Code = Literal[

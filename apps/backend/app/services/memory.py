@@ -69,6 +69,15 @@ def add_message(
     return message
 
 
+# E1 — What the history keeps of a candidate's answer to the pre-registration form.
+FORM_ANSWER_MASK = "[Réponse au formulaire"
+
+
+def form_answer_placeholder(label: str) -> str:
+    """The answer itself lives only in the procedure in progress, then in the confirmed file."""
+    return f"{FORM_ANSWER_MASK} : {label} — non conservée]"
+
+
 SUMMARY_MAX_CHARS = 600  # about 200 tokens: the excerpts keep their room
 SUMMARY_QUESTION_CHARS = 120
 RECENT_QUESTIONS = 2  # still readable in the history itself
@@ -83,7 +92,7 @@ def summarize(questions: list[str]) -> str | None:
     size = 0
     for question in reversed(questions):
         line = " ".join(question.split())[:SUMMARY_QUESTION_CHARS]
-        if is_injection(question):
+        if is_injection(question) or question.startswith(FORM_ANSWER_MASK):
             continue
         if size + len(line) > SUMMARY_MAX_CHARS:
             break
