@@ -13,6 +13,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 
+from app.api.security import PrincipalDep
 from app.api.visitor import ChatOwnerDep
 from app.core.config import Settings, get_settings
 from app.schemas.auth import LoginIn
@@ -94,6 +95,18 @@ def limit_login(request: Request, payload: LoginIn, settings: SettingsDep) -> No
         [
             (f"login:ip:{_address(request)}", settings.rate_limit_login_per_ip),
             (f"login:account:{payload.email.lower()}", settings.rate_limit_login_per_account),
+        ]
+    )
+
+
+def limit_consent_withdrawal(
+    request: Request, settings: SettingsDep, principal: PrincipalDep
+) -> None:
+    """Every try counts, a wrong password included: the password is asked again here."""
+    _enforce(
+        [
+            (f"consent:user:{principal.user_id}", settings.rate_limit_login_per_account),
+            (f"consent:ip:{_address(request)}", settings.rate_limit_login_per_ip),
         ]
     )
 

@@ -251,6 +251,15 @@ def withdraw(
     if application.status in FINAL_STATES:
         raise ConflictError("Ce dossier est terminé : il ne peut plus être retiré")
 
+    cancelled = abandon(session, application, principal.user_id, WITHDRAWAL_REASON)
+    session.commit()
+    return application, cancelled
+
+
+def abandon(session: Session, application: Application, user_id: uuid.UUID, reason: str) -> int:
+    """Moves a submitted, non-final application to ABANDONNE, traced in state_transitions (RM-10),
+    and cancels its interview appointments still to come. Does not commit: the caller does.
+    Returns the number of appointments cancelled."""
     previous = application.status
     application.status = ABANDONED
     session.add(
@@ -260,8 +269,8 @@ def withdraw(
             from_state=previous,
             to_state=ABANDONED,
             actor_type="human",
-            actor_user_id=principal.user_id,
-            reason=WITHDRAWAL_REASON,
+            actor_user_id=user_id,
+            reason=reason,
         )
     )
     upcoming = session.scalars(
@@ -275,8 +284,7 @@ def withdraw(
     ).all()
     for appointment in upcoming:
         appointment.status = "cancelled"
-    session.commit()
-    return application, len(upcoming)
+    return len(upcoming)
 
 
 def view(session: Session, application: Application) -> dict[str, Any]:
