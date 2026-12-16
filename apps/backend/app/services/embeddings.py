@@ -1,9 +1,10 @@
 """SA-45 — Embeddings of the fragments with bge-m3, served by Ollama (`/api/embed`).
 
-bge-m3 is multilingual (French, English, Arabic; Arabizi is helped by the keyword search of
-SA-46). Texts are sent in bounded batches; every vector is checked against the column dimension
-before it reaches the database. A service that cannot be reached is a temporary failure (the
-synchronisation is retried later); an answer that breaks the contract is a permanent one.
+bge-m3 is multilingual (French, English, Arabic, Tunisian Derja and Arabizi); production search
+is dense (vector only), see `services/retrieval.py`. Texts are sent in bounded batches; every
+vector is checked against the column dimension before it reaches the database. A service that
+cannot be reached is a temporary failure (the synchronisation is retried later); an answer that
+breaks the contract is a permanent one.
 """
 
 import math
