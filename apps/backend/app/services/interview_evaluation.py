@@ -21,6 +21,7 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import Settings
 from app.core.errors import ConflictError
@@ -435,30 +436,32 @@ def _require_active_consent(session: Session, interview: InterviewSession, *, lo
         raise ConflictError(CONSENT_WITHDRAWN)
 
 
-async def generate_report(
+def _prepare(
+    session: Session, interview: InterviewSession, regenerate: bool
+) -> tuple[InterviewReport | None, list[Item] | None]:
+    """First database step (worker thread): the existing report to return as is, or the answers
+    to evaluate after the early consent check."""
+    existing = report_of(session, interview)
+    if existing is not None and not regenerate:
+        return existing, None
+    if interview.status != "completed":
+        raise ConflictError("Le rapport n'est généré qu'une fois l'entretien terminé")
+    _require_active_consent(session, interview, lock=False)  # no model call for nothing
+    return existing, items_of(session, interview)
+
+
+def _save(
     session: Session,
     settings: Settings,
     principal: Principal,
     interview: InterviewSession,
-    *,
-    regenerate: bool = False,
+    evaluations: list[dict[str, Any]],
+    created: bool,
 ) -> tuple[InterviewReport, bool]:
-    """The report of the interview, generated now or the existing one; the flag tells if new.
+    """Last database step (worker thread): consent re-checked under lock, report stored.
 
-    The model is called once per answer. When it is unreachable, nothing is stored (the route
-    answers 503) so that a partial report never replaces a complete one.
-    """
-    existing = report_of(session, interview)
-    if existing is not None and not regenerate:
-        return existing, False
-    if interview.status != "completed":
-        raise ConflictError("Le rapport n'est généré qu'une fois l'entretien terminé")
-
-    _require_active_consent(session, interview, lock=False)  # no model call for nothing
-    items = items_of(session, interview)
-    evaluations = [await evaluate(settings, item) for item in items]
-    # The model took a while: the consent may have been withdrawn meanwhile. Checked under lock,
-    # which is kept until the commit below.
+    The share lock on the candidate is kept until the commit below: a withdrawal either has
+    committed before the check (which then refuses) or waits for this commit."""
     _require_active_consent(session, interview, lock=True)
     values = synthesize(evaluations) | {
         "evaluations": evaluations,
@@ -484,7 +487,40 @@ async def generate_report(
             raise
         return report, False
     session.refresh(report)
-    return report, existing is None
+    return report, created
+
+
+async def generate_report(
+    session: Session,
+    settings: Settings,
+    principal: Principal,
+    interview: InterviewSession,
+    *,
+    regenerate: bool = False,
+) -> tuple[InterviewReport, bool]:
+    """The report of the interview, generated now or the existing one; the flag tells if new.
+
+    The model is called once per answer. When it is unreachable, nothing is stored (the route
+    answers 503) so that a partial report never replaces a complete one.
+
+    The route is async for the model calls, but database calls block (a lock wait would freeze
+    the whole event loop). Each database step therefore runs as one unit in a worker thread
+    (E3-B3.2); the awaits between them are sequential, so the session is never used by two
+    threads at once, and a cancelled request waits for its running step to finish. Whatever
+    goes wrong, the transaction is rolled back at once: this releases any lock and does not
+    wait for the session to be closed (a cancelled request skips the dependency's cleanup).
+    """
+    try:
+        existing, items = await run_in_threadpool(_prepare, session, interview, regenerate)
+        if items is None:
+            return existing, False  # type: ignore[return-value]
+        evaluations = [await evaluate(settings, item) for item in items]
+        return await run_in_threadpool(
+            _save, session, settings, principal, interview, evaluations, existing is None
+        )
+    except BaseException:
+        session.rollback()
+        raise
 
 
 def view_report(report: InterviewReport) -> dict[str, Any]:
