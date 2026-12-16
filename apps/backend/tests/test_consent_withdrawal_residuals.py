@@ -7,6 +7,7 @@ décidée : entretiens (réponses, rapports), pièces d'équivalence et leurs fi
 statistiques (section et moyenne du bac, langue préférée, centres d'intérêt).
 """
 
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -82,9 +83,17 @@ def residuals(conn: Connection, catalog, me, *, status: str = "PREINSCRIT") -> d
                               current_index=1, completed_at=datetime.now(UTC))  # fmt: skip
     ids["answer"] = insert(conn, "interview_answers", session_id=ids["interview"], question_id=question,
                            position=0, question_text="Q ?", answer_text=f"Je suis {NAME}")  # fmt: skip
+    evaluations = json.dumps([{
+        "position": 1, "topic": "T", "question": "Q ?", "answer": f"Je suis {NAME}",
+        "reliable": True, "reason": "", "score": 70.0,
+        "criteria": [{"id": "c1", "label": "Clarté", "weight": 40.0, "note": 7,
+                      "justification": "Réponse claire"}],
+        "strength": "Bonne expression", "difficulty": "",
+    }])  # fmt: skip
     ids["report"] = insert(conn, "interview_reports", session_id=ids["interview"], level="bon",
-                           overall_score=70, summary=f"{NAME} a bien répondu", strengths="[]",
-                           difficulties="[]", criteria="{}", evaluations="[]", unreliable_count=0, model="m")  # fmt: skip
+                           overall_score=70, summary=f"{NAME} a bien répondu", strengths='["Clarté"]',
+                           difficulties="[]", criteria='[{"label": "Clarté", "average": 70, "answers": 1}]',
+                           evaluations=evaluations, unreliable_count=0, model="m")  # fmt: skip
     ids["equivalence"] = insert(conn, "equivalence_requests", candidate_id=me["candidate"],
                                 target_program_id=catalog["info"], status="draft",
                                 origin_institution=f"Université de {NAME}")  # fmt: skip
@@ -170,32 +179,79 @@ def test_les_notifications_en_attente_ne_partent_plus(conn, session, catalog, ca
     )
 
 
-def test_entretiens_et_equivalences_restent_en_attente_de_decision(
+def test_les_reponses_verbatim_de_l_entretien_sont_redigees(
     conn, session, catalog, campaign
 ) -> None:
-    """Aucune règle décidée : rien n'est effacé ni modifié (réponses, rapports, pièces, fichiers)."""
+    """Les mots du candidat (réponse brute et citation dans l'évaluation) sont effacés ; la
+    session, la position, la question, les notes et le rapport restent."""
     me = member(conn, catalog, campaign)
     ids = residuals(conn, catalog, me)
-    avant = [
-        row(conn, f"SELECT * FROM {table} WHERE id = :i", i=ids[key])  # noqa: S608
-        for table, key in (
-            ("interview_answers", "answer"),
-            ("interview_reports", "report"),
-            ("equivalence_requests", "equivalence"),
-            ("equivalence_files", "file"),
-        )  # fmt: skip
-    ]
+    avant_reponse = row(
+        conn,
+        "SELECT position, question_id, question_text, answered_at FROM interview_answers WHERE id = :i",
+        i=ids["answer"],
+    )
+    avant_session = row(conn, "SELECT * FROM interview_sessions WHERE id = :i", i=ids["interview"])
+    avant = row(conn, "SELECT * FROM interview_reports WHERE id = :i", i=ids["report"])
     run(session, me)
-    apres = [
-        row(conn, f"SELECT * FROM {table} WHERE id = :i", i=ids[key])  # noqa: S608
-        for table, key in (
-            ("interview_answers", "answer"),
-            ("interview_reports", "report"),
-            ("equivalence_requests", "equivalence"),
-            ("equivalence_files", "file"),
-        )  # fmt: skip
-    ]
-    assert avant == apres
+    assert (
+        one(conn, "SELECT answer_text FROM interview_answers WHERE id = :i", i=ids["answer"])
+        == REDACTED
+    )
+    assert (
+        row(
+            conn,
+            "SELECT position, question_id, question_text, answered_at FROM interview_answers WHERE id = :i",
+            i=ids["answer"],
+        )
+        == avant_reponse
+    )
+    assert (
+        row(conn, "SELECT * FROM interview_sessions WHERE id = :i", i=ids["interview"])
+        == avant_session
+    )
+    apres = row(conn, "SELECT * FROM interview_reports WHERE id = :i", i=ids["report"])
+    (evaluation,) = apres.evaluations
+    assert evaluation["answer"] == REDACTED
+    # Tout le reste de l'évaluation, et du rapport, est inchangé.
+    attendu = dict(avant.evaluations[0], answer=REDACTED)
+    assert evaluation == attendu
+    for champ in (
+        "level",
+        "overall_score",
+        "unreliable_count",
+        "model",
+        "criteria",
+        "summary",
+        "strengths",
+        "difficulties",
+        "generated_at",
+    ):
+        assert getattr(apres, champ) == getattr(avant, champ), champ
+
+
+def test_les_equivalences_restent_en_attente_de_decision(conn, session, catalog, campaign) -> None:
+    """Aucune règle décidée : demandes et pièces ne sont ni effacées ni modifiées."""
+    me = member(conn, catalog, campaign)
+    ids = residuals(conn, catalog, me)
+
+    def lire() -> list:
+        return [
+            row(conn, f"SELECT * FROM {t} WHERE id = :i", i=ids[k])  # noqa: S608
+            for t, k in (("equivalence_requests", "equivalence"), ("equivalence_files", "file"))
+        ]
+
+    avant = lire()
+    run(session, me)
+    assert lire() == avant
+
+
+def test_aucune_reponse_d_entretien_sans_session_ne_bloque(
+    conn, session, catalog, campaign
+) -> None:
+    """Un candidat sans entretien se retire normalement."""
+    me = member(conn, catalog, campaign)
+    assert run(session, me) == "anonymised"
 
 
 def test_un_autre_candidat_garde_toutes_ses_donnees(conn, session, catalog, campaign) -> None:
@@ -222,6 +278,16 @@ def test_un_autre_candidat_garde_toutes_ses_donnees(conn, session, catalog, camp
         n=ids["queued"],
     )
     assert avant == apres and avant.city == "Sfax" and avant.status == "queued"
+    assert (
+        one(conn, "SELECT answer_text FROM interview_answers WHERE id = :i", i=ids["answer"])
+        != REDACTED
+    )
+    assert (
+        row(
+            conn, "SELECT evaluations FROM interview_reports WHERE id = :i", i=ids["report"]
+        ).evaluations[0]["answer"]
+        != REDACTED
+    )
 
 
 def test_une_erreur_annule_aussi_les_effacements_complementaires(
@@ -254,6 +320,16 @@ def test_une_erreur_annule_aussi_les_effacements_complementaires(
         i=ids["appointment"],
     )
     assert one(conn, "SELECT status FROM notifications WHERE id = :i", i=ids["queued"]) == "queued"
+    assert (
+        one(conn, "SELECT answer_text FROM interview_answers WHERE id = :i", i=ids["answer"])
+        != REDACTED
+    )
+    assert (
+        row(
+            conn, "SELECT evaluations FROM interview_reports WHERE id = :i", i=ids["report"]
+        ).evaluations[0]["answer"]
+        != REDACTED
+    )
 
 
 def test_un_second_appel_ne_change_plus_rien(conn, session, catalog, campaign) -> None:

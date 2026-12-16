@@ -9,20 +9,20 @@ compte est anonymisé (e-mail remplacé, mot de passe invalidé, compte désacti
 refusés aussitôt). Le dossier et ses transitions restent, sans identité.
 
 Effacés avec l'identité : ville, date de naissance, texte libre du profil, justification des
-recommandations, synthèse du quiz, observations de rendez-vous ; les notifications en file ne
-partiront plus.
+recommandations, synthèse du quiz, observations de rendez-vous, réponses brutes d'entretien ;
+les notifications en file ne partiront plus.
 
 Pas encore traités, en attente d'une décision (voir le document E3) : les dossiers ADMIS, REFUSE
-et INSCRIT (le retrait est refusé tant qu'il en existe un), les réponses et rapports d'entretien,
-les pièces d'équivalence et leurs fichiers, et les champs statistiques (section et moyenne du bac,
-langue préférée, centres d'intérêt).
+et INSCRIT (le retrait est refusé tant qu'il en existe un), le texte rédigé par l'agent dans les
+rapports d'entretien, les pièces d'équivalence et leurs fichiers, et les champs statistiques
+(section et moyenne du bac, langue préférée, centres d'intérêt).
 """
 
 import secrets
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import bindparam, delete, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, ForbiddenError
@@ -35,6 +35,8 @@ from app.models import (
     Candidate,
     Consent,
     Conversation,
+    InterviewAnswer,
+    InterviewSession,
     Notification,
     Profile,
     Quiz,
@@ -64,6 +66,38 @@ def _anonymise_user(user: User) -> None:
     user.is_active = False
 
 
+_REDACT_EVALUATIONS = text(
+    """
+    UPDATE interview_reports r SET evaluations = (
+        SELECT coalesce(jsonb_agg(
+            CASE WHEN jsonb_typeof(e) = 'object' AND e ? 'answer'
+                 THEN jsonb_set(e, '{answer}', to_jsonb(CAST(:redacted AS text)))
+                 ELSE e END ORDER BY n), '[]'::jsonb)
+        FROM jsonb_array_elements(r.evaluations) WITH ORDINALITY AS t(e, n))
+    WHERE r.session_id IN (SELECT id FROM interview_sessions WHERE application_id IN :ids)
+    """
+).bindparams(bindparam("ids", expanding=True))
+
+
+def _erase_interview_answers(session: Session, application_ids: list[uuid.UUID]) -> None:
+    """Les mots du candidat : la réponse brute et sa citation dans l'évaluation du rapport.
+
+    Restent : sessions, questions, positions, notes, niveau, moyennes par critère et rapport.
+    Le texte rédigé par l'agent (synthèse, points forts, justifications) attend une décision.
+    """
+    if not application_ids:
+        return
+    sessions = select(InterviewSession.id).where(
+        InterviewSession.application_id.in_(application_ids)
+    )
+    session.execute(
+        update(InterviewAnswer)
+        .where(InterviewAnswer.session_id.in_(sessions))
+        .values(answer_text=REDACTED_TEXT)
+    )
+    session.execute(_REDACT_EVALUATIONS, {"redacted": REDACTED_TEXT, "ids": application_ids})
+
+
 def _erase_personal_text(
     session: Session, candidate: Candidate, application_ids: list[uuid.UUID]
 ) -> None:
@@ -87,6 +121,7 @@ def _erase_personal_text(
         .where(Appointment.application_id.in_(application_ids))
         .values(observations=None)
     )
+    _erase_interview_answers(session, application_ids)
     # Pas d'état « annulé » pour une notification (il faudrait une migration) : une notification
     # encore en file passe à « failed » et ne sera donc jamais envoyée.
     session.execute(
