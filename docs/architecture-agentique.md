@@ -107,13 +107,30 @@ avant toute écriture.
 **Architecture retenue : Router avec LangGraph.** LangChain sert seulement
 pour l'appel au modèle (`ChatOllama`) et la sortie structurée.
 
-Corrections prévues avant l'intégration :
+### Corrections appliquées au Router (16/12/2026)
 
-1. Admission : renforcer la consigne du routeur (une question sur un bac ou
-   des conditions d'entrée va vers `conditions_admission`).
-2. Questions mixtes : le routeur peut choisir jusqu'à 2 outils ; le Backend
-   les exécute l'un après l'autre et assemble les réponses.
-3. Ajouter aux documents publiés la politique de réduction (cas D3).
+1. Admission : la consigne du routeur envoie « quel bac pour entrer en ... »
+   vers `conditions_admission` (cas A2), et précise aussi les créneaux, la
+   réservation d'un créneau numéroté et la préinscription.
+2. Questions mixtes : le routeur renvoie toujours un `second_outil`
+   (« aucun » s'il n'y a qu'une question). Le Backend exécute au plus
+   2 outils différents, avec les mêmes contrôles, et assemble les réponses.
+   Un champ facultatif ne suffisait pas : le modèle 4B l'oubliait.
+
+Vérification (données figées, CPU) sur les cas visés et les cas sensibles
+(A1, A2, M1, D1, R1, R2, R3, P1, P2, O3) :
+
+| Critère | ReAct LangChain | Router corrigé |
+|---|---|---|
+| Outil correct | 9/10 | **10/10** |
+| Arguments corrects | 9/10 | **10/10** |
+| Issue correcte | 10/10 | **10/10** |
+| Citations du RAG gardées | 0/1 | **1/1** |
+| Latence moyenne | 108,5 s | **52,8 s** |
+| Appels LLM par question | 2,2 | **1,4** |
+
+Reste à faire côté contenu : ajouter aux documents publiés la politique de
+réduction pour paiement anticipé (cas D3).
 
 ## 7. Partage des responsabilités
 

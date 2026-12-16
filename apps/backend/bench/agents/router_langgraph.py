@@ -1,9 +1,10 @@
 """SA-61 — Prototype B : Router avec LangGraph.
 
-Graphe fixe : `router` (1 appel au modèle, sortie JSON imposée : un outil et ses arguments)
-→ `executer` (Backend : contrôles + outil) → `rediger`. La rédaction n'appelle le modèle que si
-l'outil a renvoyé des données du catalogue ; les réponses du RAG (déjà vérifiées, avec citations),
-les refus, confirmations et questions de précision sont transmis par le Backend sans nouvel appel.
+Graphe fixe : `router` (1 appel au modèle, sortie JSON imposée : un ou deux outils et leurs
+arguments) → `executer` (Backend : contrôles + outils) → `rediger`. La rédaction n'appelle le
+modèle que si l'outil a renvoyé des données du catalogue ; les réponses du RAG (déjà vérifiées,
+avec citations), les refus, confirmations et questions de précision sont transmis par le Backend
+sans nouvel appel.
 """
 
 import json
@@ -29,6 +30,9 @@ Outil = Literal[
 
 class Route(BaseModel):
     outil: Outil = Field(description="l'outil qui répond à la demande, ou aucun si hors sujet")
+    second_outil: Outil = Field(
+        description="l'outil de la 2e question si la demande en pose deux, sinon aucun"
+    )
     formation: str | None = None
     etablissement: str | None = None
     type: str | None = None
@@ -53,10 +57,23 @@ ARGUMENTS = {
 }
 OUTILS_TEXTE = "\n".join(f"- {nom} : {texte}" for nom, texte in DESCRIPTIONS.items())
 PROMPT_ROUTEUR = f"""Tu classes la demande d'un candidat de SmartCampus (IIT, ISB).
-Choisis UN outil parmi :
+Choisis l'outil parmi :
 {OUTILS_TEXTE}
 - aucun : la demande ne concerne pas l'admission.
-Remplis seulement les arguments de cet outil, avec des valeurs écrites dans la demande.
+Règles :
+- Le bac exigé ou les conditions pour entrer dans une formation précise :
+  conditions_admission, même si le candidat écrit « je veux entrer en ... ».
+- orienter_candidat seulement si le candidat ne sait pas quelle formation choisir.
+- Les créneaux ou horaires d'entretien disponibles : creneaux_entretien.
+- « Je réserve le créneau numéro 2 » : reserver_entretien avec creneau_id = 2.
+- Le déroulement de l'entretien, les procédures, le paiement : rechercher_documents.
+- « Inscris-moi », « je veux me préinscrire » : soumettre_preinscription.
+- second_outil : seulement si la question pose deux questions reliées par « et »
+  qui relèvent de deux outils différents. Exemple : « Quelles sont les conditions
+  d'admission en licence et comment se passe l'entretien ? » donne
+  outil = conditions_admission et second_outil = rechercher_documents.
+  Pour une seule question, second_outil = aucun.
+Remplis seulement les arguments de ces outils, avec des valeurs écrites dans la demande.
 N'invente aucune valeur : laisse vide ce qui n'est pas dit."""
 PROMPT_REDACTION = """Tu es l'assistant d'admission de SmartCampus. Réponds à la question en
 3 phrases maximum, dans sa langue, en utilisant SEULEMENT les données JSON fournies. N'ajoute
@@ -85,8 +102,16 @@ HORS_SUJET = "Je réponds seulement aux questions sur les formations, l'admissio
 class Etat(TypedDict, total=False):
     question: str
     route: Route
-    resultat: dict
+    resultats: list[tuple[str, dict]]  # (outil, résultat) dans l'ordre d'exécution
     reponse: str
+
+
+def _outils(route: Route) -> list[str]:
+    """Le Backend garde au plus 2 outils différents, jamais « aucun »."""
+    outils = [route.outil]
+    if route.second_outil not in (None, "aucun", route.outil):
+        outils.append(route.second_outil)
+    return outils
 
 
 def _message_backend(resultat: dict) -> str | None:
@@ -123,28 +148,33 @@ def construire(llm, ctx: Contexte, callbacks: list):
         return {"route": route}
 
     def executer_outil(etat: Etat) -> Etat:
-        route = etat["route"]
-        arguments = {cle: getattr(route, cle) for cle in ARGUMENTS[route.outil]}
-        if route.outil == "rechercher_documents":
-            arguments["question"] = etat["question"]
-        return {"resultat": executer(ctx, route.outil, arguments)}
+        route, resultats = etat["route"], []
+        for outil in _outils(route):
+            arguments = {cle: getattr(route, cle) for cle in ARGUMENTS[outil]}
+            if outil == "rechercher_documents":
+                arguments["question"] = etat["question"]
+            resultats.append((outil, executer(ctx, outil, arguments)))
+        return {"resultats": resultats}
 
-    def rediger(etat: Etat) -> Etat:
-        if etat["route"].outil == "aucun":
-            return {"reponse": HORS_SUJET}
-        resultat = etat["resultat"]
+    def rediger_un(question: str, resultat: dict) -> str:
         texte = _message_backend(resultat)
-        if texte is None:
+        if texte is None:  # données du catalogue : le modèle rédige, sans rien ajouter
             donnees = json.dumps(resultat, ensure_ascii=False)
             reponse = llm.invoke(
                 [
                     ("system", PROMPT_REDACTION),
-                    ("user", f"Question : {etat['question']}\nDonnées : {donnees}"),
+                    ("user", f"Question : {question}\nDonnées : {donnees}"),
                 ],
                 config={"callbacks": callbacks},
             )
             texte = str(reponse.content)
-        return {"reponse": texte}
+        return texte
+
+    def rediger(etat: Etat) -> Etat:
+        if etat["route"].outil == "aucun":
+            return {"reponse": HORS_SUJET}
+        textes = [rediger_un(etat["question"], r) for _, r in etat["resultats"]]
+        return {"reponse": "\n\n".join(textes)}
 
     graphe = StateGraph(Etat)
     graphe.add_node("router", router)
