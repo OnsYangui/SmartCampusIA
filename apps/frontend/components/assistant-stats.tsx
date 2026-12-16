@@ -48,6 +48,11 @@ const GUARDS: Record<string, string> = {
   no_amount: "Montant demandé absent des sources",
   off_topic: "Question hors sujet",
   off_question: "Réponse à côté de la question",
+  empty_answer: "Réponse vide",
+  invalid_json: "Format de réponse invalide",
+  ungrounded: "Réponse non fondée",
+  no_citation: "Citation valide absente",
+  claim_judge: "Affirmations rejetées par le vérificateur",
 }
 const ISSUES: Record<string, string> = {
   placeholder_text: "Texte de remplissage",
@@ -161,7 +166,7 @@ export function AssistantStats() {
               labels={ERRORS}
             />
             <Breakdown
-              title="Protections déclenchées"
+              title="Motifs de refus et contrôles"
               counts={stats.guards}
               labels={GUARDS}
             />
