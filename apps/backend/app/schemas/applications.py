@@ -3,9 +3,9 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.schemas.catalog import Schema
 
@@ -41,6 +41,20 @@ class SubmitIn(BaseModel):
     """The candidate accepts the processing of their data (RM-03) if not done before."""
 
     consent: bool = False
+
+
+class WithdrawIn(BaseModel):
+    """E3-A — the explicit confirmation of the withdrawal."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    confirm: Literal[True]
+
+
+class WithdrawOut(BaseModel):
+    id: uuid.UUID
+    status: str  # ABANDONNE
+    appointments_cancelled: int
 
 
 class ProgramChoice(Schema):

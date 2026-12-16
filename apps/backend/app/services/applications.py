@@ -21,8 +21,10 @@ from app.core.security import Principal
 from app.models import (
     AdmissionCampaign,
     Application,
+    Appointment,
     Candidate,
     Consent,
+    InterviewSlot,
     Profile,
     Program,
     StateTransition,
@@ -32,6 +34,9 @@ from app.services.catalog import get_active_program
 
 DRAFT = "BROUILLON"
 SUBMITTED = "PREINSCRIT"
+ABANDONED = "ABANDONNE"
+FINAL_STATES = ("INSCRIT", "REFUSE", ABANDONED)  # SA-3: nothing follows these states
+WITHDRAWAL_REASON = "Désistement du candidat"  # fixed text: no personal value in the journal
 CANDIDATE_FIELDS = ("first_name", "last_name", "phone", "birth_date", "city")
 PROFILE_FIELDS = ("bac_section", "bac_average", "bac_year")
 # Order of the form (SA-89): shown as is in `missing_fields`.
@@ -223,6 +228,55 @@ def submit(
     )
     session.commit()
     return application
+
+
+def withdraw(
+    session: Session, principal: Principal, application: Application
+) -> tuple[Application, int]:
+    """E3-A — the candidate withdraws (désistement, SA-3 BF-08): the application goes to ABANDONNE.
+
+    Allowed from any non-final state (SA-3), so also from ADMIS. A draft has nothing to withdraw
+    and INSCRIT / REFUSE are final (409); an application already ABANDONNE is left as it is. The
+    interview appointments still to come are cancelled, which frees their slot. The account, the
+    consent and the identity are not touched: this is not a consent withdrawal.
+    Returns the application and the number of appointments cancelled.
+    """
+    application = session.scalars(
+        select(Application).where(Application.id == application.id).with_for_update()
+    ).one()  # two simultaneous requests: the second one finds it already withdrawn
+    if application.status == ABANDONED:
+        return application, 0
+    if application.status == DRAFT:
+        raise ConflictError("Aucune préinscription envoyée : il n'y a rien à retirer")
+    if application.status in FINAL_STATES:
+        raise ConflictError("Ce dossier est terminé : il ne peut plus être retiré")
+
+    previous = application.status
+    application.status = ABANDONED
+    session.add(
+        StateTransition(
+            candidate_id=application.candidate_id,
+            application_id=application.id,
+            from_state=previous,
+            to_state=ABANDONED,
+            actor_type="human",
+            actor_user_id=principal.user_id,
+            reason=WITHDRAWAL_REASON,
+        )
+    )
+    upcoming = session.scalars(
+        select(Appointment)
+        .join(InterviewSlot, InterviewSlot.id == Appointment.slot_id)
+        .where(
+            Appointment.application_id == application.id,
+            Appointment.status.in_(("proposed", "accepted")),
+            InterviewSlot.starts_at > datetime.now(UTC),
+        )
+    ).all()
+    for appointment in upcoming:
+        appointment.status = "cancelled"
+    session.commit()
+    return application, len(upcoming)
 
 
 def view(session: Session, application: Application) -> dict[str, Any]:

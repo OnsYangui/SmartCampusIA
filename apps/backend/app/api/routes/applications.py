@@ -15,7 +15,13 @@ from app.api.routes.sessions import CONSENT_TEXT_VERSION
 from app.api.security import Principal, require_roles
 from app.core.db import SessionDep
 from app.models import Application
-from app.schemas.applications import ApplicationIn, ApplicationOut, SubmitIn
+from app.schemas.applications import (
+    ApplicationIn,
+    ApplicationOut,
+    SubmitIn,
+    WithdrawIn,
+    WithdrawOut,
+)
 from app.services import applications as service
 
 router = APIRouter(prefix="/applications", tags=["applications"])
@@ -76,3 +82,15 @@ def submit_application(
         session, principal, application, consent=body.consent, consent_version=CONSENT_TEXT_VERSION
     )
     return _out(session, application)
+
+
+@router.post("/{application_id}/withdraw")
+def withdraw_application(
+    _body: WithdrawIn, application: OwnApplicationDep, session: SessionDep, principal: CandidateDep
+) -> WithdrawOut:
+    """E3-A — désistement : the application becomes ABANDONNE and the appointments to come are
+    cancelled. 409 for a draft or a final state (INSCRIT, REFUSE); already withdrawn is a no-op."""
+    application, cancelled = service.withdraw(session, principal, application)
+    return WithdrawOut(
+        id=application.id, status=application.status, appointments_cancelled=cancelled
+    )

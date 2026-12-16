@@ -440,3 +440,46 @@ def test_logout_removes_the_cookies(api: TestClient, conn: Connection) -> None:
 
 def test_logout_without_a_session_is_harmless(api: TestClient) -> None:
     assert api.post(LOGOUT).status_code == 204
+
+
+# E3 — un compte désactivé perd son accès tout de suite, sans attendre l'expiration du jeton
+def test_an_access_token_stops_working_when_the_account_is_disabled(
+    api: TestClient, conn: Connection
+) -> None:
+    make_user(conn)
+    sign_in(api)
+    assert api.get(MANAGE_PROGRAMS).status_code == 200
+
+    conn.execute(text("UPDATE users SET is_active = false"))
+
+    assert api.get(MANAGE_PROGRAMS).status_code == 401
+
+
+def test_a_disabled_account_is_refused_before_the_csrf_check(
+    api: TestClient, conn: Connection
+) -> None:
+    make_user(conn)
+    sign_in(api)
+    headers = csrf(api)
+    conn.execute(text("UPDATE users SET is_active = false"))
+
+    assert api.post(MANAGE_PROGRAMS, json={}, headers=headers).status_code == 401
+
+
+def test_a_valid_token_for_an_unknown_account_is_refused(api: TestClient) -> None:
+    principal = Principal(user_id=uuid.uuid4(), role="admin", institution_id=None)
+    api.cookies.set(ACCESS_COOKIE, create_access_token(settings(), principal, "sid"))
+
+    assert api.get(MANAGE_PROGRAMS).status_code == 401
+
+
+def test_the_agent_chat_refuses_a_disabled_candidate(api: TestClient, conn: Connection) -> None:
+    user = make_user(conn, role="candidate")
+    insert(conn, "candidates", user_id=user, session_id_hash=uuid.uuid4().hex * 2)
+    sign_in(api)
+    body = {"conversation_id": str(uuid.uuid4()), "message": "Bonjour"}
+    assert api.post("/api/v1/chat", json=body, headers=csrf(api)).status_code == 404
+
+    conn.execute(text("UPDATE users SET is_active = false"))
+
+    assert api.post("/api/v1/chat", json=body, headers=csrf(api)).status_code == 401
