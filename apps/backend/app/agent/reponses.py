@@ -27,6 +27,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "introuvable": "Je ne trouve pas la formation « {formation} » dans le catalogue publié.",
         "ambigu": "Plusieurs formations correspondent : {choix}. Laquelle vous intéresse ?",
         "quelle_formation": "Quelle formation voulez-vous choisir pour votre préinscription ?",
+        "precisez_formation": "Quelle formation vous intéresse ? Indiquez son nom ou son "
+        "établissement.",
         "orientation": "Voici les formations qui correspondent à votre profil :",
         "a_verifier": "À vérifier : {valeur}",
         "aucune_orientation": "Aucune formation publiée ne correspond à ce profil pour le moment.",
@@ -53,6 +55,8 @@ TEXTES: dict[str, dict[str, str]] = {
         "introuvable": "I cannot find the programme “{formation}” in the published catalogue.",
         "ambigu": "Several programmes match: {choix}. Which one are you interested in?",
         "quelle_formation": "Which programme do you want to choose for your pre-registration?",
+        "precisez_formation": "Which programme are you asking about? Please give its name or "
+        "institution.",
         "orientation": "Here are the programmes that match your profile:",
         "a_verifier": "To check: {valeur}",
         "aucune_orientation": "No published programme matches this profile for now.",
@@ -76,6 +80,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "introuvable": "لم أجد التكوين « {formation} » في الدليل المنشور.",
         "ambigu": "عدة تكوينات تتوافق: {choix}. أيها يهمك؟",
         "quelle_formation": "ما هو التكوين الذي تريد اختياره للتسجيل المسبق؟",
+        "precisez_formation": "أي تكوين يهمك؟ اذكر اسمه أو المؤسسة.",
         "orientation": "هذه التكوينات التي تتوافق مع ملفك:",
         "a_verifier": "للتثبت: {valeur}",
         "aucune_orientation": "لا يوجد حاليا تكوين منشور يتوافق مع هذا الملف.",
@@ -142,6 +147,8 @@ def rediger(code: str, resultat: dict[str, Any], langue: str, minutes: int) -> P
     if statut == "introuvable" and code == "preinscrire":
         texte = t["introuvable"].format(formation=resultat.get("formation"))
         return Partie(f"{texte} {t['quelle_formation']}", "clarification")
+    if statut == "introuvable" and not resultat.get("formation"):
+        return Partie(t["precisez_formation"], "clarification")  # aucun nom : on le demande
     if statut == "introuvable":
         return Partie(t["introuvable"].format(formation=resultat.get("formation")), "no_evidence")
     return {

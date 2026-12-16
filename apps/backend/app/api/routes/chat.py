@@ -155,11 +155,12 @@ def _open(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation introuvable")
     context = get_context(db, conversation, settings)
     turns = context["messages"]
+    kept = routeur.a_conserver(conversation, text)  # a form answer is stored without its value
     # "Retry" after a failure: the unanswered question is already stored.
-    if turns and turns[-1] == {"role": "user", "content": text.strip()}:
+    if turns and turns[-1] == {"role": "user", "content": kept.strip()}:
         return conversation, [ChatTurn.model_validate(t) for t in turns[:-1]], context["summary"]
     try:
-        add_message(db, conversation, visitor, "candidate", text, settings)
+        add_message(db, conversation, visitor, "candidate", kept, settings)
     except (EmptyMessageError, MessageTooLongError) as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except MessageLimitReachedError as exc:

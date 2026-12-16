@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 
 from app.api.security import Principal, SettingsDep, require_roles
 from app.core.config import get_settings
@@ -127,8 +128,15 @@ async def upload_file(
     with /extract or enter the subjects by hand.
     """
     try:
-        item = service.add_file(
-            session, settings, request, upload=file.file, filename=file.filename or "", kind=kind
+        item = await run_in_threadpool(  # a lock wait must not freeze the event loop
+            lambda: service.add_file(
+                session,
+                settings,
+                request,
+                upload=file.file,
+                filename=file.filename or "",
+                kind=kind,
+            )
         )
     except InvalidDocumentError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from None

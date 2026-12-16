@@ -64,25 +64,36 @@ def test_each_question_leaves_a_trace_without_its_text(
     assert "dossier" not in str(rows)
 
 
-def sign_in(api: TestClient, role: str) -> None:
+def sign_in(api: TestClient, conn: Connection, catalog: dict, role: str) -> None:
     from app.api.cookies import ACCESS_COOKIE
     from app.core.config import get_settings
     from app.core.security import Principal
     from app.core.tokens import create_access_token
 
-    institution = uuid.uuid4() if role != "admin" else None
-    principal = Principal(user_id=uuid.uuid4(), role=role, institution_id=institution)
+    # The account must exist and be active: an access token alone no longer opens the API.
+    institution = catalog["iit"] if role != "admin" else None
+    user = insert(
+        conn,
+        "users",
+        email=f"{uuid.uuid4()}@example.com",
+        password_hash="x",
+        role=role,
+        institution_id=institution,
+    )
+    principal = Principal(user_id=user, role=role, institution_id=institution)
     api.cookies.set(ACCESS_COOKIE, create_access_token(get_settings(), principal, "sid"))
 
 
-def test_the_overview_is_for_academic_staff(api: TestClient, monkeypatch) -> None:
+def test_the_overview_is_for_academic_staff(
+    api: TestClient, conn: Connection, catalog: dict, monkeypatch
+) -> None:
     model(monkeypatch, refusal())
     ask(api)
     assert api.get("/api/v1/stats/assistant").status_code == 401
-    sign_in(api, "interview_manager")
+    sign_in(api, conn, catalog, "interview_manager")
     assert api.get("/api/v1/stats/assistant").status_code == 403
 
-    sign_in(api, "admin")
+    sign_in(api, conn, catalog, "admin")
     body = api.get("/api/v1/stats/assistant").json()
 
     assert body["questions"] == 1 and body["statuses"] == {"no_evidence": 1}
@@ -116,7 +127,7 @@ def test_document_warnings_are_listed_for_staff(
         is_current=True,
     )
     assert api.get("/api/v1/stats/documents").status_code == 401
-    sign_in(api, "admin")
+    sign_in(api, conn, catalog, "admin")
 
     body = api.get("/api/v1/stats/documents").json()
 

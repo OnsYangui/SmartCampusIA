@@ -13,18 +13,23 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy import select
 
 from app.api.cookies import ACCESS_COOKIE, CSRF_HEADER
 from app.core.config import Settings, get_settings
+from app.core.db import SessionDep
 from app.core.security import ROLES, Principal
 from app.core.tokens import InvalidTokenError, csrf_matches, decode_token
+from app.models import User
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
-def get_principal(request: Request, settings: SettingsDep) -> Principal:
+def get_principal(request: Request, settings: SettingsDep, session: SessionDep) -> Principal:
+    """Who acts: the signed token, then one lookup so that an account disabled (or removed) since
+    the token was issued loses its access at once, not when the token expires."""
     token = request.cookies.get(ACCESS_COOKIE)
     if not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Authentification requise")
@@ -32,6 +37,9 @@ def get_principal(request: Request, settings: SettingsDep) -> Principal:
         claims = decode_token(settings, token, "access")
     except InvalidTokenError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée ou invalide") from None
+
+    if not session.scalar(select(User.is_active).where(User.id == claims.principal.user_id)):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expirée ou invalide")
 
     if request.method not in SAFE_METHODS and not csrf_matches(
         settings, claims.session_id, request.headers.get(CSRF_HEADER)

@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Callable, Iterator
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -46,8 +47,8 @@ def campaign(conn: Connection, catalog) -> uuid.UUID:
         institution_id=catalog["iit"],
         name="Admissions IIT 2026-2027",
         academic_year="2026-2027",
-        starts_on="2026-06-01",
-        ends_on="2027-06-30",
+        starts_on=date.today() - timedelta(days=30),  # the window must contain today
+        ends_on=date.today() + timedelta(days=300),
         status="open",
     )
 
@@ -201,3 +202,66 @@ def test_another_candidates_application_is_not_found(api: TestClient, login) -> 
     assert api.get(f"{URL}/{created['id']}").status_code == 404
     assert api.patch(f"{URL}/{created['id']}", json={}).status_code == 404
     assert api.get(URL).json() == []
+
+
+# --- Campaign validity: status open AND today inside [starts_on, ends_on] (both days included) ---
+def _campaign_window(
+    conn: Connection, institution: uuid.UUID, starts: int, ends: int, status: str = "open"
+) -> uuid.UUID:
+    """A campaign whose window starts `starts` days from today and ends `ends` days from today."""
+    today = date.today()
+    return insert(
+        conn,
+        "admission_campaigns",
+        institution_id=institution,
+        name="Admissions test",
+        academic_year="2026-2027",
+        starts_on=today + timedelta(days=starts),
+        ends_on=today + timedelta(days=ends),
+        status=status,
+    )
+
+
+@pytest.mark.parametrize(
+    ("starts", "ends", "status", "accepted"),
+    [
+        (-10, 10, "open", True),
+        (0, 10, "open", True),  # the first day is included
+        (-10, 0, "open", True),  # the last day is included
+        (-10, -1, "open", False),  # ended yesterday
+        (1, 10, "open", False),  # starts tomorrow
+        (-10, 10, "closed", False),
+        (-10, 10, "draft", False),
+    ],
+)
+def test_submission_needs_an_open_campaign_within_its_dates(
+    candidate: TestClient, catalog, conn: Connection, starts, ends, status, accepted
+) -> None:
+    _campaign_window(conn, catalog["iit"], starts, ends, status)
+    created = draft(candidate, **COMPLETE, program_id=str(catalog["info"]))
+
+    response = candidate.post(f"{URL}/{created['id']}/submit", json={"consent": True})
+
+    assert response.status_code == (200 if accepted else 409), response.text
+    saved = candidate.get(f"{URL}/{created['id']}").json()
+    if accepted:
+        assert saved["status"] == "PREINSCRIT"
+    else:  # the draft and its answers stay as they were
+        assert saved["status"] == "BROUILLON" and saved["city"] == COMPLETE["city"]
+        assert saved["campaign_id"] is None and saved["submitted_at"] is None
+
+
+def test_the_campaign_check_has_one_definition(conn: Connection, catalog) -> None:
+    from sqlalchemy.orm import Session
+
+    from app.services.applications import open_campaign
+
+    campaign = _campaign_window(conn, catalog["iit"], -5, 5)
+    with Session(bind=conn, join_transaction_mode="create_savepoint") as session:
+        today = date.today()
+        assert open_campaign(session, catalog["iit"]).id == campaign
+        assert open_campaign(session, catalog["iit"], today - timedelta(days=5)).id == campaign
+        assert open_campaign(session, catalog["iit"], today + timedelta(days=5)).id == campaign
+        assert open_campaign(session, catalog["iit"], today - timedelta(days=6)) is None
+        assert open_campaign(session, catalog["iit"], today + timedelta(days=6)) is None
+        assert open_campaign(session, catalog["isb"]) is None  # another institution's campaign

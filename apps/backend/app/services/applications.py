@@ -2,15 +2,15 @@
 
 A candidate keeps one draft (status BROUILLON) that can stay incomplete. Submitting it checks
 the required fields, that the chosen programme is still offered (SA-96) and that its institution
-has an open admission campaign, records the consent (RM-03) and moves the application to
-PREINSCRIT, traced in state_transitions (RM-10). The academic manager's follow-up board (SA-97)
-reads these statuses and dates.
+has an open admission campaign (status open, today within its dates), records the consent
+(RM-03) and moves the application to PREINSCRIT, traced in state_transitions (RM-10). The
+academic manager's follow-up board (SA-97) reads these statuses and dates.
 """
 
 import hashlib
 import secrets
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -21,8 +21,10 @@ from app.core.security import Principal
 from app.models import (
     AdmissionCampaign,
     Application,
+    Appointment,
     Candidate,
     Consent,
+    InterviewSlot,
     Profile,
     Program,
     StateTransition,
@@ -32,6 +34,9 @@ from app.services.catalog import get_active_program
 
 DRAFT = "BROUILLON"
 SUBMITTED = "PREINSCRIT"
+ABANDONED = "ABANDONNE"
+FINAL_STATES = ("INSCRIT", "REFUSE", ABANDONED)  # SA-3: nothing follows these states
+WITHDRAWAL_REASON = "Désistement du candidat"  # fixed text: no personal value in the journal
 CANDIDATE_FIELDS = ("first_name", "last_name", "phone", "birth_date", "city")
 PROFILE_FIELDS = ("bac_section", "bac_average", "bac_year")
 # Order of the form (SA-89): shown as is in `missing_fields`.
@@ -145,6 +150,24 @@ def _active_consent(session: Session, candidate: Candidate) -> Consent | None:
     )
 
 
+def open_campaign(
+    session: Session, institution_id: uuid.UUID, today: date | None = None
+) -> AdmissionCampaign | None:
+    """The institution's campaign that accepts submissions: status open AND today in its window.
+
+    Both days of the window are included, like the validity dates of the published data.
+    """
+    today = today or date.today()
+    return session.scalar(
+        select(AdmissionCampaign).where(
+            AdmissionCampaign.institution_id == institution_id,
+            AdmissionCampaign.status == "open",
+            AdmissionCampaign.starts_on <= today,
+            AdmissionCampaign.ends_on >= today,
+        )
+    )
+
+
 def submit(
     session: Session,
     principal: Principal,
@@ -165,12 +188,7 @@ def submit(
         raise IncompleteError(
             "Cette formation n'est plus proposée : choisissez-en une autre", ["program_id"]
         )
-    campaign = session.scalar(
-        select(AdmissionCampaign).where(
-            AdmissionCampaign.institution_id == program.institution_id,
-            AdmissionCampaign.status == "open",
-        )
-    )
+    campaign = open_campaign(session, program.institution_id)
     if campaign is None:
         raise ConflictError("Aucune campagne d'admission n'est ouverte pour cet établissement")
     if session.scalar(
@@ -210,6 +228,63 @@ def submit(
     )
     session.commit()
     return application
+
+
+def withdraw(
+    session: Session, principal: Principal, application: Application
+) -> tuple[Application, int]:
+    """E3-A — the candidate withdraws (désistement, SA-3 BF-08): the application goes to ABANDONNE.
+
+    Allowed from any non-final state (SA-3), so also from ADMIS. A draft has nothing to withdraw
+    and INSCRIT / REFUSE are final (409); an application already ABANDONNE is left as it is. The
+    interview appointments still to come are cancelled, which frees their slot. The account, the
+    consent and the identity are not touched: this is not a consent withdrawal.
+    Returns the application and the number of appointments cancelled.
+    """
+    application = session.scalars(
+        select(Application).where(Application.id == application.id).with_for_update()
+    ).one()  # two simultaneous requests: the second one finds it already withdrawn
+    if application.status == ABANDONED:
+        return application, 0
+    if application.status == DRAFT:
+        raise ConflictError("Aucune préinscription envoyée : il n'y a rien à retirer")
+    if application.status in FINAL_STATES:
+        raise ConflictError("Ce dossier est terminé : il ne peut plus être retiré")
+
+    cancelled = abandon(session, application, principal.user_id, WITHDRAWAL_REASON)
+    session.commit()
+    return application, cancelled
+
+
+def abandon(session: Session, application: Application, user_id: uuid.UUID, reason: str) -> int:
+    """Moves a submitted, non-final application to ABANDONNE, traced in state_transitions (RM-10),
+    and cancels its interview appointments still to come. Does not commit: the caller does.
+    Returns the number of appointments cancelled."""
+    previous = application.status
+    application.status = ABANDONED
+    session.add(
+        StateTransition(
+            candidate_id=application.candidate_id,
+            application_id=application.id,
+            from_state=previous,
+            to_state=ABANDONED,
+            actor_type="human",
+            actor_user_id=user_id,
+            reason=reason,
+        )
+    )
+    upcoming = session.scalars(
+        select(Appointment)
+        .join(InterviewSlot, InterviewSlot.id == Appointment.slot_id)
+        .where(
+            Appointment.application_id == application.id,
+            Appointment.status.in_(("proposed", "accepted")),
+            InterviewSlot.starts_at > datetime.now(UTC),
+        )
+    ).all()
+    for appointment in upcoming:
+        appointment.status = "cancelled"
+    return len(upcoming)
 
 
 def view(session: Session, application: Application) -> dict[str, Any]:

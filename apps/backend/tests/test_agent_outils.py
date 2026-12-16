@@ -13,8 +13,11 @@ from app.agent.outils import (
     OUTILS,
     SOURCES,
     conditions_admission,
+    formation_non_publiee,
     frais_formation,
+    preciser_formation,
     rechercher_formations,
+    repli_documents,
     trouver_formation,
 )
 from tests.factories import insert
@@ -176,3 +179,70 @@ def test_sans_tarif_publie_l_outil_le_dit_au_lieu_d_inventer(session, catalog) -
         "formation": "Licence en gestion",
         "code": "ISB-LIC-GEST",
     }
+
+
+# SA-65 : le repli vers les documents ne s'ouvre que pour une formation que le catalogue ignore
+@pytest.mark.parametrize(
+    ("texte", "non_publiee"),
+    [
+        ("l'Ancienne formation", True),
+        ("ISB-OLD", True),
+        ("licence en droit", False),  # « licence » seul ne désigne pas la formation retirée
+        ("master en droit des affaires", False),
+        ("", False),
+    ],
+)
+def test_une_formation_retiree_n_est_reconnue_que_si_on_la_nomme(
+    session, catalog, texte, non_publiee
+) -> None:
+    assert formation_non_publiee(session, texte) is non_publiee
+
+
+@pytest.mark.parametrize(
+    ("code", "resultat", "attendu"),
+    [
+        ("conditions_admission", {"statut": "introuvable", "formation": "médecine"}, True),
+        ("frais_formation", {"statut": "introuvable", "formation": None}, False),  # rien de nommé
+        ("frais_formation", {"statut": "introuvable", "formation": "  "}, False),
+        ("conditions_admission", {"statut": "non_publie", "formation": "x"}, False),
+        ("conditions_admission", {"statut": "ambigu", "formation": "licence"}, False),
+        ("conditions_admission", {"statut": "ok", "formation": "x"}, False),
+        (
+            "conditions_admission",
+            {"statut": "introuvable", "formation": "Ancienne formation"},
+            False,
+        ),
+        ("preinscrire", {"statut": "introuvable", "formation": "médecine"}, False),
+        ("rechercher_formations", {"statut": "introuvable"}, False),
+    ],
+)
+def test_le_repli_vers_les_documents_n_est_ouvert_que_pour_une_formation_inconnue(
+    session, catalog, code, resultat, attendu
+) -> None:
+    assert repli_documents(session, code, resultat, "Question ?") is attendu
+
+
+def test_l_etablissement_nomme_ferme_la_porte_aux_autres_etablissements(session, catalog) -> None:
+    """« gestion » n'existe qu'à l'ISB : demandée à l'IIT, elle n'est pas trouvée ailleurs."""
+    assert trouver_formation(session, "licence en gestion à l'ISB").formation.code == "ISB-LIC-GEST"
+    assert trouver_formation(session, "gestion IIT").statut == "introuvable"
+    assert trouver_formation(session, "licence IIT").formation.code == "IIT-LIC-INFO"
+
+
+def test_une_formation_coupee_par_le_modele_est_precisee_par_la_phrase(session, catalog) -> None:
+    """« licence » seul est ambigu ; l'établissement et le sujet de la phrase le départagent."""
+    question = "ما هي شروط القبول في الإجازة في الإعلامية في IIT ؟"
+    assert trouver_formation(session, "licence").statut == "ambigu"
+    assert preciser_formation(session, "licence", "IIT", question) == "IIT-LIC-INFO"
+    assert preciser_formation(session, "licence", None, "licence en gestion ?") == "ISB-LIC-GEST"
+    # Toujours ambigu avec la phrase : on garde le texte du modèle, la liste des choix suit.
+    assert preciser_formation(session, "licence", None, "les conditions ?") == "licence"
+    # Une formation introuvable n'est jamais « rattrapée » par le reste de la phrase.
+    assert preciser_formation(session, "mastère marketing", "IIT", "licence IIT ?") == (
+        "mastère marketing"
+    )
+
+
+def test_le_repli_documents_exige_une_formation_nommee(session, catalog) -> None:
+    resultat = {"statut": "introuvable", "formation": None}
+    assert repli_documents(session, "frais_formation", resultat, "Et les frais ?") is False

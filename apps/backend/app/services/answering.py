@@ -183,6 +183,37 @@ class GroundedAnswer:
     generation_ms: int = 0
 
 
+# Where a refusal came from, by guard code. Codes are what `chat_traces.guard` keeps; none of them
+# carries a question, a model reply or a sentence (SA-62 privacy rule).
+REFUSAL_STAGES = {
+    "empty_answer": "model_output",
+    "invalid_json": "model_output",
+    "ungrounded": "model_output",
+    "no_citation": "model_output",
+    "prompt_leak": "deterministic_check",
+    "unsupported_value": "deterministic_check",
+    "unsupported_term": "deterministic_check",
+    "unsupported_claim": "deterministic_check",
+    "off_topic": "deterministic_check",
+    "no_amount": "deterministic_check",
+    "claim_judge": "model_judge",
+    "off_question": "model_judge",
+}
+
+
+def log_refusal(settings: Settings, result: GroundedAnswer) -> None:
+    """One technical line per refusal that had evidence: why, where, and how much was shown."""
+    reason = result.guard or "none"
+    logger.info(
+        "RAG refusal reason=%s stage=%s model=%s passages=%d language=%s",
+        reason,
+        REFUSAL_STAGES.get(reason, "other"),
+        settings.ollama_model,
+        len(result.passages),
+        result.language,
+    )
+
+
 def language_of(text: str) -> str:
     """Reply language: Arabic (MSA or Tunisian Derja), Arabizi, English, else French."""
     words = re.findall(r"\w+", text.lower())
@@ -256,6 +287,7 @@ def says_absent(text: str) -> bool:
 
 def parse_answer(content: str, evidence: list[Passage], question: str) -> GroundedAnswer:
     """Keeps only citations of passages the model was shown; refuses uncited grounded claims."""
+    parsed = True
     try:
         data = json.loads(content)
         text = plain_text(str(data["answer"])).strip()
@@ -263,6 +295,7 @@ def parse_answer(content: str, evidence: list[Passage], question: str) -> Ground
         raw = data.get("citations")
     except (ValueError, KeyError, TypeError):
         # Not the requested JSON: kept as an ungrounded reply (greeting, clarifying question).
+        parsed = False
         text, grounded, raw = content.strip(), False, []
     listed = [int(n) for n in raw if str(n).isdigit()] if isinstance(raw, list) else []
 
@@ -312,7 +345,16 @@ def parse_answer(content: str, evidence: list[Passage], question: str) -> Ground
     if text and not grounded and text.rstrip().endswith(("?", "؟")):
         return result("clarification", text)
     # Neither supported nor a question back: the refusal is ours, never the model's wording.
-    return result("no_evidence", NO_EVIDENCE[language])
+    # The code only says why the reply was unusable; it never carries any of its text.
+    if not text:
+        reason = "empty_answer"
+    elif not parsed:
+        reason = "invalid_json"
+    elif not grounded:
+        reason = "ungrounded"
+    else:
+        reason = "no_citation"
+    return result("no_evidence", NO_EVIDENCE[language], guard=reason)
 
 
 def renumbered(result: GroundedAnswer) -> GroundedAnswer:
@@ -931,7 +973,7 @@ async def grounded_claims(settings: Settings, result: GroundedAnswer) -> Grounde
             status="no_evidence",
             message=NO_EVIDENCE[result.language],
             citations=[],
-            guard="unsupported_claim",
+            guard="claim_judge",
         )
     marked = {int(n) for n in _MARKER.findall(kept)}
     citations = [c for c in result.citations if c.number in marked] or result.citations
@@ -1124,6 +1166,8 @@ async def answer(
         sites = await run_in_threadpool(official_sites, session, question)
         if sites:
             result = replace(result, message="\n".join([result.message, *sites]))
+    if result.status == "no_evidence" and result.passages:
+        log_refusal(settings, result)
     return replace(
         pending_pages(renumbered(result), language),
         retrieval_ms=round((retrieved - started) * 1000),

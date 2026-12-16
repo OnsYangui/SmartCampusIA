@@ -19,15 +19,14 @@ traitée normalement, puis l'agent rappelle la question en attente.
 """
 
 import logging
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
 from typing import Any, Literal, TypedDict
 
 import httpx
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -41,21 +40,49 @@ from app.agent import (
     reponses,
     securite,
 )
-from app.agent.outils import OUTILS, trouver_formation
+from app.agent.outils import (
+    LECTURES_PAR_FORMATION,
+    OUTILS,
+    preciser_formation,
+    repli_documents,
+    trouver_formation,
+)
 from app.core.config import Settings
-from app.models import AgentConfirmation, Candidate
+from app.models import Candidate, Conversation
 from app.schemas.chat import ChatTurn
 from app.services.answering import SMALL_TALK, Citation, Emit, GroundedAnswer, answer, language_of
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
 from app.services.guards import is_injection
 from app.services.indexing import Embedder
-from app.services.intent import intent_of
+from app.services.intent import institutions_in, intent_of
 from app.services.llm_gate import gate
+from app.services.memory import form_answer_placeholder
 
 logger = logging.getLogger(__name__)
 
 # SA-76 : les démarches menées pas à pas, et qui sait lire la réponse à leur question.
 DEMARCHES = {"preinscrire": preinscription, "reserver_entretien": rendezvous}
+
+
+def a_conserver(conversation: Conversation, texte: str) -> str:
+    """Ce que l'historique garde du message du candidat.
+
+    Tant qu'une question de la préinscription est posée, tout message du candidat est remplacé
+    par une trace sans valeur, qu'il soit compris ou non, long, avec un « ? » ou des chiffres :
+    on ne devine pas ce qui est personnel. Le texte reçu reste lu tel quel par l'agent pour ce
+    tour ; la valeur n'est gardée que dans la démarche en cours, puis dans le dossier confirmé.
+    Gardés tels quels : « annuler », le choix de la formation, la demande initiale (avant la
+    démarche) et tout message hors démarche.
+    """
+    demarche = conversation.agent_procedure
+    if not demarche or demarche.get("outil") != "preinscrire" or demarches.veut_annuler(texte):
+        return texte
+    champ = (demarches.correction(texte) or (demarche.get("champ"),))[0]
+    if champ is None or champ == "program_id":  # la formation choisie n'est pas un renseignement
+        return texte
+    return form_answer_placeholder(demarches.LIBELLES[champ][0])
+
+
 DOCUMENTS = "rechercher_documents"
 AUCUN = "aucun"
 Code = Literal[
@@ -100,8 +127,9 @@ REGLES = """Règles :
 - La liste des formations, « quelles licences proposez-vous » : rechercher_formations.
 - orienter_candidat seulement si le candidat ne sait pas quoi choisir ou décrit son profil
   (bac, niveau, domaine, objectif) pour qu'on lui propose des formations.
-- Le déroulement de l'entretien, les procédures, le paiement, les dates, la vie de
-  l'établissement : rechercher_documents.
+- Le déroulement de l'entretien, les procédures, le paiement, les dates, les bourses
+  (المنح الدراسية), les stages, la mobilité internationale, la vie de l'établissement :
+  rechercher_documents.
 - « Inscris-moi », « je veux me préinscrire en ... », « je choisis ... » : preinscrire.
 - Prendre ou réserver un rendez-vous d'entretien, les créneaux disponibles :
   reserver_entretien (argument creneau si le candidat en cite un, par exemple « vendredi 14h »).
@@ -203,6 +231,34 @@ def formation_citee(session: Session, question: str) -> str | None:
     return resolution.formation.code if resolution.statut == "ok" and resolution.formation else None
 
 
+_NOM_CITE = re.compile(r"«\s*([^»]{2,80}?)\s*»")
+
+
+def formation_du_contexte(session: Session, historique: Sequence[ChatTurn]) -> str | None:
+    """« Et les frais ? » : la formation dont on parlait, lue dans les derniers échanges.
+
+    Le candidat la dit en toutes lettres ; l'assistant la cite entre « ». Seule une formation
+    nette compte : deux formations possibles, ou aucune, et l'agent demande laquelle.
+    """
+    for tour in reversed(historique[-6:]):
+        textes = [tour.content] if tour.role == "user" else _NOM_CITE.findall(tour.content)
+        for texte in textes:
+            resolution = trouver_formation(session, texte)
+            if resolution.statut == "ok" and resolution.formation:
+                return resolution.formation.code
+    return None
+
+
+def partie_documentaire(question: str, partie: str) -> str:
+    """La partie documentaire d'une question mixte, avec l'établissement que le candidat a dit.
+
+    Recopiée seule, elle perd « à l'IIT » et le RAG remonte les passages des autres
+    établissements. Seuls les établissements écrits dans la question sont ajoutés.
+    """
+    manquants = [c for c in institutions_in(question) if c not in institutions_in(partie)]
+    return f"{partie} ({', '.join(manquants)})" if manquants else partie
+
+
 def a_executer(route: Route) -> list[str]:
     """Au plus deux outils, dans l'ordre de la question, sans doublon ni « aucun »."""
     return list(dict.fromkeys(c for c in (route.outil, route.second_outil) if c != AUCUN))
@@ -234,14 +290,7 @@ def construire(
     def abandonner(code: str) -> None:
         """« Annuler » : la démarche et sa demande en attente sont oubliées, rien n'est écrit."""
         demarches.effacer(session, conversation_id)
-        for attente in session.scalars(
-            select(AgentConfirmation).where(
-                AgentConfirmation.conversation_id == conversation_id,
-                AgentConfirmation.tool == code,
-                AgentConfirmation.status == "en_attente",
-            )
-        ):
-            attente.status, attente.decided_at = "annulee", datetime.now(UTC)
+        securite.annuler_demandes(session, conversation_id, code)
         session.commit()
 
     async def router(etat: Etat) -> Etat:
@@ -317,22 +366,60 @@ def construire(
             return {"resultats": [(route.outil, {"statut": "abandon"})], "documents": None}
         # Question mixte (M1) : le RAG ne reçoit que sa partie, sinon il répond aussi à l'autre.
         partie = route.question_documents if len(codes) > 1 else None
+        faits: dict[str, dict[str, Any]] = {}
         for code in codes:
             if code == DOCUMENTS:
-                refus = await documents_autorises(question)
-                if not refus:
-                    documentaire = await rag(partie or question)
-                resultats.append((DOCUMENTS, {"statut": refus or "ok"}))
                 continue
             arguments = {cle: getattr(route, cle, None) for cle in OUTILS[code].arguments}
             if code in DEMARCHES:
                 arguments |= {"reponse": etat.get("reponse"), "langue": language_of(question)}
             if "formation" in arguments and not arguments["formation"] and not etat.get("reponse"):
                 arguments["formation"] = await run_in_threadpool(formation_citee, session, question)
-            resultat = await run_in_threadpool(
+                if not arguments["formation"] and code in LECTURES_PAR_FORMATION:
+                    # Une lecture seulement : une écriture ne devine jamais la formation.
+                    arguments["formation"] = await run_in_threadpool(
+                        formation_du_contexte, session, historique
+                    )
+            elif code in LECTURES_PAR_FORMATION and arguments.get("formation"):
+                arguments["formation"] = await run_in_threadpool(
+                    preciser_formation, session, arguments["formation"], route.etablissement,
+                    question,
+                )  # fmt: skip
+            faits[code] = await run_in_threadpool(
                 securite.executer, session, settings, config, acteur, code, arguments
             )
-            resultats.append((code, resultat))
+        # Une formation que le catalogue ne connaît pas du tout : les documents officiels
+        # peuvent répondre. Un seul appel, après les outils, par la même autorisation (SA-63).
+        repli = None
+        for code, resultat in faits.items():
+            if await run_in_threadpool(repli_documents, session, code, resultat, question):
+                repli = code
+                break
+        refus = None
+        if DOCUMENTS in codes or repli:
+            refus = await documents_autorises(question)
+            if not refus:
+                # Repli : toute la demande, comme posée ; sinon la partie du RAG.
+                documentaire = await rag(question if repli else partie or question)
+                if repli and partie and documentaire.status == "no_evidence":
+                    # Question mixte : les passages de la demande entière ont servi la formation
+                    # inconnue, pas l'autre question. Ses propres passages, mêmes gardes.
+                    documentaire = await rag(partie_documentaire(question, partie))
+        # Seule une question à un outil est remplacée par les documents : dans une question
+        # mixte, le RAG peut ne répondre qu'à une partie, et l'avis du catalogue reste dit.
+        seul = DOCUMENTS not in codes
+        remplace = (
+            repli if repli and seul and not refus and documentaire.status != "no_evidence" else None
+        )
+        for code in codes:
+            if code == DOCUMENTS:
+                resultats.append((DOCUMENTS, {"statut": refus or "ok", "repli": bool(repli)}))
+            elif code == remplace:
+                resultats.append((code, {"statut": "repli"}))
+            else:
+                resultats.append((code, faits[code]))
+        if repli and DOCUMENTS not in codes and not refus:
+            resultats.append((DOCUMENTS, {"statut": "ok", "repli": True}))
         return {"resultats": resultats, "documents": documentaire}
 
     def rediger(etat: Etat) -> Etat:
@@ -342,6 +429,13 @@ def construire(
         citations = list(rag_reponse.citations) if rag_reponse else []
         textes, statuts, confirmation = [], [], None
         for code, resultat in etat["resultats"]:
+            if resultat.get("statut") == "repli":
+                continue  # les documents ont répondu à la place du catalogue
+            if code == DOCUMENTS and rag_reponse and resultat.get("repli"):
+                if rag_reponse.status != "no_evidence":
+                    textes.append(rag_reponse.message)
+                    statuts.append(rag_reponse.status)
+                continue  # pas de source non plus : le refus du catalogue suffit, une seule fois
             if code == DOCUMENTS and rag_reponse:
                 textes.append(rag_reponse.message)
                 statuts.append(rag_reponse.status)

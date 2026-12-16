@@ -42,8 +42,9 @@ class AgentToolCall(Timestamped, Base):
         ForeignKey("conversations.id", ondelete="CASCADE")
     )
     tool: Mapped[str] = mapped_column(String(50))
+    # {"champs": [...]} : le nom des arguments reçus, jamais leur valeur (données personnelles).
     arguments: Mapped[dict[str, Any]] = mapped_column(JSONB)
-    arguments_hash: Mapped[str] = mapped_column(String(64))
+    arguments_hash: Mapped[str] = mapped_column(String(64))  # HMAC SHA-256 à clé du serveur
     # ok, refuse_role, outil_desactive, source_desactivee, limite_atteinte, repetition,
     # confirmation_requise, erreur, etape (une question d'une démarche, SA-76)
     outcome: Mapped[str] = mapped_column(String(30))

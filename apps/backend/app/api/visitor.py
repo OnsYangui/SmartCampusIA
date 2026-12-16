@@ -36,7 +36,7 @@ def get_chat_owner(
     if visitor is not None:
         return visitor
     if request.cookies.get(ACCESS_COOKIE):
-        principal = get_principal(request, settings)
+        principal = get_principal(request, settings, db)
         if principal.role == "candidate":
             candidate = db.scalar(select(Candidate).where(Candidate.user_id == principal.user_id))
             if candidate is not None:

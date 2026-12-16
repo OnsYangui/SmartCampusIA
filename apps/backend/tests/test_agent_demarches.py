@@ -45,6 +45,7 @@ def _acteur(conn: Connection, session: Session, **champs) -> tuple[Candidate, uu
 
 @pytest.fixture
 def connecte(conn, session, catalog) -> tuple[Candidate, uuid.UUID]:
+    _campagne(conn, catalog["iit"])  # sans campagne ouverte, la demande est refusée d'emblée
     return _acteur(conn, session)
 
 
@@ -153,6 +154,7 @@ def test_une_reponse_illisible_est_redemandee(session, connecte, monkeypatch) ->
 
 
 def test_ce_qui_est_connu_n_est_pas_redemande(conn, session, catalog, monkeypatch) -> None:
+    _campagne(conn, catalog["iit"])
     acteur = _acteur(conn, session, first_name="Ines", last_name="Ben Salah", city="Sousse")
     conn.execute(
         text("UPDATE conversations SET orientation_profile = :p WHERE id = :id"),
@@ -212,16 +214,40 @@ def _cliquer(client, acteur, confirmation: str, accepte: bool = True) -> dict:
     return reponse.json()
 
 
-def _campagne(conn: Connection, institution: uuid.UUID) -> uuid.UUID:
+def _campagne(
+    conn: Connection,
+    institution: uuid.UUID,
+    debut: int = -30,
+    fin: int = 300,
+    statut: str = "open",
+) -> uuid.UUID:
+    """La campagne de l'établissement (une seule est ouverte à la fois) : créée, ou ses dates
+    et son statut remplacés. `debut` et `fin` sont des jours à partir d'aujourd'hui."""
+    aujourdhui = datetime.now(UTC).date()
+    valeurs = {
+        "starts_on": aujourdhui + timedelta(days=debut),
+        "ends_on": aujourdhui + timedelta(days=fin),
+        "status": statut,
+    }
+    existante = conn.execute(
+        text("SELECT id FROM admission_campaigns WHERE institution_id = :i"), {"i": institution}
+    ).scalar()
+    if existante:
+        conn.execute(
+            text(
+                "UPDATE admission_campaigns SET starts_on = :starts_on, ends_on = :ends_on, "
+                "status = :status WHERE id = :id"
+            ),
+            {**valeurs, "id": existante},
+        )
+        return existante
     return insert(
         conn,
         "admission_campaigns",
         institution_id=institution,
         name="Admissions",
         academic_year="2026-2027",
-        starts_on="2026-06-01",
-        ends_on="2027-06-30",
-        status="open",
+        **valeurs,
     )
 
 
@@ -242,18 +268,6 @@ def test_confirmer_envoie_la_preinscription(
     # Une nouvelle demande ne recommence pas une préinscription déjà envoyée.
     tour = _dire(session, connecte, "Inscris-moi en licence info")
     assert "déjà envoyée" in tour.reponse.message and tour.confirmation is None
-
-
-def test_sans_campagne_ouverte_le_brouillon_est_garde(
-    client, session, connecte, catalog, monkeypatch
-) -> None:
-    Routeur(monkeypatch, route("preinscrire", formation="licence info"))
-    tour = _remplir(session, connecte)
-    corps = _cliquer(client, connecte, tour.confirmation["id"])
-    assert corps["result"]["statut"] == "brouillon"
-    assert "n'a pas pu être envoyée" in corps["message"]
-    (application,) = _applications(session, connecte)
-    assert application.status == "BROUILLON"
 
 
 def test_annuler_sur_la_carte_garde_les_reponses(client, session, connecte, monkeypatch) -> None:
@@ -409,3 +423,84 @@ def test_lecture_du_creneau_choisi() -> None:
     assert rendezvous.choisir(creneaux, "9h") is None  # trois créneaux à 9h : ambigu
     assert rendezvous.choisir(creneaux, "7") is None
     assert rendezvous.choisir(creneaux, "c'est où ?") is None
+
+
+# 4. Campagne d'admission : le contrôle avant le formulaire, et au moment de confirmer
+FERMEE = "n'est pas ouverte"
+
+
+@pytest.mark.parametrize(
+    ("debut", "fin", "statut"),
+    [(-10, -1, "open"), (1, 10, "open"), (-10, 10, "closed"), (-10, 10, "draft")],
+)
+def test_une_campagne_fermee_arrete_la_demande_avant_le_formulaire(
+    conn, session, connecte, catalog, monkeypatch, debut, fin, statut
+) -> None:
+    _campagne(conn, catalog["iit"], debut, fin, statut)
+    modele = Routeur(monkeypatch, route("preinscrire", formation="licence info"))
+    tour = _dire(session, connecte, "Inscris-moi en licence info")
+    assert tour.outils == ["preinscrire"] and tour.confirmation is None
+    assert FERMEE in tour.reponse.message and "Licence en informatique" in tour.reponse.message
+    assert "Quel est votre prénom" not in tour.reponse.message
+    assert tour.reponse.status == "no_evidence"
+    assert _etat(session, connecte) is None  # aucune démarche à reprendre
+    assert _applications(session, connecte) == []
+    assert session.scalars(select(AgentConfirmation)).all() == []
+    assert modele.appels == 1
+
+
+def test_la_campagne_de_l_etablissement_de_la_formation_est_celle_qui_compte(
+    conn, session, connecte, catalog, monkeypatch
+) -> None:
+    """L'IIT est ouvert, l'ISB non : « licence en gestion » est une formation de l'ISB."""
+    _campagne(conn, catalog["iit"], -10, 10)
+    Routeur(monkeypatch, route("preinscrire", formation="licence en gestion"))
+    tour = _dire(session, connecte, "Inscris-moi en licence en gestion")
+    assert FERMEE in tour.reponse.message and "ISB" in tour.reponse.message
+    assert tour.confirmation is None and _etat(session, connecte) is None
+
+
+def test_une_campagne_qui_se_ferme_pendant_le_formulaire_arrete_la_demarche(
+    conn, session, connecte, catalog, monkeypatch
+) -> None:
+    _campagne(conn, catalog["iit"], -10, 10)
+    Routeur(monkeypatch, route("preinscrire", formation="licence info"))
+    _dire(session, connecte, "Inscris-moi en licence info")
+    _dire(session, connecte, "Ines")
+    _campagne(conn, catalog["iit"], -10, -1)
+    tour = _dire(session, connecte, "Ben Salah")
+    assert FERMEE in tour.reponse.message and tour.confirmation is None
+    assert _etat(session, connecte) is None and _applications(session, connecte) == []
+
+
+def test_une_campagne_fermee_apres_le_recapitulatif_garde_le_brouillon_au_clic(
+    client, conn, session, connecte, catalog, monkeypatch
+) -> None:
+    """Contrôle refait au clic : la préinscription n'est pas envoyée, le brouillon est gardé."""
+    _campagne(conn, catalog["iit"], -10, 10)
+    Routeur(monkeypatch, route("preinscrire", formation="licence info"))
+    tour = _remplir(session, connecte)
+    assert tour.confirmation is not None
+    _campagne(conn, catalog["iit"], -10, -1)
+    corps = _cliquer(client, connecte, tour.confirmation["id"])
+    assert corps["result"]["statut"] == "brouillon"
+    (application,) = _applications(session, connecte)
+    assert application.status == "BROUILLON" and application.submitted_at is None
+    assert application.campaign_id is None
+    consentements = conn.execute(
+        text("SELECT count(*) FROM consents WHERE candidate_id = :c"), {"c": connecte[0].id}
+    ).scalar_one()
+    assert consentements == 0  # pas d'accord enregistré pour une demande qui n'est pas partie
+
+
+def test_un_visiteur_sans_compte_ne_voit_pas_la_campagne(
+    conn, session, catalog, monkeypatch
+) -> None:
+    """Les droits passent avant : le visiteur reçoit le refus de rôle, pas l'état des campagnes."""
+    _campagne(conn, catalog["iit"], -10, -1)
+    visiteur = _acteur(conn, session)
+    conn.execute(text("UPDATE candidates SET user_id = NULL WHERE id = :c"), {"c": visiteur[0].id})
+    session.expire_all()
+    Routeur(monkeypatch, route("preinscrire", formation="licence info"))
+    tour = _dire(session, visiteur, "Inscris-moi en licence info")
+    assert "compte candidat" in tour.reponse.message and FERMEE not in tour.reponse.message

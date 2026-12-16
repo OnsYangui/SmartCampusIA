@@ -61,6 +61,36 @@ class AppointmentFilters:
     q: str | None = None
 
 
+# E3-B5a — Shown to the staff as empty once the candidate withdrew the consent: they are no longer
+# needed to follow the dossier and, together, they could single the person out. State, programme,
+# campaign, transitions, appointments, scores and every count stay.
+MASKED_AFTER_WITHDRAWAL = (
+    "preferred_language",
+    "preferred_subjects",
+    "interests",
+    "career_goals",
+    "bac_section",
+    "bac_average",
+    "bac_year",
+)
+
+
+def _withdrawn_candidates() -> ColumnElement[bool]:
+    return exists().where(Consent.candidate_id == Candidate.id, Consent.withdrawn_at.is_not(None))
+
+
+def _withdrawn_among(session: Session, candidate_ids: list[uuid.UUID]) -> set[uuid.UUID]:
+    if not candidate_ids:
+        return set()
+    return set(
+        session.scalars(
+            select(Consent.candidate_id).where(
+                Consent.candidate_id.in_(candidate_ids), Consent.withdrawn_at.is_not(None)
+            )
+        )
+    )
+
+
 def _in_scope(principal: Principal) -> ColumnElement[bool]:
     """The programme belongs to the manager's institution."""
     return Program.institution_id == principal.institution_id
@@ -245,7 +275,7 @@ def application_detail(session: Session, application: Application) -> dict[str, 
         .where(Appointment.application_id == application.id)
         .order_by(InterviewSlot.starts_at.desc())
     )
-    return {
+    detail = {
         **applications.view(session, application),
         "candidate_id": candidate.id,
         "preferred_language": candidate.preferred_language,
@@ -259,6 +289,9 @@ def application_detail(session: Session, application: Application) -> dict[str, 
         "appointments": [_appointment(item, slot) for item, slot in appointments],
         "history": _history(session, application),
     }
+    if candidate.id in _withdrawn_among(session, [candidate.id]):
+        detail.update(dict.fromkeys(MASKED_AFTER_WITHDRAWAL))
+    return detail
 
 
 # Profiles identified by the assistant
@@ -296,8 +329,8 @@ def _profiles_query(principal: Principal, filters: ProfileFilters) -> Select:
     )
     if filters.status:
         query = query.where(Candidate.status == filters.status)
-    if filters.bac_section:
-        query = query.where(Profile.bac_section == filters.bac_section)
+    if filters.bac_section:  # a masked value must not be found through the filter
+        query = query.where(Profile.bac_section == filters.bac_section, ~_withdrawn_candidates())
     return query
 
 
@@ -327,6 +360,7 @@ def list_profiles(
     )
     rows, total = _page(session, query, offset, limit)
     statuses = _application_statuses(session, principal, [candidate.id for candidate, *_ in rows])
+    withdrawn = _withdrawn_among(session, [candidate.id for candidate, *_ in rows])
     items = [
         {
             "candidate_id": candidate.id,
@@ -334,9 +368,15 @@ def list_profiles(
             "status": candidate.status,
             "first_name": candidate.first_name,
             "last_name": candidate.last_name,
-            "preferred_language": candidate.preferred_language,
-            "bac_section": getattr(profile, "bac_section", None),
-            "bac_average": getattr(profile, "bac_average", None),
+            "preferred_language": None
+            if candidate.id in withdrawn
+            else candidate.preferred_language,
+            "bac_section": None
+            if candidate.id in withdrawn
+            else getattr(profile, "bac_section", None),
+            "bac_average": None
+            if candidate.id in withdrawn
+            else getattr(profile, "bac_average", None),
             "last_activity_at": candidate.last_activity_at,
             "recommendation": _recommendation(recommendation, program),
             "application_status": statuses.get(candidate.id),
