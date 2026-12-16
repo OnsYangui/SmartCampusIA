@@ -1,6 +1,12 @@
 "use client"
 
-import { BookOpen, Compass, FileText, PenLine } from "lucide-react"
+import {
+  BookOpen,
+  CalendarClock,
+  Compass,
+  FileText,
+  PenLine,
+} from "lucide-react"
 
 import { useI18n } from "@/components/i18n-provider"
 import { cn } from "@/lib/utils"
@@ -29,6 +35,10 @@ const FAMILY: Record<string, { icon: typeof BookOpen; className: string }> = {
   },
   preinscrire: {
     icon: PenLine,
+    className: "border-primary/25 bg-muted text-foreground",
+  },
+  reserver_entretien: {
+    icon: CalendarClock,
     className: "border-primary/25 bg-muted text-foreground",
   },
 }

@@ -462,6 +462,7 @@ export const en: Messages = {
       rechercher_documents: "Official documents",
       orienter_candidat: "Orientation",
       preinscrire: "Pre-registration",
+      reserver_entretien: "Interview appointment",
     },
     confirmation: {
       title: "Check before confirming",
@@ -472,23 +473,37 @@ export const en: Messages = {
         `Expires in ${minutes} min ${seconds} s`,
       action: "Action",
       actions: {
-        enregistrer: "Save the chosen programme",
-        remplacer: "Replace the programme of your pre-registration",
+        soumettre: "Send your pre-registration",
+        reserver: "Book this interview appointment",
       } as Record<string, string>,
-      formation: "Programme",
-      code: "Code",
-      institution: "Institution",
-      notice:
-        "Nothing is saved before your click. You can complete the rest of your file in your candidate area.",
+      fields: {
+        program_id: "Programme",
+        first_name: "First name",
+        last_name: "Last name",
+        birth_date: "Date of birth",
+        phone: "Phone",
+        city: "City",
+        bac_section: "Bac section",
+        bac_average: "Bac average",
+        bac_year: "Bac year",
+        date: "Date",
+        heure: "Time",
+        lieu: "Place",
+        formation: "Programme",
+      } as Record<string, string>,
+      notices: {
+        soumettre:
+          "Nothing is sent before your click. By confirming, you accept the processing of your data for your application. To correct, write for example “city: Sousse”.",
+        reserver:
+          "Nothing is booked before your click. Until then, the slot stays open to other candidates.",
+      } as Record<string, string>,
       confirm: "Confirm",
       cancel: "Cancel",
       pending: "One moment…",
-      savedNote: "Saved in your pre-registration draft.",
+      savedNote: "Done: the assistant's answer follows below.",
       cancelledNote: "You can ask again at any time.",
       expiredNote:
         "The time limit has passed: the request is no longer valid. Nothing was saved.",
-      saved: (formation: string) =>
-        `Saved: “${formation}” is in your pre-registration. Complete the remaining information from your candidate area.`,
       cancelledReply: "All right, I saved nothing.",
       forbidden: "Sign in with your candidate account to confirm.",
       failed:

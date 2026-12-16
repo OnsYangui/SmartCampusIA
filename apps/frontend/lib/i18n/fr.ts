@@ -474,6 +474,7 @@ export const fr = {
       rechercher_documents: "Documents officiels",
       orienter_candidat: "Orientation",
       preinscrire: "Préinscription",
+      reserver_entretien: "Rendez-vous d'entretien",
     },
     confirmation: {
       title: "Vérifiez avant de confirmer",
@@ -484,23 +485,37 @@ export const fr = {
         `Expire dans ${minutes} min ${seconds} s`,
       action: "Action",
       actions: {
-        enregistrer: "Enregistrer la formation choisie",
-        remplacer: "Remplacer la formation de votre préinscription",
+        soumettre: "Envoyer votre préinscription",
+        reserver: "Réserver ce rendez-vous d'entretien",
       } as Record<string, string>,
-      formation: "Formation",
-      code: "Code",
-      institution: "Établissement",
-      notice:
-        "Rien n'est enregistré avant votre clic. Vous pourrez compléter le reste du dossier dans votre espace candidat.",
+      fields: {
+        program_id: "Formation",
+        first_name: "Prénom",
+        last_name: "Nom",
+        birth_date: "Date de naissance",
+        phone: "Téléphone",
+        city: "Ville",
+        bac_section: "Section du bac",
+        bac_average: "Moyenne du bac",
+        bac_year: "Année du bac",
+        date: "Date",
+        heure: "Heure",
+        lieu: "Lieu",
+        formation: "Formation",
+      } as Record<string, string>,
+      notices: {
+        soumettre:
+          "Rien n'est envoyé avant votre clic. En confirmant, vous acceptez le traitement de vos données pour votre candidature. Pour corriger, écrivez par exemple « ville : Sousse ».",
+        reserver:
+          "Rien n'est réservé avant votre clic. Le créneau reste libre pour les autres candidats jusque-là.",
+      } as Record<string, string>,
       confirm: "Confirmer",
       cancel: "Annuler",
       pending: "Un instant…",
-      savedNote: "Enregistré dans votre brouillon de préinscription.",
+      savedNote: "C'est fait : la réponse de l'assistant suit ci-dessous.",
       cancelledNote: "Vous pouvez redemander à tout moment.",
       expiredNote:
         "Le délai est passé : la demande n'est plus valable. Rien n'a été enregistré.",
-      saved: (formation: string) =>
-        `C'est enregistré : « ${formation} » est dans votre préinscription. Complétez les informations restantes depuis votre espace candidat.`,
       cancelledReply: "D'accord, je n'ai rien enregistré.",
       forbidden: "Connectez-vous avec votre compte candidat pour confirmer.",
       failed: "La confirmation n'a pas abouti. Réessayez dans un instant.",

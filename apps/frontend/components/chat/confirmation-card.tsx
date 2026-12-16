@@ -86,13 +86,12 @@ export function ConfirmationCard({
     message.decision ?? (left === 0 ? "expiree" : "attente")
   const { head, border, icon: Icon } = STATE[state]
   const recap = action.recapitulatif
-  const formation = recap.formation ?? ""
+  const lines = Array.isArray(recap.lignes) ? recap.lignes : []
 
   const choose = async (accepted: boolean) => {
     setBusy(true)
     setProblem(null)
     const result = await decide(index, accepted, {
-      confirmee: t.saved(formation),
       annulee: t.cancelledReply,
     })
     if (result === "forbidden" || result === "failed") setProblem(result)
@@ -150,26 +149,18 @@ export function ConfirmationCard({
       <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-2 px-4 py-3 text-sm">
         <dt className="text-muted-foreground">{t.action}</dt>
         <dd className="font-semibold">
-          {t.actions[recap.action ?? "enregistrer"] ?? t.actions.enregistrer}
+          {t.actions[recap.action] ?? recap.action}
         </dd>
-        <dt className="text-muted-foreground">{t.formation}</dt>
-        <dd className="font-semibold" dir="auto">
-          {formation}
-        </dd>
-        {recap.code ? (
-          <>
-            <dt className="text-muted-foreground">{t.code}</dt>
-            <dd dir="ltr" className="text-start">
-              {recap.code}
+        {lines.map((line) => (
+          <div key={line.champ} className="contents">
+            <dt className="text-muted-foreground">
+              {t.fields[line.champ] ?? line.champ}
+            </dt>
+            <dd className="font-semibold" dir="auto">
+              {line.valeur}
             </dd>
-          </>
-        ) : null}
-        {recap.etablissement ? (
-          <>
-            <dt className="text-muted-foreground">{t.institution}</dt>
-            <dd>{recap.etablissement}</dd>
-          </>
-        ) : null}
+          </div>
+        ))}
       </dl>
       {state === "attente" ? (
         <div className="px-4 pb-4">
@@ -183,7 +174,7 @@ export function ConfirmationCard({
             />
           </div>
           <p className="mb-3 text-xs leading-5 text-muted-foreground">
-            {t.notice}
+            {t.notices[recap.action] ?? t.notices.soumettre}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button

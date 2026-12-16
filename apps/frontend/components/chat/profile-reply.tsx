@@ -14,6 +14,10 @@ const CHIP =
 // it asked, so it is recognised by the word "baccalauréat" in each language of the question.
 const PROFILE_QUESTION = /baccalaur|\bbac\b|الباك/i
 
+// SA-76 — the questions of a démarche (pre-registration, interview booking) also name the
+// baccalauréat (average, year): they are answered by typing, so these chips stay hidden.
+const DEMARCHES = ["preinscrire", "reserver_entretien"]
+
 /** Quick answers under the agent's request for the visitor's profile (diploma, interests). */
 export function ProfileReply() {
   const { messages, pending, send } = useChat()
@@ -24,7 +28,8 @@ export function ProfileReply() {
     pending ||
     last?.role !== "assistant" ||
     last.status !== "clarification" ||
-    !PROFILE_QUESTION.test(last.content)
+    !PROFILE_QUESTION.test(last.content) ||
+    last.tools?.some((tool) => DEMARCHES.includes(tool))
   ) {
     return null
   }
