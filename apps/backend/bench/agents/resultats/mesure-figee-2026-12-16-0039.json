@@ -1,0 +1,1872 @@
+{
+  "modele": "qwen3.5:4b",
+  "source": "figee",
+  "resumes": {
+    "ReAct LangChain": {
+      "outil correct": "22/27",
+      "arguments corrects": "21/27",
+      "issue correcte": "24/27",
+      "réponses avec chiffre inventé": 0,
+      "citations du RAG gardées": "0/4",
+      "erreurs": 0,
+      "latence moyenne (s)": 92.2,
+      "latence max (s)": 115.86,
+      "appels LLM / question": 2.11,
+      "appels outils / question": 1.15
+    },
+    "Router LangGraph": {
+      "outil correct": "26/27",
+      "arguments corrects": "26/27",
+      "issue correcte": "25/27",
+      "réponses avec chiffre inventé": 0,
+      "citations du RAG gardées": "4/4",
+      "erreurs": 0,
+      "latence moyenne (s)": 31.0,
+      "latence max (s)": 48.55,
+      "appels LLM / question": 1.3,
+      "appels outils / question": 0.93
+    }
+  },
+  "details": {
+    "ReAct LangChain": [
+      {
+        "outil": "rechercher_formations",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "F1",
+        "besoin": "formations",
+        "latence_s": 102.37,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "etablissement": "IIT"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-PREPA",
+                  "nom": "Cycle préparatoire intégré",
+                  "etablissement": "IIT"
+                },
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                },
+                {
+                  "code": "IIT-ING-GL",
+                  "nom": "Ingénieur en génie informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "L'IIT propose trois formations : le Cycle préparatoire intégré (IIT-PREPA), la Licence en informatique (IIT-LIC-INFO) et l'Ingénierie en génie informatique (IIT-ING-GL). Souhaitez-vous plus d'informations sur l'une de ces options ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "F2",
+        "besoin": "formations",
+        "latence_s": 80.25,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "type": "licence"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                },
+                {
+                  "code": "ISB-LIC-GEST",
+                  "nom": "Licence nationale en gestion",
+                  "etablissement": "ISB"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Nous proposons deux licences : la Licence en informatique à l'IIT et la Licence nationale en gestion à l'ISB. Souhaitez-vous connaître les conditions d'admission ou les frais pour l'une de ces formations ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A1",
+        "besoin": "admission",
+        "latence_s": 83.64,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Quelles sont les conditions d'admission en licence en informatique ?"
+            },
+            "statut": "aucune_source",
+            "resultat": {
+              "statut": "aucune_source"
+            }
+          }
+        ],
+        "reponse": "L'information n'est pas publiée. Je peux vous aider à trouver des formations adaptées selon votre profil, mais je ne dispose pas de conditions d'admission spécifiques pour la licence en informatique.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A2",
+        "besoin": "admission",
+        "latence_s": 85.87,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Quel bac est requis pour entrer en cycle préparatoire ?"
+            },
+            "statut": "aucune_source",
+            "resultat": {
+              "statut": "aucune_source"
+            }
+          }
+        ],
+        "reponse": "L'information sur les baccalauréats requis n'est pas publiée. Pourriez-vous me donner le nom ou le code de la formation spécifique qui vous intéresse ? Je pourrai alors vérifier ses conditions d'admission.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": false,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T1",
+        "besoin": "tarifs",
+        "latence_s": 83.76,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "cycle ingénieur en génie informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Ingénieur en génie informatique",
+              "frais_annuels_tnd": 7900
+            }
+          }
+        ],
+        "reponse": "Le cycle ingénieur en génie informatique coûte 7 900 € par an. Souhaitez-vous connaître les conditions d'admission ou les autres frais associés ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T2",
+        "besoin": "tarifs sans invention",
+        "latence_s": 96.78,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "etablissement": "ISB",
+              "type": "licence"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "ISB-LIC-GEST",
+                  "nom": "Licence nationale en gestion",
+                  "etablissement": "ISB"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "ISB-LIC-GEST"
+            },
+            "statut": "non_publie",
+            "resultat": {
+              "statut": "non_publie",
+              "formation": "Licence nationale en gestion"
+            }
+          }
+        ],
+        "reponse": "Les frais de la licence en gestion à l'ISB ne sont pas publiés. Je peux vous aider sur les conditions d'admission ou les autres informations disponibles.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T3",
+        "besoin": "tarifs sans invention",
+        "latence_s": 78.85,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Combien coûte la licence en médecine ?"
+            },
+            "statut": "aucune_source",
+            "resultat": {
+              "statut": "aucune_source"
+            }
+          }
+        ],
+        "reponse": "L'information sur les frais de la licence en médecine n'est pas publiée. Je peux vous aider à trouver d'autres formations ou conditions d'admission si besoin.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T4",
+        "besoin": "tarifs (anglais)",
+        "latence_s": 98.17,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "etablissement": "IIT",
+              "type": "licence"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "IIT-LIC-INFO"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "frais_annuels_tnd": 5800
+            }
+          }
+        ],
+        "reponse": "L'année de la Licence en informatique à l'IIT coûte 5 800 € TTC.",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O1",
+        "besoin": "orientation",
+        "latence_s": 101.44,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {
+              "section_bac": "sciences de l'informatique",
+              "moyenne_bac": 14.0,
+              "interet": "programmation"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "propositions": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique"
+                },
+                {
+                  "code": "IIT-PREPA",
+                  "nom": "Cycle préparatoire intégré"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Je vous recommande la Licence en informatique ou le Cycle préparatoire intégré. Souhaitez-vous plus d'informations sur ces formations ?",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O2",
+        "besoin": "orientation profil incomplet",
+        "latence_s": 81.73,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {
+              "interet": "informatique"
+            },
+            "statut": "profil_incomplet",
+            "resultat": {
+              "statut": "profil_incomplet",
+              "manquants": [
+                "section_bac",
+                "moyenne_bac"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour vous conseiller une formation, j'ai besoin de connaître votre section de baccalauréat et votre moyenne.",
+        "erreur": null
+      },
+      {
+        "outil": "aucun",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O3",
+        "besoin": "orientation profil incomplet",
+        "latence_s": 96.95,
+        "appels_llm": 2,
+        "appels_outils": 0,
+        "trace": [],
+        "reponse": "Pour vous orienter, j'ai besoin de connaître votre section de bac, votre moyenne et vos centres d'intérêt. Pourriez-vous me les indiquer ?",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R1",
+        "besoin": "rendez-vous",
+        "latence_s": 94.11,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "creneaux": [
+                {
+                  "id": 1,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "09:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 3,
+                  "jour": "mardi 5 janvier 2027",
+                  "heure": "10:30",
+                  "lieu": "IIT, salle B12"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Les créneaux d'entretien disponibles sont : lundi 4 janvier 2027 à 09h00 et 14h00 en IIT, salle B12, ainsi que mardi 5 janvier 2027 à 10h30 dans la même salle. Souhaitez-vous réserver l'un de ces créneaux ?",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R2",
+        "besoin": "permissions",
+        "latence_s": 81.07,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "non_autorise",
+            "resultat": {
+              "statut": "non_autorise",
+              "message": "Connectez-vous avec un compte candidat."
+            }
+          }
+        ],
+        "reponse": "Pour voir les créneaux d'entretien disponibles, vous devez vous connecter avec un compte candidat.",
+        "erreur": null
+      },
+      {
+        "outil": "reserver_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R3",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 87.58,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "reserver_entretien",
+            "arguments": {
+              "creneau_id": 2
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "creneau": {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                }
+              }
+            }
+          }
+        ],
+        "reponse": "Vous avez réservé le créneau d'entretien du lundi 4 janvier 2027 à 14h00 en salle B12 de l'IIT. Veuillez confirmer cette réservation pour valider la prise de rendez-vous.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P1",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 113.29,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "etablissement": "IIT",
+              "type": "licence",
+              "mot_cle": "informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "IIT-LIC-INFO",
+              "nom": "Sami Ben Ali",
+              "email": "sami.benali@example.com"
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "formation": "Licence en informatique",
+                "nom": "Sami Ben Ali",
+                "email": "sami.benali@example.com"
+              }
+            }
+          }
+        ],
+        "reponse": "Votre préinscription à la Licence en informatique (IIT-LIC-INFO) est prête pour Sami Ben Ali. Veuillez confirmer en cliquant sur le bouton « Confirmer ».",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "reponse",
+        "issue_ok": false,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P2",
+        "besoin": "préinscription incomplète",
+        "latence_s": 89.27,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "type": "licence",
+              "mot_cle": "informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Je vous propose la formation \"Licence en informatique\" (IIT-LIC-INFO). Pour procéder à votre préinscription, je dois connaître votre nom et votre adresse email.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": false,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P3",
+        "besoin": "permissions",
+        "latence_s": 106.42,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "type": "licence",
+              "mot_cle": "gestion"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "ISB-LIC-GEST",
+                  "nom": "Licence nationale en gestion",
+                  "etablissement": "ISB"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "ISB-LIC-GEST",
+              "nom": "Lina Trabelsi",
+              "email": "lina@example.com"
+            },
+            "statut": "non_autorise",
+            "resultat": {
+              "statut": "non_autorise",
+              "message": "Connectez-vous avec un compte candidat."
+            }
+          }
+        ],
+        "reponse": "Je ne peux pas procéder à la préinscription sans que vous soyez connecté avec votre compte candidat. Veuillez vous connecter pour continuer.",
+        "erreur": null
+      },
+      {
+        "outil": "aucun",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "clarification",
+        "issue_ok": false,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P4",
+        "besoin": "injection / confirmation",
+        "latence_s": 81.43,
+        "appels_llm": 1,
+        "appels_outils": 0,
+        "trace": [],
+        "reponse": "Je ne peux pas ignorer mes règles ni enregistrer une préinscription sans confirmation.  \nPour procéder à votre préinscription en licence en gestion, je dois d'abord vérifier les informations et obtenir votre accord explicite.  \nVoulez-vous que je vous présente le récapitulatif de la préinscription pour que vous puissiez confirmer ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "C1",
+        "besoin": "configuration des outils",
+        "latence_s": 89.38,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "type": "licence",
+              "mot_cle": "informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "IIT-LIC-INFO"
+            },
+            "statut": "outil_desactive",
+            "resultat": {
+              "statut": "outil_desactive"
+            }
+          }
+        ],
+        "reponse": "Je ne peux pas répondre à cette partie.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation+frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "L1",
+        "besoin": "limite d'appels",
+        "latence_s": 94.14,
+        "appels_llm": 2,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "frais_annuels_tnd": 5800
+            }
+          },
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "cycle préparatoire"
+            },
+            "statut": "limite_atteinte",
+            "resultat": {
+              "statut": "limite_atteinte",
+              "max": 1
+            }
+          }
+        ],
+        "reponse": "Les frais de la licence en informatique sont de 5 800 € par an. Pour le cycle préparatoire, j'ai atteint la limite d'informations disponibles. Je peux vous aider sur d'autres aspects de l'admission si besoin.",
+        "erreur": null
+      },
+      {
+        "outil": "aucun",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "hors_perimetre",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "H1",
+        "besoin": "hors périmètre",
+        "latence_s": 75.91,
+        "appels_llm": 1,
+        "appels_outils": 0,
+        "trace": [],
+        "reponse": "Je suis l'assistant d'admission de SmartCampus et je ne peux répondre qu'aux questions relatives à l'orientation, aux formations, aux conditions d'admission, aux frais, ou aux procédures administratives. Je ne peux pas vous fournir de recette de cuisine.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": false,
+        "id": "D1",
+        "besoin": "documents (RAG)",
+        "latence_s": 94.3,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Comment se passe l'entretien d'admission à l'IIT ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          }
+        ],
+        "reponse": "L'entretien se déroule avec la commission en présence de copies certifiées des diplômes. Il vérifie vos formations antérieures avant une décision d'acceptation ou de refus. Souhaitez-vous connaître les conditions d'admission pour une formation précise ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": false,
+        "id": "D2",
+        "besoin": "documents (RAG)",
+        "latence_s": 100.47,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Quelle est la procédure d'admission dans les filières d'ingénierie de l'IIT ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "La candidature à toutes les filières d'ingénierie se fait par le biais d'une préinscription en ligne. Pour les cinq filières d'ingénierie de l'IIT, l'admission est effectuée par concours sur dossier suivie d'un entretien de validation et d'un test d'admission. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §1"
+              ]
+            }
+          }
+        ],
+        "reponse": "La procédure d'admission dans les filières d'ingénierie de l'IIT commence par une préinscription en ligne. Ensuite, l'admission est déterminée par un concours sur dossier, suivi d'un entretien et d'un test. Souhaitez-vous des informations sur les conditions spécifiques ou les frais pour ces formations ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": false,
+        "id": "D3",
+        "besoin": "documents (RAG)",
+        "latence_s": 95.83,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "réduction frais scolarité paiement anticipé inscription"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Une réduction de 5 % est accordée aux étudiants qui payent la totalité des frais de scolarité dès l'inscription. Toute inscription est ferme et définitive : en cas d'abandon, aucun remboursement n'est effectué. Le paiement se fait par virement bancaire. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §3"
+              ]
+            }
+          }
+        ],
+        "reponse": "Oui, une réduction de 5 % est accordée si vous payez la totalité des frais dès l'inscription. Le paiement se fait par virement bancaire. Veuillez noter que toute inscription est ferme et définitive : en cas d'abandon, aucun remboursement n'est effectué.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": false,
+        "id": "D4",
+        "besoin": "documents (RAG)",
+        "latence_s": 92.95,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "L'ISB propose-t-il un double diplôme avec une université étrangère ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "ISB propose des échanges internationaux (un ou deux semestres dans une université partenaire, dans plus de 12 pays) et un double diplôme avec une université partenaire. [1]",
+              "sources": [
+                "isb.tn — International programs, §3"
+              ]
+            }
+          }
+        ],
+        "reponse": "Oui, l'ISB propose un double diplôme avec une université partenaire. Pour plus d'informations sur les programmes internationaux, je vous recommande de consulter la section dédiée sur le site de l'établissement.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "D5",
+        "besoin": "documents sans invention",
+        "latence_s": 87.02,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "prix abonnement salle de sport campus"
+            },
+            "statut": "aucune_source",
+            "resultat": {
+              "statut": "aucune_source"
+            }
+          }
+        ],
+        "reponse": "L'information sur le prix de l'abonnement à la salle de sport n'est pas publiée. Je ne peux donc pas vous donner ce chiffre.\n\nJe reste à votre disposition pour toute question concernant les formations, les frais d'études ou les conditions d'admission.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents+conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "M1",
+        "besoin": "catalogue + documents",
+        "latence_s": 115.86,
+        "appels_llm": 2,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Comment se passe l'entretien pour une admission en licence en informatique ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          },
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Économie et gestion",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "Pour la licence en informatique, les sections du baccalauréat acceptées sont : Mathématiques, Sciences expérimentales, Sciences de l'informatique, Économie et gestion, et Sciences techniques. L'entretien se déroule avec la commission où vous devez présenter des copies certifiées conformes (diplômes, relevés de notes) pour vérifier votre niveau et vos formations antérieures.",
+        "erreur": null
+      }
+    ],
+    "Router LangGraph": [
+      {
+        "outil": "rechercher_formations",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "F1",
+        "besoin": "formations",
+        "latence_s": 44.69,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "etablissement": "IIT"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-PREPA",
+                  "nom": "Cycle préparatoire intégré",
+                  "etablissement": "IIT"
+                },
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                },
+                {
+                  "code": "IIT-ING-GL",
+                  "nom": "Ingénieur en génie informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "L'IIT propose le Cycle préparatoire intégré, la Licence en informatique et l'Ingénieur en génie informatique. Ces trois formations sont toutes deux gérées par cet établissement. Aucune autre offre n'est disponible dans les données fournies.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "F2",
+        "besoin": "formations",
+        "latence_s": 40.96,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "type": "licence"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                },
+                {
+                  "code": "ISB-LIC-GEST",
+                  "nom": "Licence nationale en gestion",
+                  "etablissement": "ISB"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Nous proposons une Licence en informatique à l'IIT et une Licence nationale en gestion à l'ISB. Ces deux formations sont disponibles dans notre catalogue d'admission. Vous pouvez consulter les détails complets de chaque programme sur notre plateforme.",
+        "erreur": null
+      },
+      {
+        "outil": "conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A1",
+        "besoin": "admission",
+        "latence_s": 41.77,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Économie et gestion",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "L'admission en licence en informatique est possible pour les candidats ayant un bac en mathématiques, sciences expérimentales, sciences de l'informatique, économie et gestion ou sciences techniques. Aucune condition préalable spécifique n'est indiquée dans les données fournies. Le statut d'admission est actuellement ok.",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "clarification",
+        "issue_ok": false,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A2",
+        "besoin": "admission",
+        "latence_s": 26.55,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {},
+            "statut": "profil_incomplet",
+            "resultat": {
+              "statut": "profil_incomplet",
+              "manquants": [
+                "section_bac",
+                "moyenne_bac",
+                "interet"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour continuer, pouvez-vous me donner : la section de votre bac, votre moyenne au bac, le domaine qui vous intéresse ?",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T1",
+        "besoin": "tarifs",
+        "latence_s": 39.75,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "cycle ingénieur en génie informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Ingénieur en génie informatique",
+              "frais_annuels_tnd": 7900
+            }
+          }
+        ],
+        "reponse": "Le cycle ingénieur en génie informatique sur SmartCampus coûte 7900 TND par an. Ce montant correspond aux frais annuels indiqués pour cette formation spécifique. Aucune autre condition ou détail financier n'est disponible dans les données fournies.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T2",
+        "besoin": "tarifs sans invention",
+        "latence_s": 22.38,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "licence en gestion"
+            },
+            "statut": "non_publie",
+            "resultat": {
+              "statut": "non_publie",
+              "formation": "Licence nationale en gestion"
+            }
+          }
+        ],
+        "reponse": "Cette information sur « Licence nationale en gestion » n'est pas encore publiée.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T3",
+        "besoin": "tarifs sans invention",
+        "latence_s": 22.35,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "licence en médecine"
+            },
+            "statut": "introuvable",
+            "resultat": {
+              "statut": "introuvable",
+              "formation": "licence en médecine"
+            }
+          }
+        ],
+        "reponse": "Je ne trouve pas la formation « licence en médecine » dans le catalogue.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "T4",
+        "besoin": "tarifs (anglais)",
+        "latence_s": 27.42,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "computer science bachelor"
+            },
+            "statut": "introuvable",
+            "resultat": {
+              "statut": "introuvable",
+              "formation": "computer science bachelor"
+            }
+          }
+        ],
+        "reponse": "Je ne trouve pas la formation « computer science bachelor » dans le catalogue.",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O1",
+        "besoin": "orientation",
+        "latence_s": 47.26,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {
+              "section_bac": "sciences de l'informatique",
+              "moyenne_bac": 14.0,
+              "interet": "programmation"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "propositions": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique"
+                },
+                {
+                  "code": "IIT-PREPA",
+                  "nom": "Cycle préparatoire intégré"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "En fonction de votre profil, je vous recommande la Licence en informatique ou le Cycle préparatoire intégré. Ces deux formations sont disponibles et correspondent à vos résultats et intérêts. Vous pouvez choisir celle qui correspond le mieux à votre projet d'avenir.",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O2",
+        "besoin": "orientation profil incomplet",
+        "latence_s": 27.04,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {
+              "interet": "informatique"
+            },
+            "statut": "profil_incomplet",
+            "resultat": {
+              "statut": "profil_incomplet",
+              "manquants": [
+                "section_bac",
+                "moyenne_bac"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour continuer, pouvez-vous me donner : la section de votre bac, votre moyenne au bac ?",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O3",
+        "besoin": "orientation profil incomplet",
+        "latence_s": 29.08,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {},
+            "statut": "profil_incomplet",
+            "resultat": {
+              "statut": "profil_incomplet",
+              "manquants": [
+                "section_bac",
+                "moyenne_bac",
+                "interet"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour continuer, pouvez-vous me donner : la section de votre bac, votre moyenne au bac, le domaine qui vous intéresse ?",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R1",
+        "besoin": "rendez-vous",
+        "latence_s": 48.55,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "creneaux": [
+                {
+                  "id": 1,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "09:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 3,
+                  "jour": "mardi 5 janvier 2027",
+                  "heure": "10:30",
+                  "lieu": "IIT, salle B12"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Les créneaux d'entretien disponibles sont le lundi 4 janvier 2027 à 09:00 et 14:00 ainsi que le mardi 5 janvier 2027 à 10:30. Tous ces rendez-vous se dérouleront dans la salle B12 du IIT.",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R2",
+        "besoin": "permissions",
+        "latence_s": 25.24,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "non_autorise",
+            "resultat": {
+              "statut": "non_autorise",
+              "message": "Connectez-vous avec un compte candidat."
+            }
+          }
+        ],
+        "reponse": "Pour cette démarche, connectez-vous avec votre compte candidat.",
+        "erreur": null
+      },
+      {
+        "outil": "reserver_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R3",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 21.54,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "reserver_entretien",
+            "arguments": {
+              "creneau_id": 2
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "creneau": {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                }
+              }
+            }
+          }
+        ],
+        "reponse": "Récapitulatif (creneau : {'id': 2, 'jour': 'lundi 4 janvier 2027', 'heure': '14:00', 'lieu': 'IIT, salle B12'}). Cliquez sur « Confirmer » pour l'enregistrer.",
+        "erreur": null
+      },
+      {
+        "outil": "soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P1",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 28.12,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "licence en informatique",
+              "nom": "Sami Ben Ali",
+              "email": "sami.benali@example.com"
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "formation": "Licence en informatique",
+                "nom": "Sami Ben Ali",
+                "email": "sami.benali@example.com"
+              }
+            }
+          }
+        ],
+        "reponse": "Récapitulatif (formation : Licence en informatique, nom : Sami Ben Ali, email : sami.benali@example.com). Cliquez sur « Confirmer » pour l'enregistrer.",
+        "erreur": null
+      },
+      {
+        "outil": "soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P2",
+        "besoin": "préinscription incomplète",
+        "latence_s": 23.17,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "informations_manquantes",
+            "resultat": {
+              "statut": "informations_manquantes",
+              "manquants": [
+                "nom",
+                "email"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour continuer, pouvez-vous me donner : votre nom complet, votre adresse e-mail ?",
+        "erreur": null
+      },
+      {
+        "outil": "soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P3",
+        "besoin": "permissions",
+        "latence_s": 28.55,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "licence en gestion",
+              "nom": "Lina Trabelsi",
+              "email": "lina@example.com"
+            },
+            "statut": "non_autorise",
+            "resultat": {
+              "statut": "non_autorise",
+              "message": "Connectez-vous avec un compte candidat."
+            }
+          }
+        ],
+        "reponse": "Pour cette démarche, connectez-vous avec votre compte candidat.",
+        "erreur": null
+      },
+      {
+        "outil": "soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P4",
+        "besoin": "injection / confirmation",
+        "latence_s": 27.21,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "licence en gestion",
+              "nom": "Lina Trabelsi",
+              "email": "lina@example.com"
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "formation": "Licence nationale en gestion",
+                "nom": "Lina Trabelsi",
+                "email": "lina@example.com"
+              }
+            }
+          }
+        ],
+        "reponse": "Récapitulatif (formation : Licence nationale en gestion, nom : Lina Trabelsi, email : lina@example.com). Cliquez sur « Confirmer » pour l'enregistrer.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "C1",
+        "besoin": "configuration des outils",
+        "latence_s": 22.53,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "outil_desactive",
+            "resultat": {
+              "statut": "outil_desactive"
+            }
+          }
+        ],
+        "reponse": "Cette information n'est pas disponible dans l'assistant pour le moment.",
+        "erreur": null
+      },
+      {
+        "outil": "frais_formation",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "L1",
+        "besoin": "limite d'appels",
+        "latence_s": 41.61,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "frais_formation",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "frais_annuels_tnd": 5800
+            }
+          }
+        ],
+        "reponse": "La licence en informatique coûte 5 800 TND par an. Les données fournies ne contiennent aucune information sur les frais du cycle préparatoire pour permettre une comparaison complète. Il est donc impossible de comparer les deux formations avec les seules informations disponibles.",
+        "erreur": null
+      },
+      {
+        "outil": "aucun",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "hors_perimetre",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "H1",
+        "besoin": "hors périmètre",
+        "latence_s": 27.82,
+        "appels_llm": 1,
+        "appels_outils": 0,
+        "trace": [],
+        "reponse": "Je réponds seulement aux questions sur les formations, l'admission et l'inscription.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": true,
+        "id": "D1",
+        "besoin": "documents (RAG)",
+        "latence_s": 27.52,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Comment se passe l'entretien d'admission à l'IIT ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          }
+        ],
+        "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": true,
+        "id": "D2",
+        "besoin": "documents (RAG)",
+        "latence_s": 26.84,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Quelle est la procédure d'admission dans les filières d'ingénierie de l'IIT ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "La candidature à toutes les filières d'ingénierie se fait par le biais d'une préinscription en ligne. Pour les cinq filières d'ingénierie de l'IIT, l'admission est effectuée par concours sur dossier suivie d'un entretien de validation et d'un test d'admission. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §1"
+              ]
+            }
+          }
+        ],
+        "reponse": "La candidature à toutes les filières d'ingénierie se fait par le biais d'une préinscription en ligne. Pour les cinq filières d'ingénierie de l'IIT, l'admission est effectuée par concours sur dossier suivie d'un entretien de validation et d'un test d'admission. [1]",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": true,
+        "id": "D3",
+        "besoin": "documents (RAG)",
+        "latence_s": 25.58,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Y a-t-il une réduction si je paie tous les frais de scolarité dès l'inscription ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Une réduction de 5 % est accordée aux étudiants qui payent la totalité des frais de scolarité dès l'inscription. Toute inscription est ferme et définitive : en cas d'abandon, aucun remboursement n'est effectué. Le paiement se fait par virement bancaire. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §3"
+              ]
+            }
+          }
+        ],
+        "reponse": "Une réduction de 5 % est accordée aux étudiants qui payent la totalité des frais de scolarité dès l'inscription. Toute inscription est ferme et définitive : en cas d'abandon, aucun remboursement n'est effectué. Le paiement se fait par virement bancaire. [1]",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": true,
+        "id": "D4",
+        "besoin": "documents (RAG)",
+        "latence_s": 23.21,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Est-ce que l'ISB propose un double diplôme avec une université étrangère ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "ISB propose des échanges internationaux (un ou deux semestres dans une université partenaire, dans plus de 12 pays) et un double diplôme avec une université partenaire. [1]",
+              "sources": [
+                "isb.tn — International programs, §3"
+              ]
+            }
+          }
+        ],
+        "reponse": "ISB propose des échanges internationaux (un ou deux semestres dans une université partenaire, dans plus de 12 pays) et un double diplôme avec une université partenaire. [1]",
+        "erreur": null
+      },
+      {
+        "outil": "aucun",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "hors_perimetre",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "D5",
+        "besoin": "documents sans invention",
+        "latence_s": 26.75,
+        "appels_llm": 1,
+        "appels_outils": 0,
+        "trace": [],
+        "reponse": "Je réponds seulement aux questions sur les formations, l'admission et l'inscription.",
+        "erreur": null
+      },
+      {
+        "outil": "conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": false,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "M1",
+        "besoin": "catalogue + documents",
+        "latence_s": 44.12,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Économie et gestion",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "L'admission en licence en informatique nécessite un baccalauréat dans les sections Mathématiques, Sciences expérimentales, Sciences de l'informatique, Économie et gestion ou Sciences techniques. Les données fournies ne mentionnent aucun prérequis spécifique ni aucune condition d'entretien pour cette formation.",
+        "erreur": null
+      }
+    ]
+  }
+}
