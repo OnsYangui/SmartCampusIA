@@ -8,28 +8,45 @@ et le téléphone sont effacés, les conversations sont supprimées avec ce qui 
 compte est anonymisé (e-mail remplacé, mot de passe invalidé, compte désactivé : ses jetons sont
 refusés aussitôt). Le dossier et ses transitions restent, sans identité.
 
+Effacés avec l'identité : ville, date de naissance, texte libre du profil, justification des
+recommandations, synthèse du quiz, observations de rendez-vous ; les notifications en file ne
+partiront plus.
+
 Pas encore traités, en attente d'une décision (voir le document E3) : les dossiers ADMIS, REFUSE
-et INSCRIT (le retrait est refusé tant qu'il en existe un), les champs libres du profil, les
-recommandations et synthèses, les observations d'entretien, les pièces d'équivalence et leurs
-fichiers, la date de naissance, la ville et les données statistiques.
+et INSCRIT (le retrait est refusé tant qu'il en existe un), les réponses et rapports d'entretien,
+les pièces d'équivalence et leurs fichiers, et les champs statistiques (section et moyenne du bac,
+langue préférée, centres d'intérêt).
 """
 
 import secrets
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, ForbiddenError
 from app.core.passwords import verify_password
 from app.core.security import Principal
-from app.models import Application, AuditLog, Candidate, Consent, Conversation, User
+from app.models import (
+    Application,
+    Appointment,
+    AuditLog,
+    Candidate,
+    Consent,
+    Conversation,
+    Notification,
+    Profile,
+    Quiz,
+    Recommendation,
+    User,
+)
 from app.services import applications
 
 CONFIRMATION = "RETIRER"
 DECIDED_STATES = ("ADMIS", "REFUSE", "INSCRIT")  # décision institutionnelle ou juridique en attente
 REASON = "Retrait du consentement (RM-13)"  # texte fixe : aucune valeur personnelle dans le journal
+REDACTED_TEXT = "Contenu effacé (retrait du consentement)"  # colonnes de texte non nulles
 
 
 class AuthenticationFailed(Exception):
@@ -45,6 +62,38 @@ def _anonymise_user(user: User) -> None:
     user.email = f"anonymise-{uuid.uuid4().hex}@anonymise.invalid"
     user.password_hash = "!" + secrets.token_urlsafe(32)  # pas un condensat valide
     user.is_active = False
+
+
+def _erase_personal_text(
+    session: Session, candidate: Candidate, application_ids: list[uuid.UUID]
+) -> None:
+    """Efface le texte libre rattaché au candidat ; les chiffres, statuts et liens restent."""
+    candidate.city = candidate.birth_date = None
+    session.execute(
+        update(Profile)
+        .where(Profile.candidate_id == candidate.id)
+        .values(career_goals=None, constraints=None)
+    )
+    session.execute(
+        update(Recommendation)
+        .where(Recommendation.candidate_id == candidate.id)
+        .values(justification=REDACTED_TEXT)
+    )
+    session.execute(
+        update(Quiz).where(Quiz.application_id.in_(application_ids)).values(summary=None)
+    )
+    session.execute(
+        update(Appointment)
+        .where(Appointment.application_id.in_(application_ids))
+        .values(observations=None)
+    )
+    # Pas d'état « annulé » pour une notification (il faudrait une migration) : une notification
+    # encore en file passe à « failed » et ne sera donc jamais envoyée.
+    session.execute(
+        update(Notification)
+        .where(Notification.candidate_id == candidate.id, Notification.status == "queued")
+        .values(status="failed")
+    )
 
 
 def withdraw(session: Session, principal: Principal, password: str, confirmation: str) -> str:
@@ -91,6 +140,7 @@ def _withdraw(session: Session, principal: Principal, password: str, confirmatio
         consent.withdrawn_at = now
     session.flush()  # dated before the identity is erased: the identity trigger needs it
     candidate.first_name = candidate.last_name = candidate.phone = None
+    _erase_personal_text(session, candidate, [a.id for a in submitted])
     candidate.session_id_hash = secrets.token_hex(32)  # an old visitor cookie no longer matches
     session.flush()
     session.execute(delete(Conversation).where(Conversation.candidate_id == candidate.id))
