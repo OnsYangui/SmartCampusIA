@@ -42,6 +42,7 @@ from app.models import (
 )
 from app.services.catalog import offered
 from app.services.equivalence_extraction import course_key
+from app.services.equivalences import require_active_consent
 from app.services.indexing import Embedder
 
 ANALYZED = "analyzed"
@@ -295,6 +296,9 @@ def analyze(
         raise ConflictError(
             "Soumettez d'abord le dossier : la pré-analyse porte sur sa version finale"
         )
+    require_active_consent(
+        session, request.candidate_id, lock=False
+    )  # nothing to compute for nothing
     report = report_of(session, request)
     if report is not None and report.status != TO_REVIEW:
         raise ConflictError("Le responsable a déjà pris sa décision sur ce dossier")
@@ -305,6 +309,8 @@ def analyze(
         raise ConflictError("Le plan d'études de ce cycle n'est pas encore publié")
     all_subjects = list({s.id: s for _, subjects in groups for s in subjects}.values())
     scores = similarities(all_subjects, courses, embed)
+    # Share-locked until the commit: a withdrawal waits, then redacts what is written here.
+    require_active_consent(session, request.candidate_id, lock=True)
 
     analysis = EquivalenceAnalysis(
         request_id=request.id,

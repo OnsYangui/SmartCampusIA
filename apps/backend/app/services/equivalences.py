@@ -16,12 +16,14 @@ from typing import Any, BinaryIO
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import Settings
 from app.core.errors import ConflictError, IncompleteError
 from app.core.security import Principal
 from app.models import (
     Candidate,
+    Consent,
     EquivalenceCourse,
     EquivalenceFile,
     EquivalenceReport,
@@ -94,6 +96,32 @@ def _check_program(session: Session, values: dict[str, Any]) -> None:
         )
 
 
+CONSENT_WITHDRAWN = (
+    "Le consentement du candidat est retiré : ce dossier d'équivalence ne peut plus être modifié"
+)
+
+
+def require_active_consent(session: Session, candidate_id: uuid.UUID, *, lock: bool) -> None:
+    """E3-B4a — Refuses (409) any write on the equivalence data of a candidate who withdrew.
+
+    With `lock`, the candidate row is share-locked until the end of the transaction: the
+    withdrawal locks it for update first thing, so it either has committed before this check
+    (which then refuses) or waits for the caller's commit and redacts what was written.
+    """
+    if lock:
+        session.execute(
+            select(Candidate.id).where(Candidate.id == candidate_id).with_for_update(read=True)
+        )
+    withdrawn = session.scalar(
+        select(Consent.id)
+        .where(Consent.candidate_id == candidate_id, Consent.withdrawn_at.is_not(None))
+        .limit(1)
+    )
+    if withdrawn is not None:
+        session.rollback()  # releases the lock
+        raise ConflictError(CONSENT_WITHDRAWN)
+
+
 def _editable(request: EquivalenceRequest) -> None:
     if request.status != DRAFT:
         raise ConflictError("Le dossier est déjà soumis : il ne peut plus être modifié")
@@ -120,6 +148,7 @@ def update_request(
     session: Session, request: EquivalenceRequest, values: dict[str, Any]
 ) -> EquivalenceRequest:
     _editable(request)
+    require_active_consent(session, request.candidate_id, lock=True)
     _check_program(session, values)
     for name, value in values.items():
         setattr(request, name, value)
@@ -196,6 +225,7 @@ def _report_state(session: Session, request: EquivalenceRequest) -> dict[str, An
 
 def submit(session: Session, request: EquivalenceRequest) -> EquivalenceRequest:
     _editable(request)
+    require_active_consent(session, request.candidate_id, lock=True)
     missing = missing_fields(session, request)
     if missing:
         raise IncompleteError("Le dossier est incomplet", missing)
@@ -236,6 +266,7 @@ def add_file(
 ) -> EquivalenceFile:
     """Stores the PDF (checked like SA-42) in the candidate's private folder."""
     _editable(request)
+    require_active_consent(session, request.candidate_id, lock=True)
     count = session.scalar(select(func.count()).where(EquivalenceFile.request_id == request.id))
     if count >= settings.equivalence_max_files:
         raise ConflictError(
@@ -314,21 +345,49 @@ def _merge(
 async def run_extraction(
     session: Session, settings: Settings, request: EquivalenceRequest, item: EquivalenceFile
 ) -> EquivalenceFile:
-    """Reads the file and records its subjects; a failure is kept on the file, never raised."""
+    """Reads the file and records its subjects; a failure is kept on the file, never raised.
+
+    The database steps run in a worker thread, one at a time (the lock wait of the consent
+    check must not freeze the event loop, as for the interview reports): the model is awaited
+    between them, with no lock held.
+    """
+    try:
+        await run_in_threadpool(_start_extraction, session, request, item)
+        try:
+            pages, found, unread = await extract_courses(settings, _path(settings, item), item.kind)
+        except ExtractionError as error:
+            result: tuple[Any, ...] = ("failed", str(error))
+        except (LLMTimeoutError, LLMUnavailableError, LLMResponseError, Busy) as error:
+            logger.warning("Extraction of equivalence file %s failed: %r", item.id, error)
+            result = ("failed", MODEL_FAILED)
+        else:
+            result = ("succeeded", pages, found, unread)
+        return await run_in_threadpool(_store_extraction, session, request, item, result)
+    except BaseException:
+        session.rollback()  # no transaction, so no lock, is left behind
+        raise
+
+
+def _start_extraction(session: Session, request: EquivalenceRequest, item: EquivalenceFile) -> None:
     _editable(request)
+    require_active_consent(session, request.candidate_id, lock=False)  # no model call for nothing
     # Allowed even when "running": the way out if the server stopped during an extraction.
     item.extraction_status = "running"
     item.extraction_error = None
     session.commit()
 
-    try:
-        pages, found, unread = await extract_courses(settings, _path(settings, item), item.kind)
-    except ExtractionError as error:
-        item.extraction_status, item.extraction_error = "failed", str(error)
-    except (LLMTimeoutError, LLMUnavailableError, LLMResponseError, Busy) as error:
-        logger.warning("Extraction of equivalence file %s failed: %r", item.id, error)
-        item.extraction_status, item.extraction_error = "failed", MODEL_FAILED
+
+def _store_extraction(
+    session: Session,
+    request: EquivalenceRequest,
+    item: EquivalenceFile,
+    result: tuple[Any, ...],
+) -> EquivalenceFile:
+    require_active_consent(session, request.candidate_id, lock=True)
+    if result[0] == "failed":
+        item.extraction_status, item.extraction_error = "failed", result[1]
     else:
+        _, pages, found, unread = result
         _merge(session, request, item, found)
         item.page_count = pages
         item.extraction_status = "succeeded"
@@ -383,6 +442,7 @@ def add_course(
     session: Session, request: EquivalenceRequest, values: dict[str, Any]
 ) -> EquivalenceCourse:
     _editable(request)
+    require_active_consent(session, request.candidate_id, lock=True)
     _check_grade(values.get("grade"), values.get("grade_scale"))
     course = EquivalenceCourse(
         request_id=request.id,
@@ -400,6 +460,7 @@ def update_course(
 ) -> EquivalenceCourse:
     """The candidate's correction; the values found by the extraction stay in extracted_values."""
     _editable(request)
+    require_active_consent(session, request.candidate_id, lock=True)
     merged = {name: values.get(name, getattr(course, name)) for name in ("grade", "grade_scale")}
     _check_grade(merged["grade"], merged["grade_scale"])
     for name, value in values.items():

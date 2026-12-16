@@ -27,7 +27,7 @@ from app.models import (
     User,
 )
 from app.services import equivalence_comparison as comparison
-from app.services.equivalences import courses_of
+from app.services.equivalences import courses_of, require_active_consent
 
 TO_REVIEW, VALIDATED, REFUSED = "to_review", "validated", "refused"
 
@@ -186,6 +186,8 @@ def decide(
     comment: str | None,
 ) -> EquivalenceReport:
     """Validates or refuses the report: final, a refusal says why."""
+    request = session.get_one(EquivalenceRequest, report.request_id)
+    require_active_consent(session, request.candidate_id, lock=True)  # E3-B4a
     if report.status != TO_REVIEW:
         raise ConflictError("La décision a déjà été prise sur ce dossier : elle est définitive")
     if status == REFUSED and not comment:

@@ -231,7 +231,9 @@ def test_les_reponses_verbatim_de_l_entretien_sont_redigees(
 
 
 def test_les_equivalences_restent_en_attente_de_decision(conn, session, catalog, campaign) -> None:
-    """Aucune règle décidée : demandes et pièces ne sont ni effacées ni modifiées."""
+    """Aucune règle décidée : demandes et pièces ne sont ni effacées ni modifiées.
+
+    Seul le nom d'origine du fichier l'est (E3-B4a, test_equivalence_consent)."""
     me = member(conn, catalog, campaign)
     ids = residuals(conn, catalog, me)
 
@@ -243,7 +245,13 @@ def test_les_equivalences_restent_en_attente_de_decision(conn, session, catalog,
 
     avant = lire()
     run(session, me)
-    assert lire() == avant
+    apres = lire()
+    assert apres[0] == avant[0]
+    nom = "original_name"
+    assert apres[1]._mapping[nom] == REDACTED
+    assert {k: v for k, v in apres[1]._mapping.items() if k not in (nom, "updated_at")} == {
+        k: v for k, v in avant[1]._mapping.items() if k not in (nom, "updated_at")
+    }
 
 
 def test_aucune_reponse_d_entretien_sans_session_ne_bloque(

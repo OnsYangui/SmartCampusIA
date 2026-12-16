@@ -14,8 +14,9 @@ les notifications en file ne partiront plus.
 
 Pas encore traités, en attente d'une décision (voir le document E3) : les dossiers ADMIS, REFUSE
 et INSCRIT (le retrait est refusé tant qu'il en existe un), le texte rédigé par l'agent dans les
-rapports d'entretien, les pièces d'équivalence et leurs fichiers, et les champs statistiques
-(section et moyenne du bac, langue préférée, centres d'intérêt).
+rapports d'entretien, les pièces d'équivalence et leurs fichiers (seul le nom d'origine des
+fichiers est effacé ; les écritures sur ces dossiers sont refusées ensuite), et les champs
+statistiques (section et moyenne du bac, langue préférée, centres d'intérêt).
 """
 
 import secrets
@@ -35,6 +36,8 @@ from app.models import (
     Candidate,
     Consent,
     Conversation,
+    EquivalenceFile,
+    EquivalenceRequest,
     InterviewAnswer,
     InterviewSession,
     Notification,
@@ -122,6 +125,17 @@ def _erase_personal_text(
         .values(observations=None)
     )
     _erase_interview_answers(session, application_ids)
+    # Le nom d'origine d'un fichier d'équivalence porte souvent le nom du candidat (RM-13) ; le
+    # fichier, son empreinte, ses statistiques et tout le reste du dossier restent (décision E3).
+    session.execute(
+        update(EquivalenceFile)
+        .where(
+            EquivalenceFile.request_id.in_(
+                select(EquivalenceRequest.id).where(EquivalenceRequest.candidate_id == candidate.id)
+            )
+        )
+        .values(original_name=REDACTED_TEXT)
+    )
     # Pas d'état « annulé » pour une notification (il faudrait une migration) : une notification
     # encore en file passe à « failed » et ne sera donc jamais envoyée.
     session.execute(
