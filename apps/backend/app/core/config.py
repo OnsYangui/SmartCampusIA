@@ -81,6 +81,14 @@ class Settings(BaseSettings):
     # une matière officielle : entièrement au-dessus du seuil fort, à moitié entre les deux.
     equivalence_strong_similarity: float = Field(default=0.80, gt=0, le=1)
     equivalence_partial_similarity: float = Field(default=0.65, gt=0, le=1)
+    # SA-62 : le chat passe par le Router (outils du catalogue + documents) ; false = RAG seul.
+    agent_enabled: bool = True
+    # SA-63 : garde-fous de l'agent du chat (vérifiés par le Backend avant chaque outil).
+    agent_max_tools_per_question: int = Field(default=2, ge=1)  # outils par question
+    agent_max_tool_calls_per_minute: int = Field(default=8, ge=1)  # par conversation
+    agent_max_identical_calls: int = Field(default=3, ge=1)  # même outil, mêmes arguments
+    agent_identical_window_minutes: int = Field(default=10, ge=1)
+    agent_confirmation_minutes: int = Field(default=5, ge=1)  # validité d'une confirmation
 
     # Authentication (SA-28, SA-5): short-lived JWT in an HttpOnly cookie plus a refresh token.
     # Mandatory outside development; in development a random per-process secret is used when

@@ -1,5 +1,6 @@
-"""SQLAlchemy models of SA-12 to SA-14, SA-20, SA-21, SA-70 to SA-72, SA-78 to SA-80."""
+"""SQLAlchemy models of SA-12 to SA-14, SA-20, SA-21, SA-62 to SA-80 (agent, interviews)."""
 
+from app.models.agent import AgentConfirmation, AgentSetting, AgentToolCall
 from app.models.base import Base
 from app.models.catalog import (
     AdmissionCampaign,
@@ -48,6 +49,9 @@ from app.models.people import (
 from app.models.traces import ChatTrace
 
 __all__ = [
+    "AgentConfirmation",
+    "AgentSetting",
+    "AgentToolCall",
     "ChatTrace",
     "AdmissionCampaign",
     "Application",

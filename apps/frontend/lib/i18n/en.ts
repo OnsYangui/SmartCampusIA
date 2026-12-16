@@ -454,6 +454,46 @@ export const en: Messages = {
     verifying: "Checking the sources",
     noSource: "No official source",
     clarification: "Clarification needed",
+    tools: {
+      label: "Answer taken from",
+      rechercher_formations: "Published catalogue",
+      conditions_admission: "Published catalogue",
+      frais_formation: "Published catalogue",
+      rechercher_documents: "Official documents",
+      orienter_candidat: "Orientation",
+      preinscrire: "Pre-registration",
+    },
+    confirmation: {
+      title: "Check before confirming",
+      confirmed: "Confirmed",
+      cancelled: "Cancelled: nothing was saved",
+      expired: "Expired: ask the assistant again",
+      remaining: (minutes: number, seconds: string) =>
+        `Expires in ${minutes} min ${seconds} s`,
+      action: "Action",
+      actions: {
+        enregistrer: "Save the chosen programme",
+        remplacer: "Replace the programme of your pre-registration",
+      } as Record<string, string>,
+      formation: "Programme",
+      code: "Code",
+      institution: "Institution",
+      notice:
+        "Nothing is saved before your click. You can complete the rest of your file in your candidate area.",
+      confirm: "Confirm",
+      cancel: "Cancel",
+      pending: "One moment…",
+      savedNote: "Saved in your pre-registration draft.",
+      cancelledNote: "You can ask again at any time.",
+      expiredNote:
+        "The time limit has passed: the request is no longer valid. Nothing was saved.",
+      saved: (formation: string) =>
+        `Saved: “${formation}” is in your pre-registration. Complete the remaining information from your candidate area.`,
+      cancelledReply: "All right, I saved nothing.",
+      forbidden: "Sign in with your candidate account to confirm.",
+      failed:
+        "The confirmation did not go through. Please try again in a moment.",
+    },
     retry: "Try again",
     profileReply: {
       title: "Answer in one click",

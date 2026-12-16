@@ -466,6 +466,45 @@ export const fr = {
     verifying: "Vérification des sources en cours",
     noSource: "Aucune source officielle",
     clarification: "Précision demandée",
+    tools: {
+      label: "Réponse tirée de",
+      rechercher_formations: "Catalogue publié",
+      conditions_admission: "Catalogue publié",
+      frais_formation: "Catalogue publié",
+      rechercher_documents: "Documents officiels",
+      orienter_candidat: "Orientation",
+      preinscrire: "Préinscription",
+    },
+    confirmation: {
+      title: "Vérifiez avant de confirmer",
+      confirmed: "Confirmé",
+      cancelled: "Annulé : rien n'a été enregistré",
+      expired: "Expiré : redemandez à l'assistant",
+      remaining: (minutes: number, seconds: string) =>
+        `Expire dans ${minutes} min ${seconds} s`,
+      action: "Action",
+      actions: {
+        enregistrer: "Enregistrer la formation choisie",
+        remplacer: "Remplacer la formation de votre préinscription",
+      } as Record<string, string>,
+      formation: "Formation",
+      code: "Code",
+      institution: "Établissement",
+      notice:
+        "Rien n'est enregistré avant votre clic. Vous pourrez compléter le reste du dossier dans votre espace candidat.",
+      confirm: "Confirmer",
+      cancel: "Annuler",
+      pending: "Un instant…",
+      savedNote: "Enregistré dans votre brouillon de préinscription.",
+      cancelledNote: "Vous pouvez redemander à tout moment.",
+      expiredNote:
+        "Le délai est passé : la demande n'est plus valable. Rien n'a été enregistré.",
+      saved: (formation: string) =>
+        `C'est enregistré : « ${formation} » est dans votre préinscription. Complétez les informations restantes depuis votre espace candidat.`,
+      cancelledReply: "D'accord, je n'ai rien enregistré.",
+      forbidden: "Connectez-vous avec votre compte candidat pour confirmer.",
+      failed: "La confirmation n'a pas abouti. Réessayez dans un instant.",
+    },
     retry: "Réessayer",
     profileReply: {
       title: "Répondez en un clic",

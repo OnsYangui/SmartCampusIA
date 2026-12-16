@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    agent,
     applications,
     appointments,
     auth,
@@ -37,6 +38,8 @@ api_v1_router.include_router(equivalence_reports.router)
 api_v1_router.include_router(follow_up.router)
 api_v1_router.include_router(chat.router)
 api_v1_router.include_router(chat.stream_router)
+api_v1_router.include_router(agent.router)
+api_v1_router.include_router(agent.confirmations_router)
 api_v1_router.include_router(documents.router)
 api_v1_router.include_router(sources.router)
 api_v1_router.include_router(stats.router)

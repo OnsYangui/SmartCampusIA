@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.agent import routeur
 from app.api.rate_limit import limit_chat
 from app.api.routes.sources import document_link
 from app.api.visitor import ChatOwnerDep
@@ -35,7 +36,7 @@ from app.schemas.chat import (
     MessageIn,
     SourcePassage,
 )
-from app.services.answering import GroundedAnswer, answer, language_of
+from app.services.answering import Emit, GroundedAnswer, answer, language_of
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
 from app.services.indexing import Embedder
 from app.services.llm_gate import Busy
@@ -62,7 +63,9 @@ def get_query_embedder() -> Embedder:
 QueryEmbedderDep = Annotated[Embedder, Depends(get_query_embedder)]
 
 
-def _response(result: GroundedAnswer, settings: Settings) -> ChatResponse:
+def _response(
+    result: GroundedAnswer, settings: Settings, tour: routeur.Tour | None = None
+) -> ChatResponse:
     citations = [
         Citation(
             **vars(c),
@@ -77,7 +80,7 @@ def _response(result: GroundedAnswer, settings: Settings) -> ChatResponse:
         ChatSource(
             number=c.number,
             label=c.document_title
-            + (f", v{c.document_version}" if c.document_version else "")
+            + (f", v{c.document_version}" if c.document_id and c.document_version else "")
             + (f", p. {c.page_number}" if c.page_number else ""),
             href=c.source_url or c.document_url,
         )
@@ -101,6 +104,8 @@ def _response(result: GroundedAnswer, settings: Settings) -> ChatResponse:
         sources=sources,
         citations=citations,
         passages=passages,
+        tools=tour.outils if tour else [],
+        confirmation=tour.confirmation if tour else None,
     )
 
 
@@ -165,11 +170,10 @@ def _open(
 
 def _institution(db: Session, question: str, result: GroundedAnswer | None) -> uuid.UUID | None:
     """Institution of the cited documents, else the one named in the question; None if unsure."""
-    if result and result.citations:
+    documents = [c.document_id for c in result.citations if c.document_id] if result else []
+    if documents:  # a catalogue record (SA-65) has no document
         found = db.scalars(
-            select(Document.institution_id)
-            .where(Document.id.in_([c.document_id for c in result.citations]))
-            .distinct()
+            select(Document.institution_id).where(Document.id.in_(documents)).distinct()
         ).all()
     else:
         words = set(re.findall(r"\w+", question.upper()))
@@ -195,9 +199,10 @@ def _record(
     settings: Settings,
     visitor: Candidate,
     conversation: Conversation,
-    result: GroundedAnswer,
+    tour: routeur.Tour,
     question: str,
 ) -> ChatResponse:
+    result = tour.reponse
     message = add_message(db, conversation, visitor, "assistant", result.message, settings)
     # Traceability: which official fragments this answer relied on (message_citations, SA-13).
     db.add_all(
@@ -219,7 +224,26 @@ def _record(
         )
     )
     db.commit()
-    return _response(result, settings)
+    return _response(result, settings, tour)
+
+
+async def _reply(
+    db: Session,
+    settings: Settings,
+    embed: Embedder,
+    visitor: Candidate,
+    conversation: Conversation,
+    question: str,
+    history: list[ChatTurn],
+    summary: str | None,
+    emit: Emit | None = None,
+) -> routeur.Tour:
+    """The agent's turn (SA-62), or the documents alone when AGENT_ENABLED is false."""
+    if settings.agent_enabled:
+        return await routeur.repondre(
+            db, settings, embed, visitor, conversation.id, question, history, summary, emit
+        )
+    return routeur.Tour(await answer(db, settings, embed, question, history, summary, emit), [])
 
 
 @router.post("", dependencies=[Depends(limit_chat)])
@@ -230,23 +254,27 @@ async def chat(
     visitor: ChatOwnerDep,
     embed: QueryEmbedderDep,
 ) -> ChatResponse:
-    """Answers from the official documents, citing them (SA-55).
+    """Answers from the published catalogue and the official documents, citing them.
 
-    `status` is `answered` when the answer cites at least one official passage. 503 / 504 when
-    the language model is unavailable, overloaded or too slow.
+    The agent (SA-62) picks the tools; `tools` lists them and `confirmation` holds a write that
+    waits for the candidate's click (SA-63). `status` is `answered` when the answer cites at
+    least one official source. 503 / 504 when the language model is unavailable, overloaded or
+    too slow.
     """
     # Database work leaves the event loop free for the other requests (T14).
     conversation, history, summary = await run_in_threadpool(
         _open, db, settings, visitor, request.conversation_id, request.message
     )
     try:
-        result = await answer(db, settings, embed, request.message, history, summary)
+        tour = await _reply(
+            db, settings, embed, visitor, conversation, request.message, history, summary
+        )
     except tuple(FAILURES) as exc:
         code, detail, error, headers = FAILURES[type(exc)]
         await run_in_threadpool(_failed, db, settings, request.message, error)
         raise HTTPException(code, detail, headers=headers) from exc
     return await run_in_threadpool(
-        _record, db, settings, visitor, conversation, result, request.message
+        _record, db, settings, visitor, conversation, tour, request.message
     )
 
 
@@ -280,21 +308,23 @@ async def stream_message(
             await queue.put((name, data))
 
         task = asyncio.create_task(
-            answer(db, settings, embed, payload.message, history, summary, emit)
+            _reply(
+                db, settings, embed, visitor, conversation, payload.message, history, summary, emit
+            )
         )
         task.add_done_callback(lambda _: queue.put_nowait(None))
         try:
             while (item := await queue.get()) is not None:
                 yield _event(*item)
             try:
-                result = task.result()
+                tour = task.result()
             except tuple(FAILURES) as exc:
                 code, detail, error, _ = FAILURES[type(exc)]
                 await run_in_threadpool(_failed, db, settings, payload.message, error)
                 yield _event("error", {"status": code, "message": detail})
                 return
             response = await run_in_threadpool(
-                _record, db, settings, visitor, conversation, result, payload.message
+                _record, db, settings, visitor, conversation, tour, payload.message
             )
             yield _event("final", response.model_dump(mode="json"))
         finally:

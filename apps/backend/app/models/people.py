@@ -129,6 +129,8 @@ class Conversation(Timestamped, Base):
     candidate_id: Mapped[uuid.UUID] = mapped_column(fk("candidates.id"), index=True)
     summary: Mapped[str | None] = mapped_column(Text)
     last_message_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # SA-66 : diplôme, niveau, domaine et objectifs donnés au fil du chat pour l'orientation.
+    orientation_profile: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
 
 class Message(Timestamped, Base):
