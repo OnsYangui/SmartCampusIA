@@ -28,6 +28,7 @@ from app.core.security import ADMIN, Principal
 from app.models import (
     Application,
     Candidate,
+    Consent,
     EvaluationCriterion,
     InterviewAnswer,
     InterviewQuestion,
@@ -406,6 +407,34 @@ def list_interviews(
 
 
 # Generation
+CONSENT_WITHDRAWN = "Le consentement du candidat est retiré : le rapport ne peut plus être généré"
+
+
+def _require_active_consent(session: Session, interview: InterviewSession, *, lock: bool) -> None:
+    """E3-B3.1 — Refuses (409) once the consent of the application is withdrawn: the answers are
+    then redacted, and a new evaluation would overwrite the report with their placeholders.
+
+    With `lock`, the candidate row is share-locked until the end of the transaction: the
+    withdrawal locks it for update first thing, so it either has committed before this check
+    (which then sees it) or waits until the report is saved, and redacts that report in turn.
+    """
+    candidate_id, consent_id = session.execute(
+        select(Application.candidate_id, Application.consent_id).where(
+            Application.id == interview.application_id
+        )
+    ).one()
+    if lock:
+        session.execute(
+            select(Candidate.id).where(Candidate.id == candidate_id).with_for_update(read=True)
+        )
+    active = session.scalar(
+        select(Consent.id).where(Consent.id == consent_id, Consent.withdrawn_at.is_(None))
+    )
+    if active is None:
+        session.rollback()  # releases the lock
+        raise ConflictError(CONSENT_WITHDRAWN)
+
+
 async def generate_report(
     session: Session,
     settings: Settings,
@@ -425,8 +454,12 @@ async def generate_report(
     if interview.status != "completed":
         raise ConflictError("Le rapport n'est généré qu'une fois l'entretien terminé")
 
+    _require_active_consent(session, interview, lock=False)  # no model call for nothing
     items = items_of(session, interview)
     evaluations = [await evaluate(settings, item) for item in items]
+    # The model took a while: the consent may have been withdrawn meanwhile. Checked under lock,
+    # which is kept until the commit below.
+    _require_active_consent(session, interview, lock=True)
     values = synthesize(evaluations) | {
         "evaluations": evaluations,
         "model": settings.ollama_model,
