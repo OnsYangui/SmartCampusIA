@@ -13,7 +13,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
-from app.agent import configuration, securite
+from app.agent import configuration, demarches_textes, securite
 from app.agent.outils import OUTILS, SOURCES
 from app.api.security import CatalogManagerDep, SettingsDep, require_catalog_manager
 from app.api.visitor import ChatOwnerDep
@@ -78,15 +78,9 @@ confirmations_router = APIRouter(prefix="/sessions", tags=["chat"])
 
 
 def _message(attente) -> str:
-    if attente.status == "annulee":
-        return "D'accord, je n'ai rien enregistré."
-    resultat = attente.result or {}
-    if resultat.get("statut") != "ok":
-        return "Cette formation n'est plus proposée : rien n'a été enregistré."
-    texte = f"C'est enregistré : « {resultat['formation']} » est dans votre préinscription."
-    if resultat.get("manquants"):
-        texte += " Complétez les informations restantes depuis votre espace candidat."
-    return texte
+    """Le message du chat après la décision, dans la langue de la demande (SA-76)."""
+    langue = (attente.arguments or {}).get("langue") or "fr"
+    return demarches_textes.decision(attente.tool, attente.status, attente.result, langue)
 
 
 @confirmations_router.post("/{session_id}/confirmations/{confirmation_id}")

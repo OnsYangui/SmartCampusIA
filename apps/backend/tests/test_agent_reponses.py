@@ -62,23 +62,20 @@ def test_un_refus_de_securite_est_explique_sans_detail_technique() -> None:
         assert attendu in partie.texte and partie.statut == "no_evidence"
 
 
-def test_la_confirmation_donne_le_recapitulatif_et_le_delai() -> None:
+def test_la_confirmation_donne_le_delai_et_l_accord_rgpd() -> None:
     confirmation = {
         "id": "c1",
         "outil": "preinscrire",
         "recapitulatif": {
-            "action": "remplacer",
-            "formation": "Licence en informatique",
-            "code": "IIT-LIC-INFO",
-            "etablissement": "IIT",
+            "action": "soumettre",
+            "lignes": [{"champ": "program_id", "valeur": "Licence en informatique (IIT)"}],
         },
         "expire_le": "2026-12-16T10:00:00+00:00",
     }
     resultat = {"statut": "confirmation_requise", "confirmation": confirmation}
     partie = rediger("preinscrire", resultat, "fr", 5)
-    assert partie.confirmation == confirmation
-    assert partie.texte.startswith("Votre préinscription contient déjà une formation")
-    assert "« Licence en informatique » (IIT)" in partie.texte and "5 minutes" in partie.texte
+    assert partie.confirmation == confirmation and partie.statut == "clarification"
+    assert "5 minutes" in partie.texte and "traitement de vos données" in partie.texte
 
 
 def test_la_langue_de_la_question_est_respectee() -> None:

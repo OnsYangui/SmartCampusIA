@@ -63,11 +63,23 @@ OUTILS: dict[str, Outil] = {
         Outil(
             "preinscrire",
             "Préinscription à une formation",
-            "Enregistre la formation choisie dans la préinscription du candidat connecté "
-            "(argument formation). « Inscris-moi », « je veux me préinscrire en ... ».",
+            "Mène la préinscription du candidat connecté : recueille ses informations une à "
+            "une, puis lui fait confirmer le récapitulatif (argument formation si elle est "
+            "citée). « Inscris-moi », « je veux me préinscrire en ... ».",
             None,
             frozenset({CANDIDAT}),
-            ("formation",),
+            ("formation", "reponse", "langue"),
+            ecriture=True,
+        ),
+        Outil(
+            "reserver_entretien",
+            "Rendez-vous d'entretien",
+            "Propose les créneaux d'entretien libres au candidat connecté et réserve celui "
+            "qu'il choisit après confirmation (argument creneau s'il en cite un). « Je veux "
+            "un rendez-vous », « quels créneaux sont disponibles ? ».",
+            None,
+            frozenset({CANDIDAT}),
+            ("creneau", "reponse", "langue"),
             ecriture=True,
         ),
         Outil(

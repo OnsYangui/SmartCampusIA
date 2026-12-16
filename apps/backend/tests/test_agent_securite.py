@@ -35,6 +35,22 @@ def _candidat(conn: Connection, compte: bool) -> tuple[uuid.UUID, uuid.UUID]:
         )
     jeton = hashlib.sha256(uuid.uuid4().bytes).hexdigest()
     candidat = insert(conn, "candidates", user_id=user, session_id_hash=jeton)
+    if compte:  # SA-76 : le formulaire est déjà rempli, seule la formation reste à choisir
+        conn.execute(
+            text(
+                "UPDATE candidates SET first_name = 'Ines', last_name = 'Ben Salah', "
+                "phone = '22 333 444', birth_date = '2007-05-14', city = 'Sousse' WHERE id = :id"
+            ),
+            {"id": candidat},
+        )
+        insert(
+            conn,
+            "profiles",
+            candidate_id=candidat,
+            bac_section="Mathématiques",
+            bac_average=14.5,
+            bac_year=2026,
+        )
     conversation = insert(conn, "conversations", candidate_id=candidat)
     return candidat, conversation
 
@@ -178,12 +194,13 @@ def test_une_panne_d_outil_est_tracee_sans_casser_le_chat(session, visiteur, mon
 def test_une_preinscription_demandee_n_ecrit_rien_avant_confirmation(session, candidat) -> None:
     resultat = _executer(session, candidat, "preinscrire", {"formation": "licence info"})
     assert resultat["statut"] == "confirmation_requise"
-    assert resultat["confirmation"]["recapitulatif"] == {
-        "action": "enregistrer",
-        "formation": "Licence en informatique",
-        "code": "IIT-LIC-INFO",
-        "etablissement": "IIT",
+    recapitulatif = resultat["confirmation"]["recapitulatif"]
+    assert recapitulatif["action"] == "soumettre"
+    assert recapitulatif["lignes"][0] == {
+        "champ": "program_id",
+        "valeur": "Licence en informatique (IIT)",
     }
+    assert {"champ": "city", "valeur": "Sousse"} in recapitulatif["lignes"]
     assert _applications(session, candidat) == []  # rien d'écrit
     (attente,) = _attentes(session, candidat)
     assert attente.status == "en_attente"
@@ -244,7 +261,8 @@ def test_confirmer_enregistre_la_preinscription_une_seule_fois(
     assert "Licence en informatique" in corps["message"]
     (application,) = _applications(session, candidat)
     assert (application.status, application.program_id) == ("BROUILLON", catalog["info"])
-    assert "program_id" not in corps["result"]["manquants"]
+    # Sans campagne ouverte, la préinscription reste un brouillon complet (SA-74).
+    assert corps["result"]["statut"] == "brouillon"
     dernier = conn.execute(
         text(
             "SELECT sender, content FROM messages WHERE conversation_id = :id "
@@ -261,8 +279,6 @@ def test_confirmer_enregistre_la_preinscription_une_seule_fois(
 def test_confirmer_remplace_la_formation_du_brouillon(client, session, candidat, catalog) -> None:
     client.post(_url(candidat, _proposer(session, candidat)), json={"accepted": True})
     confirmation = _proposer(session, candidat, "prépa")
-    (attente,) = [a for a in _attentes(session, candidat) if a.status == "en_attente"]
-    assert attente.summary["action"] == "remplacer"
     client.post(_url(candidat, confirmation), json={"accepted": True})
     (application,) = _applications(session, candidat)
     assert application.program_id == catalog["prepa"]

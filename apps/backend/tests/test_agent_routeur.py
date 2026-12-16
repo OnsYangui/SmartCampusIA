@@ -66,6 +66,22 @@ def _candidat(conn: Connection, session: Session, compte: bool) -> tuple[Candida
         )
     jeton = hashlib.sha256(uuid.uuid4().bytes).hexdigest()
     candidat = insert(conn, "candidates", user_id=user, session_id_hash=jeton)
+    if compte:  # SA-76 : le formulaire est déjà rempli, seule la formation reste à choisir
+        conn.execute(
+            text(
+                "UPDATE candidates SET first_name = 'Ines', last_name = 'Ben Salah', "
+                "phone = '22 333 444', birth_date = '2007-05-14', city = 'Sousse' WHERE id = :id"
+            ),
+            {"id": candidat},
+        )
+        insert(
+            conn,
+            "profiles",
+            candidate_id=candidat,
+            bac_section="Mathématiques",
+            bac_average=14.5,
+            bac_year=2026,
+        )
     conversation = insert(conn, "conversations", candidate_id=candidat)
     return session.get_one(Candidate, candidat), conversation
 
@@ -287,7 +303,9 @@ def test_une_preinscription_demande_confirmation_sans_rien_ecrire(
     assert tour.outils == ["preinscrire"]
     assert tour.reponse.status == "clarification"
     assert tour.confirmation and tour.confirmation["outil"] == "preinscrire"
-    assert tour.confirmation["recapitulatif"]["formation"] == "Licence en informatique"
+    assert tour.confirmation["recapitulatif"]["lignes"][0]["valeur"] == (
+        "Licence en informatique (IIT)"
+    )
     assert "Confirmer" in tour.reponse.message
     compte = select(func.count()).select_from(Application)
     assert session.scalar(compte.where(Application.candidate_id == connecte[0].id)) == 0
@@ -298,7 +316,9 @@ def test_une_formation_oubliee_par_le_modele_est_lue_dans_la_phrase(
 ) -> None:
     Faux(monkeypatch, route("preinscrire"))
     tour = _repondre(session, connecte, "Inscris-moi en licence info")
-    assert tour.confirmation["recapitulatif"]["formation"] == "Licence en informatique"
+    assert tour.confirmation["recapitulatif"]["lignes"][0]["valeur"] == (
+        "Licence en informatique (IIT)"
+    )
 
 
 def test_sans_formation_nette_l_assistant_la_demande(session, connecte, monkeypatch) -> None:
@@ -402,7 +422,9 @@ def test_le_flux_sse_envoie_la_confirmation(agent, session, conn, monkeypatch) -
     final = reponse.text.split("event: final\ndata: ")[1].split("\n\n")[0]
     corps = json.loads(final)
     assert corps["tools"] == ["preinscrire"]
-    assert corps["confirmation"]["recapitulatif"]["formation"] == "Licence en informatique"
+    assert corps["confirmation"]["recapitulatif"]["lignes"][0]["valeur"] == (
+        "Licence en informatique (IIT)"
+    )
 
 
 # 5. L'appel au modèle : un seul appel, sortie JSON imposée

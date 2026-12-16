@@ -9,6 +9,7 @@ prérequis restent tels qu'ils sont publiés.
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.agent import demarches_textes as demarches
 from app.agent.orientation import question
 
 TEXTES: dict[str, dict[str, str]] = {
@@ -30,9 +31,6 @@ TEXTES: dict[str, dict[str, str]] = {
         "a_verifier": "À vérifier : {valeur}",
         "aucune_orientation": "Aucune formation publiée ne correspond à ce profil pour le moment.",
         "ecartees": "Non retenues :",
-        "confirmation": "Je peux enregistrer « {formation} » ({etablissement}) dans votre "
-        "préinscription. Vérifiez puis cliquez sur « Confirmer » (valable {minutes} minutes).",
-        "remplacer": "Votre préinscription contient déjà une formation : elle sera remplacée.",
         "refuse_role": "Pour cette démarche, connectez-vous avec votre compte candidat.",
         "indisponible": "Cette information n'est pas disponible dans l'assistant pour le moment.",
         "limite": "J'ai déjà répondu à cette demande. Reformulez-la ou précisez ce qui vous "
@@ -59,9 +57,6 @@ TEXTES: dict[str, dict[str, str]] = {
         "a_verifier": "To check: {valeur}",
         "aucune_orientation": "No published programme matches this profile for now.",
         "ecartees": "Not selected:",
-        "confirmation": "I can save “{formation}” ({etablissement}) in your pre-registration. "
-        "Check it, then click “Confirm” (valid for {minutes} minutes).",
-        "remplacer": "Your pre-registration already has a programme: it will be replaced.",
         "refuse_role": "For this step, please sign in with your candidate account.",
         "indisponible": "This information is not available in the assistant for now.",
         "limite": "I have already answered this request. Rephrase it or say what is missing.",
@@ -85,9 +80,6 @@ TEXTES: dict[str, dict[str, str]] = {
         "a_verifier": "للتثبت: {valeur}",
         "aucune_orientation": "لا يوجد حاليا تكوين منشور يتوافق مع هذا الملف.",
         "ecartees": "غير مقترحة:",
-        "confirmation": "يمكنني تسجيل « {formation} » ({etablissement}) في تسجيلك المسبق. "
-        "تثبت ثم اضغط على « تأكيد » (صالح {minutes} دقائق).",
-        "remplacer": "تسجيلك المسبق يحتوي على تكوين: سيتم تعويضه.",
         "refuse_role": "لهذه الخطوة، سجل الدخول بحساب المترشح.",
         "indisponible": "هذه المعلومة غير متوفرة في المساعد حاليا.",
         "limite": "أجبت على هذا الطلب. أعد صياغته أو وضح ما ينقصك.",
@@ -135,8 +127,6 @@ def rediger(code: str, resultat: dict[str, Any], langue: str, minutes: int) -> P
     statut = resultat.get("statut")
     if statut in REFUS:
         return Partie(t[REFUS[statut]], "no_evidence")
-    if statut == "introuvable":
-        return Partie(t["introuvable"].format(formation=resultat.get("formation")), "no_evidence")
     if statut == "ambigu":
         choix = ", ".join(c["nom"] for c in resultat["choix"])
         return Partie(t["ambigu"].format(choix=choix), "clarification")
@@ -146,12 +136,14 @@ def rediger(code: str, resultat: dict[str, Any], langue: str, minutes: int) -> P
         return Partie(t["quelle_formation"], "clarification")
     if statut == "profil_incomplet":
         return Partie(question(resultat["manquant"], langue), "clarification")
-    if statut == "confirmation_requise":
-        recap = resultat["confirmation"]["recapitulatif"]
-        texte = t["confirmation"].format(minutes=minutes, **recap)
-        if recap.get("action") == "remplacer":
-            texte = f"{t['remplacer']}\n{texte}"
-        return Partie(texte, "clarification", confirmation=resultat["confirmation"])
+    if statut in demarches.STATUTS or statut == "confirmation_requise":
+        texte, statut_chat, confirmation = demarches.rediger(resultat, langue_de(langue), minutes)
+        return Partie(texte, statut_chat, confirmation=confirmation)
+    if statut == "introuvable" and code == "preinscrire":
+        texte = t["introuvable"].format(formation=resultat.get("formation"))
+        return Partie(f"{texte} {t['quelle_formation']}", "clarification")
+    if statut == "introuvable":
+        return Partie(t["introuvable"].format(formation=resultat.get("formation")), "no_evidence")
     return {
         "rechercher_formations": _formations,
         "conditions_admission": _conditions,
