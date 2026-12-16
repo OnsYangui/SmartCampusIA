@@ -28,7 +28,7 @@ from app.main import app
 from app.models import AgentToolCall, Application, Candidate, Conversation
 from app.schemas.chat import ChatTurn
 from app.services.answering import Citation, GroundedAnswer
-from app.services.chat import LLMResponseError, LLMTimeoutError
+from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
 from tests.factories import insert
 
 ENTRETIEN = GroundedAnswer(
@@ -202,6 +202,29 @@ def test_une_question_des_documents_va_au_rag_comme_avant(session, visiteur, mon
     assert tour.reponse == ENTRETIEN
     assert tour.outils == ["rechercher_documents"]
     assert faux.questions == ["Comment se passe l'entretien ?"]
+
+
+def test_la_meme_question_des_documents_reessayee_apres_une_panne_est_traitee(
+    session, visiteur, monkeypatch
+) -> None:
+    """Un nouvel essai après un 503 ou un 504 n'est pas pris pour un appel répétitif."""
+    faux = Faux(monkeypatch, route("rechercher_documents"))
+    pannes = [LLMUnavailableError(), LLMTimeoutError()]
+
+    async def capricieux(*args) -> GroundedAnswer:
+        if pannes:
+            raise pannes.pop(0)
+        return await faux.answer(*args)
+
+    monkeypatch.setattr(routeur, "answer", capricieux)
+    question = "Comment se passe l'entretien ?"
+    for _ in range(2):
+        with pytest.raises((LLMUnavailableError, LLMTimeoutError)):
+            _repondre(session, visiteur, question)
+    # Trois essais de plus : au-delà de la limite d'appels identiques, sous celle de la minute.
+    for _ in range(3):
+        tour = _repondre(session, visiteur, question)
+        assert tour.reponse == ENTRETIEN and tour.outils == ["rechercher_documents"]
 
 
 def test_une_salutation_ne_consulte_pas_le_routeur(session, visiteur, monkeypatch) -> None:

@@ -8,10 +8,12 @@ Le modèle propose un outil ; c'est toujours ce module qui décide, dans cet ord
 4. une opération qui modifie des données n'est jamais exécutée ici : elle devient une
    confirmation en attente, que seul le candidat valide par la route de confirmation
    (usage unique, durée limitée, liée à sa conversation).
-Chaque décision est tracée dans `agent_tool_calls`.
+Chaque décision est tracée dans `agent_tool_calls`, sans valeur saisie par le candidat : la trace
+garde l'outil, l'issue, le nom des champs reçus et une empreinte à clé (voir `empreinte`).
 """
 
 import hashlib
+import hmac
 import json
 import logging
 import uuid
@@ -25,7 +27,7 @@ from sqlalchemy.orm import Session
 from app.agent import demarches, orientation, preinscription, rendezvous
 from app.agent.configuration import Configuration
 from app.agent.outils import CANDIDAT, FONCTIONS, OUTILS, VISITEUR
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.models import AgentConfirmation, AgentToolCall, Candidate
 
 logger = logging.getLogger(__name__)
@@ -36,6 +38,11 @@ ECRITURES = {
     "preinscrire": (preinscription.preparer, preinscription.appliquer),
     "reserver_entretien": (rendezvous.preparer, rendezvous.appliquer),
 }
+# La recherche dans les documents est lancée par le message du candidat, pas par une boucle du
+# modèle : y répondre deux fois la même question est légitime (nouvel essai après une panne,
+# reformulation ratée). Elle reste bornée par les appels du tour et par minute (ci-dessous) et par
+# la limite de débit de la route du chat ; seule la limite d'appels identiques ne s'y applique pas.
+SANS_LIMITE_D_IDENTIQUES = frozenset({"rechercher_documents"})
 # La trace d'un appel : une question d'une démarche (SA-76) est une « etape ».
 ISSUES = {"confirmation_requise": "confirmation_requise", "question": "etape", "creneaux": "etape"}
 
@@ -54,8 +61,19 @@ class Acteur:
 
 
 def empreinte(arguments: dict[str, Any]) -> str:
+    """Reconnaît deux appels identiques sans garder leur contenu.
+
+    L'empreinte est calculée avec une clé du serveur : un simple SHA-256 d'un numéro de
+    téléphone ou d'une date de naissance se retrouve en essayant toutes les valeurs possibles.
+    """
     texte = json.dumps(arguments, sort_keys=True, ensure_ascii=False, default=str)
-    return hashlib.sha256(texte.encode()).hexdigest()
+    cle = b"agent-tool-calls:" + get_settings().jwt_secret.encode()
+    return hmac.new(cle, texte.encode(), hashlib.sha256).hexdigest()
+
+
+def _champs(arguments: dict[str, Any]) -> dict[str, Any]:
+    """Ce que la trace garde d'un appel : le nom des champs reçus, jamais leur valeur."""
+    return {"champs": sorted(arguments)}
 
 
 def _nettoyer(code: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
@@ -91,6 +109,8 @@ def refus(
     )
     if par_minute >= settings.agent_max_tool_calls_per_minute:
         return "limite_atteinte"
+    if code in SANS_LIMITE_D_IDENTIQUES:
+        return None
     identiques = session.scalar(
         recents.where(
             AgentToolCall.tool == code,
@@ -110,7 +130,7 @@ def _tracer(session: Session, acteur: Acteur, code: str, arguments: dict, h: str
         AgentToolCall(
             conversation_id=acteur.conversation_id,
             tool=code,
-            arguments=arguments,
+            arguments=_champs(arguments),
             arguments_hash=h,
             outcome=issue,
         )
@@ -259,7 +279,7 @@ def decider(
         AgentToolCall(
             conversation_id=conversation_id,
             tool=attente.tool,
-            arguments=attente.arguments,
+            arguments=_champs(attente.arguments),  # pas le dossier : il reste dans la demande
             arguments_hash=empreinte(attente.arguments),
             outcome="ok" if resultat["statut"] == "ok" else resultat["statut"],
         )

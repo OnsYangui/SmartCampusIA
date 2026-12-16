@@ -1,6 +1,7 @@
 """SA-63 — Permissions, limites d'appels et confirmation explicite avant toute écriture."""
 
 import hashlib
+import json
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
@@ -139,7 +140,8 @@ def test_seuls_les_arguments_prevus_sont_transmis(session, visiteur) -> None:
         session, visiteur, "conditions_admission", {"formation": "prépa", "sql": "DROP TABLE"}
     )
     trace = session.scalar(select(AgentToolCall))
-    assert trace.arguments == {"formation": "prépa"}
+    # La trace garde le nom des arguments reçus, jamais leur valeur (confidentialité).
+    assert trace.arguments == {"champs": ["formation"]}
 
 
 # 2. Appels répétitifs limités
@@ -164,6 +166,97 @@ def test_le_meme_appel_ne_se_repete_pas_indefiniment(session, conn, visiteur) ->
     visiteur.outils_appeles = 0
     autre = _executer(session, visiteur, "conditions_admission", {"formation": "licence info"})
     assert autre["statut"] != "repetition"
+
+
+QUESTION = "Comment se passe l'entretien ?"
+
+
+def _poser(session, acteur, question=QUESTION) -> str | None:
+    """Une question documentaire par tour : le compteur d'outils du tour repart de zéro."""
+    acteur.outils_appeles = 0
+    return securite.autoriser(
+        session, get_settings(), lire(session), acteur, "rechercher_documents", question
+    )
+
+
+def test_une_meme_question_documentaire_peut_etre_reposee(session, visiteur) -> None:
+    """Reposer la même question (reformulation ratée, nouvel essai) n'est pas un appel répétitif."""
+    essais = get_settings().agent_max_identical_calls + 2  # sous la limite par minute
+    assert [_poser(session, visiteur) for _ in range(essais)] == [None] * essais
+
+
+def test_la_limite_par_minute_protege_toujours_les_documents(session, conn, visiteur) -> None:
+    for i in range(get_settings().agent_max_tool_calls_per_minute):
+        insert(
+            conn,
+            "agent_tool_calls",
+            conversation_id=visiteur.conversation_id,
+            tool="rechercher_documents",
+            arguments="{}",
+            arguments_hash=str(i),
+            outcome="ok",
+        )
+    assert _poser(session, visiteur) == "limite_atteinte"
+
+
+def test_la_limite_par_tour_protege_toujours_les_documents(session, visiteur) -> None:
+    visiteur.outils_appeles = get_settings().agent_max_tools_per_question
+    assert (
+        securite.autoriser(
+            session, get_settings(), lire(session), visiteur, "rechercher_documents", QUESTION
+        )
+        == "limite_atteinte"
+    )
+
+
+# Confidentialité : une trace garde l'outil, l'issue et le nom des champs, jamais leur valeur
+DONNEES_PERSONNELLES = ("Ben Salah", "22 333 444", "2007-05-14", "14/05/2007", "Sousse", "Ines")
+
+
+def _contenu_des_traces(session: Session, acteur: securite.Acteur) -> str:
+    lignes = session.scalars(
+        select(AgentToolCall).where(AgentToolCall.conversation_id == acteur.conversation_id)
+    )
+    return json.dumps([(t.arguments, t.arguments_hash) for t in lignes], ensure_ascii=False)
+
+
+def test_la_question_documentaire_n_est_pas_conservee_dans_la_trace(session, visiteur) -> None:
+    question = "Je suis Ines Ben Salah, mon numéro est 22 333 444 : comment se passe l'entretien ?"
+    assert _poser(session, visiteur, question) is None
+    contenu = _contenu_des_traces(session, visiteur)
+    assert "Ben Salah" not in contenu and "22 333 444" not in contenu and "entretien" not in contenu
+    assert _traces(session, visiteur) == [("rechercher_documents", "ok")]
+
+
+def test_la_reponse_a_une_question_de_preinscription_n_est_pas_conservee(session, candidat) -> None:
+    resultat = _executer(
+        session, candidat, "preinscrire", {"formation": "licence info", "reponse": "22 333 444"}
+    )
+    assert resultat["statut"] == "confirmation_requise"
+    contenu = _contenu_des_traces(session, candidat)
+    assert "22 333 444" not in contenu and "licence info" not in contenu
+    assert _traces(session, candidat) == [("preinscrire", "confirmation_requise")]
+
+
+def test_la_confirmation_ne_recopie_pas_le_dossier_dans_la_trace(client, session, candidat) -> None:
+    confirmation = _proposer(session, candidat)
+    assert client.post(_url(candidat, confirmation), json={"accepted": True}).status_code == 200
+    contenu = _contenu_des_traces(session, candidat)
+    assert [m for m in DONNEES_PERSONNELLES if m in contenu] == []
+    assert ("preinscrire", "ok") in _traces(session, candidat) or (
+        "preinscrire",
+        "brouillon",
+    ) in _traces(session, candidat)
+
+
+def test_l_empreinte_n_est_pas_un_simple_hachage_du_contenu(session, visiteur) -> None:
+    """Une empreinte non salée d'un numéro de téléphone se retrouve par essais successifs."""
+    arguments = {"formation": "prépa"}
+    _executer(session, visiteur, "conditions_admission", arguments)
+    simple = hashlib.sha256(
+        json.dumps(arguments, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+    assert session.scalar(select(AgentToolCall.arguments_hash)) != simple
 
 
 def test_trop_d_appels_par_minute_dans_une_conversation(session, conn, visiteur) -> None:
