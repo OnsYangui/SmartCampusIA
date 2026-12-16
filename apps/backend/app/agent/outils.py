@@ -59,7 +59,7 @@ OUTILS: dict[str, Outil] = {
             "type (prepa, licence, ingenieur, mastere), mot_cle (domaine ou nom).",
             "catalogue",
             TOUS,
-            ("etablissement", "type", "mot_cle"),
+            ("etablissement", "type", "mot_cle", "formation"),
         ),
         Outil(
             "preinscrire",
@@ -271,6 +271,12 @@ def non_resolue(resolution: Resolution, demande: str | None) -> dict[str, Any]:
 
 
 def rechercher_formations(session: Session, arguments: dict[str, Any]) -> dict[str, Any]:
+    if arguments.get("formation"):  # « combien dure cette formation ? » : la formation désignée
+        resolution = trouver_formation(session, arguments["formation"])
+        if resolution.formation is not None:
+            return {"statut": "ok", "formations": [_resume(resolution.formation)], "precise": True}
+        if resolution.statut == "ambigu":
+            return non_resolue(resolution, arguments["formation"])
     etablissement = arguments.get("etablissement")
     type_ = normalise(arguments.get("type") or "") or None
     filtres = ProgramFilters(

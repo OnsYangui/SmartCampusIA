@@ -259,6 +259,36 @@ def partie_documentaire(question: str, partie: str) -> str:
     return f"{partie} ({', '.join(manquants)})" if manquants else partie
 
 
+# « Et combien dure cette formation ? » : la durée d'une formation est dans le catalogue publié,
+# pas dans les documents. Le modèle du routeur l'envoie parfois aux documents : une règle sûre la
+# ramène au catalogue, si la phrase parle d'une formation (pas du stage ni de l'entretien).
+_DUREE = re.compile(
+    r"\b(dur[eé]e|dure[nt]?|durer|combien\s+d[’' ]?\s*ann[eé]es?|combien\s+de\s+temps"
+    r"|combien\s+d[’']ans|how\s+long|duration|how\s+many\s+years|lasts?|9a?d+e?ch|chhal)\b"
+    r"|مدة|كم\s+سنة|قداش",
+    re.IGNORECASE,
+)
+_FORMATION = re.compile(
+    r"formation|cycle|licence|pr[eé]pa|mast[eè]re?|ing[eé]nieur|programme?|cursus|fili[eè]re"
+    r"|parcours|[ée]tudes|degree|course|study|التكوين|تكوين|الدراسة|الشهادة|الإجازة|الاختصاص",
+    re.IGNORECASE,
+)
+_AUTRE_DUREE = re.compile(
+    r"entretien|interview|stage|internship|bourse|scholarship|paiement|inscription|rendez"
+    r"|d[ée]lai|مقابلة|تربص|منحة",
+    re.IGNORECASE,
+)
+
+
+def veut_duree(question: str) -> bool:
+    """La question demande la durée d'une formation."""
+    return bool(
+        _DUREE.search(question)
+        and _FORMATION.search(question)
+        and not _AUTRE_DUREE.search(question)
+    )
+
+
 def a_executer(route: Route) -> list[str]:
     """Au plus deux outils, dans l'ordre de la question, sans doublon ni « aucun »."""
     return list(dict.fromkeys(c for c in (route.outil, route.second_outil) if c != AUCUN))
@@ -333,6 +363,13 @@ def construire(
                     "moyenne": route.moyenne,
                 }
             )
+        if (
+            not champ
+            and route.second_outil == AUCUN
+            and route.outil in (DOCUMENTS, AUCUN, "rechercher_formations")
+            and veut_duree(question)
+        ):
+            route = route.model_copy(update={"outil": "rechercher_formations"})
         logger.info("Route : %s + %s", route.outil, route.second_outil)
         # Une réponse mal écrite à la question de la démarche : la démarche la redemande.
         if demarche and demarche.get("champ") and route.outil in (AUCUN, demarche["outil"]):
@@ -373,9 +410,15 @@ def construire(
             arguments = {cle: getattr(route, cle, None) for cle in OUTILS[code].arguments}
             if code in DEMARCHES:
                 arguments |= {"reponse": etat.get("reponse"), "langue": language_of(question)}
-            if "formation" in arguments and not arguments["formation"] and not etat.get("reponse"):
+            if code == "rechercher_formations" and not veut_duree(question):
+                arguments["formation"] = None  # la liste des formations ne désigne aucune formation
+            elif (
+                "formation" in arguments and not arguments["formation"] and not etat.get("reponse")
+            ):
                 arguments["formation"] = await run_in_threadpool(formation_citee, session, question)
-                if not arguments["formation"] and code in LECTURES_PAR_FORMATION:
+                if not arguments["formation"] and (
+                    code in LECTURES_PAR_FORMATION or code == "rechercher_formations"
+                ):
                     # Une lecture seulement : une écriture ne devine jamais la formation.
                     arguments["formation"] = await run_in_threadpool(
                         formation_du_contexte, session, historique

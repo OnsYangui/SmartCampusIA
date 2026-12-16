@@ -41,6 +41,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "Réessayez dans un instant.",
         "source": "Catalogue {etablissement} — {formation}",
         "duree": "{n} ans",
+        "duree_formation": "« {formation} » ({etablissement}) dure {duree}.",
     },
     "en": {
         "formations": "Published programmes:",
@@ -67,6 +68,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "erreur": "I cannot check this information right now. Please try again in a moment.",
         "source": "{etablissement} catalogue — {formation}",
         "duree": "{n} years",
+        "duree_formation": "“{formation}” ({etablissement}) lasts {duree}.",
     },
     "ar": {
         "formations": "التكوينات المنشورة:",
@@ -91,6 +93,7 @@ TEXTES: dict[str, dict[str, str]] = {
         "erreur": "لا أستطيع الاطلاع على هذه المعلومة الآن. أعد المحاولة بعد لحظة.",
         "source": "دليل {etablissement} — {formation}",
         "duree": "{n} سنوات",
+        "duree_formation": "مدة « {formation} » ({etablissement}) : {duree}.",
     },
 }
 REFUS = {
@@ -171,6 +174,13 @@ def _source(resultat: dict, t: dict, url: str | None) -> list[Source]:
 def _formations(resultat: dict, t: dict) -> Partie:
     if not resultat["formations"]:
         return Partie(t["aucune_formation"], "no_evidence")
+    if resultat.get("precise"):  # la durée d'une formation nommée : une phrase
+        f = resultat["formations"][0]
+        duree = t["duree"].format(n=f["duree_annees"])
+        phrase = t["duree_formation"].format(
+            formation=f["nom"], etablissement=f["etablissement"], duree=duree
+        )
+        return Partie(phrase, "answered")
     lignes = [
         f"- {f['nom']} ({f['etablissement']}, {t['duree'].format(n=f['duree_annees'])})"
         for f in resultat["formations"]
