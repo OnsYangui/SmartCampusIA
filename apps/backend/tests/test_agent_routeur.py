@@ -103,6 +103,8 @@ class Faux:
         self.route = route
         self.prompts: list[tuple[str, str]] = []
         self.questions: list[str] = []
+        self.contextes: list[tuple] = []  # ce que le RAG a reçu après la question
+        self.reponse: GroundedAnswer | None = None  # remplace la réponse figée du RAG
         monkeypatch.setattr(routeur, "choisir", self.choisir)
         monkeypatch.setattr(routeur, "answer", self.answer)
 
@@ -114,9 +116,10 @@ class Faux:
 
     async def answer(self, _session, _settings, _embed, question, *_args) -> GroundedAnswer:
         self.questions.append(question)
+        self.contextes.append(_args)
         if question.startswith("Bonjour"):
             return GroundedAnswer("smalltalk", "Bonjour ! Comment puis-je vous aider ?")
-        return ENTRETIEN
+        return self.reponse or ENTRETIEN
 
 
 def route(outil: str, second: str = "aucun", **arguments) -> Route:
@@ -225,6 +228,198 @@ def test_la_meme_question_des_documents_reessayee_apres_une_panne_est_traitee(
     for _ in range(3):
         tour = _repondre(session, visiteur, question)
         assert tour.reponse == ENTRETIEN and tour.outils == ["rechercher_documents"]
+
+
+# 1b. Une formation absente du catalogue : les documents officiels répondent, sans rien contourner
+INCONNUE = "le mastère en droit des affaires"
+SANS_SOURCE = GroundedAnswer("no_evidence", "Je ne trouve pas cette information.", language="fr")
+
+
+def _trace(session, acteur) -> list[tuple[str, str]]:
+    return sorted(
+        session.execute(
+            select(AgentToolCall.tool, AgentToolCall.outcome).where(
+                AgentToolCall.conversation_id == acteur[1]
+            )
+        ).all()
+    )
+
+
+@pytest.mark.parametrize("outil", ["conditions_admission", "frais_formation"])
+def test_une_formation_hors_catalogue_est_cherchee_dans_les_documents(
+    session, visiteur, monkeypatch, outil
+) -> None:
+    faux = Faux(monkeypatch, route(outil, formation=INCONNUE))
+    question = f"Quelles sont les informations pour {INCONNUE} ?"
+    historique = [
+        ChatTurn(role="user", content="Bonjour"),
+        ChatTurn(role="assistant", content="Oui"),
+    ]
+    tour = _repondre(session, visiteur, question, historique)
+    assert faux.questions == [question]  # la question d'origine, une seule fois
+    assert faux.contextes[0][0] == historique  # et le contexte de la conversation
+    assert tour.reponse.status == "answered" and tour.reponse.message == ENTRETIEN.message
+    assert tour.reponse.citations == ENTRETIEN.citations  # celles du RAG, vérifiées par lui
+    assert "catalogue" not in tour.reponse.message
+    assert tour.outils == [outil, "rechercher_documents"]
+    assert _trace(session, visiteur) == sorted([(outil, "ok"), ("rechercher_documents", "ok")])
+
+
+def test_sans_source_non_plus_la_reponse_reste_un_refus_sans_doublon(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("conditions_admission", formation=INCONNUE))
+    faux.reponse = SANS_SOURCE
+    tour = _repondre(session, visiteur, f"Conditions d'admission pour {INCONNUE} ?")
+    assert len(faux.questions) == 1
+    assert tour.reponse.status == "no_evidence" and tour.reponse.citations == []
+    assert tour.reponse.message.count("Je ne trouve") == 1  # un seul refus, pas deux
+    assert "catalogue publié" in tour.reponse.message
+    assert tour.outils == ["conditions_admission", "rechercher_documents"]
+
+
+def _mixte(monkeypatch) -> Faux:
+    return Faux(
+        monkeypatch,
+        route(
+            "conditions_admission",
+            "rechercher_documents",
+            formation=INCONNUE,
+            question_documents="comment se passe l'entretien ?",
+        ),
+    )
+
+
+MIXTE = f"Conditions pour {INCONNUE} et comment se passe l'entretien ?"
+NON_TROUVEE = "Je ne trouve pas la formation"
+
+
+def test_une_question_mixte_dont_seul_le_catalogue_echoue_reste_a_deux_appels(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = _mixte(monkeypatch)
+    tour = _repondre(session, visiteur, MIXTE)
+    assert faux.questions == [MIXTE]  # un seul appel du RAG, avec toute la demande
+    assert tour.outils == ["conditions_admission", "rechercher_documents"]
+    assert _trace(session, visiteur) == [
+        ("conditions_admission", "ok"),
+        ("rechercher_documents", "ok"),
+    ]
+
+
+def test_une_reponse_partielle_du_rag_garde_l_avis_du_catalogue(
+    session, visiteur, monkeypatch
+) -> None:
+    """Le RAG ne répond qu'à l'entretien : l'absence de la formation reste dite, une fois."""
+    _mixte(monkeypatch)
+    tour = _repondre(session, visiteur, MIXTE)
+    avis, reponse = tour.reponse.message.split("\n\n")
+    assert avis.startswith(NON_TROUVEE) and INCONNUE in avis and "catalogue publié" in avis
+    assert reponse == ENTRETIEN.message
+    assert tour.reponse.message.count(NON_TROUVEE) == 1
+    assert tour.reponse.status == "answered"
+    assert tour.reponse.citations == ENTRETIEN.citations  # celles du RAG, intactes
+
+
+def test_une_question_mixte_sans_source_ne_donne_qu_un_refus(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = _mixte(monkeypatch)
+    faux.reponse = SANS_SOURCE
+    tour = _repondre(session, visiteur, MIXTE)
+    assert len(faux.questions) == 1
+    assert tour.reponse.status == "no_evidence" and tour.reponse.citations == []
+    assert tour.reponse.message.count("Je ne trouve") == 1  # l'avis du catalogue seul
+    assert SANS_SOURCE.message not in tour.reponse.message and NON_TROUVEE in tour.reponse.message
+
+
+def test_une_question_mixte_dont_le_catalogue_repond_n_elargit_pas_le_rag(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(
+        monkeypatch,
+        route(
+            "conditions_admission",
+            "rechercher_documents",
+            formation="licence info",
+            question_documents="comment se passe l'entretien ?",
+        ),
+    )
+    _repondre(session, visiteur, "Conditions de la licence info et comment se passe l'entretien ?")
+    assert faux.questions == ["comment se passe l'entretien ?"]
+
+
+def test_des_conditions_non_publiees_ne_passent_pas_par_les_documents(
+    session, conn, visiteur, monkeypatch
+) -> None:
+    conn.execute(text("UPDATE programs SET admission_status = 'draft' WHERE code = 'IIT-LIC-INFO'"))
+    faux = Faux(monkeypatch, route("conditions_admission", formation="licence info"))
+    tour = _repondre(session, visiteur, "Quel bac faut-il pour la licence info ?")
+    assert faux.questions == []
+    assert tour.reponse.status == "no_evidence" and "pas encore publiées" in tour.reponse.message
+    assert tour.outils == ["conditions_admission"]
+
+
+def test_des_frais_non_publies_ne_passent_pas_par_les_documents(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("frais_formation", formation="licence info"))
+    tour = _repondre(session, visiteur, "Combien coûte la licence info ?")
+    assert faux.questions == [] and tour.outils == ["frais_formation"]
+    assert "pas encore publiées" in tour.reponse.message
+
+
+def test_une_formation_retiree_du_catalogue_ne_revient_pas_par_les_documents(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("conditions_admission", formation="Ancienne formation"))
+    tour = _repondre(session, visiteur, "Quelles sont les conditions de l'Ancienne formation ?")
+    assert faux.questions == []
+    assert tour.reponse.status == "no_evidence" and "catalogue publié" in tour.reponse.message
+
+
+def test_une_formation_ambigue_demande_laquelle_sans_chercher_dans_les_documents(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("conditions_admission", formation="licence"))
+    tour = _repondre(session, visiteur, "Quelles conditions pour la licence ?")
+    assert faux.questions == [] and tour.reponse.status == "clarification"
+
+
+def test_une_preinscription_a_une_formation_inconnue_n_utilise_pas_les_documents(
+    session, connecte, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("preinscrire", formation=INCONNUE))
+    tour = _repondre(session, connecte, f"Inscris-moi en {INCONNUE}")
+    assert faux.questions == [] and tour.confirmation is None
+
+
+def test_le_repli_respecte_la_limite_d_outils_par_tour(session, visiteur, monkeypatch) -> None:
+    faux = Faux(monkeypatch, route("conditions_admission", "frais_formation", formation=INCONNUE))
+    tour = _repondre(session, visiteur, f"Conditions et frais pour {INCONNUE} ?")
+    assert faux.questions == []  # deux outils déjà appelés : pas de troisième
+    assert tour.reponse.status == "no_evidence" and "catalogue publié" in tour.reponse.message
+    assert ("rechercher_documents", "limite_atteinte") in _trace(session, visiteur)
+
+
+def test_le_repli_respecte_la_source_retiree_par_le_responsable(
+    session, conn, visiteur, monkeypatch
+) -> None:
+    _desactiver(conn, "source", "documents")
+    faux = Faux(monkeypatch, route("conditions_admission", formation=INCONNUE))
+    tour = _repondre(session, visiteur, f"Conditions pour {INCONNUE} ?")
+    assert faux.questions == [] and "catalogue publié" in tour.reponse.message
+    assert ("rechercher_documents", "source_desactivee") in _trace(session, visiteur)
+
+
+def test_le_repli_ne_boucle_pas_et_ne_compte_qu_un_appel_par_question(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("frais_formation", formation=INCONNUE))
+    for _ in range(3):  # trois questions identiques : jamais bloquées, un appel chacune
+        tour = _repondre(session, visiteur, f"Frais pour {INCONNUE} ?")
+        assert tour.reponse.status == "answered"
+    assert len(faux.questions) == 3
 
 
 def test_une_salutation_ne_consulte_pas_le_routeur(session, visiteur, monkeypatch) -> None:

@@ -41,7 +41,7 @@ from app.agent import (
     reponses,
     securite,
 )
-from app.agent.outils import OUTILS, trouver_formation
+from app.agent.outils import OUTILS, repli_documents, trouver_formation
 from app.core.config import Settings
 from app.models import AgentConfirmation, Candidate
 from app.schemas.chat import ChatTurn
@@ -317,22 +317,46 @@ def construire(
             return {"resultats": [(route.outil, {"statut": "abandon"})], "documents": None}
         # Question mixte (M1) : le RAG ne reçoit que sa partie, sinon il répond aussi à l'autre.
         partie = route.question_documents if len(codes) > 1 else None
+        faits: dict[str, dict[str, Any]] = {}
         for code in codes:
             if code == DOCUMENTS:
-                refus = await documents_autorises(question)
-                if not refus:
-                    documentaire = await rag(partie or question)
-                resultats.append((DOCUMENTS, {"statut": refus or "ok"}))
                 continue
             arguments = {cle: getattr(route, cle, None) for cle in OUTILS[code].arguments}
             if code in DEMARCHES:
                 arguments |= {"reponse": etat.get("reponse"), "langue": language_of(question)}
             if "formation" in arguments and not arguments["formation"] and not etat.get("reponse"):
                 arguments["formation"] = await run_in_threadpool(formation_citee, session, question)
-            resultat = await run_in_threadpool(
+            faits[code] = await run_in_threadpool(
                 securite.executer, session, settings, config, acteur, code, arguments
             )
-            resultats.append((code, resultat))
+        # Une formation que le catalogue ne connaît pas du tout : les documents officiels
+        # peuvent répondre. Un seul appel, après les outils, par la même autorisation (SA-63).
+        repli = None
+        for code, resultat in faits.items():
+            if await run_in_threadpool(repli_documents, session, code, resultat, question):
+                repli = code
+                break
+        refus = None
+        if DOCUMENTS in codes or repli:
+            refus = await documents_autorises(question)
+            if not refus:
+                # Repli : toute la demande, comme posée ; sinon la partie du RAG.
+                documentaire = await rag(question if repli else partie or question)
+        # Seule une question à un outil est remplacée par les documents : dans une question
+        # mixte, le RAG peut ne répondre qu'à une partie, et l'avis du catalogue reste dit.
+        seul = DOCUMENTS not in codes
+        remplace = (
+            repli if repli and seul and not refus and documentaire.status != "no_evidence" else None
+        )
+        for code in codes:
+            if code == DOCUMENTS:
+                resultats.append((DOCUMENTS, {"statut": refus or "ok", "repli": bool(repli)}))
+            elif code == remplace:
+                resultats.append((code, {"statut": "repli"}))
+            else:
+                resultats.append((code, faits[code]))
+        if repli and DOCUMENTS not in codes and not refus:
+            resultats.append((DOCUMENTS, {"statut": "ok", "repli": True}))
         return {"resultats": resultats, "documents": documentaire}
 
     def rediger(etat: Etat) -> Etat:
@@ -342,6 +366,13 @@ def construire(
         citations = list(rag_reponse.citations) if rag_reponse else []
         textes, statuts, confirmation = [], [], None
         for code, resultat in etat["resultats"]:
+            if resultat.get("statut") == "repli":
+                continue  # les documents ont répondu à la place du catalogue
+            if code == DOCUMENTS and rag_reponse and resultat.get("repli"):
+                if rag_reponse.status != "no_evidence":
+                    textes.append(rag_reponse.message)
+                    statuts.append(rag_reponse.status)
+                continue  # pas de source non plus : le refus du catalogue suffit, une seule fois
             if code == DOCUMENTS and rag_reponse:
                 textes.append(rag_reponse.message)
                 statuts.append(rag_reponse.status)

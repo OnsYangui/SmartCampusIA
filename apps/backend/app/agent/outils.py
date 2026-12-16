@@ -18,6 +18,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Program
@@ -192,6 +193,41 @@ def trouver_formation(session: Session, texte: str | None) -> Resolution:
     if len(tete) == 1:
         return Resolution("ok", tete[0])
     return Resolution("ambigu", choix=tuple(tete[:5]))
+
+
+def formation_non_publiee(session: Session, texte: str) -> bool:
+    """Le texte nomme une formation que le catalogue garde hors publication (retirée, brouillon).
+
+    Seuls les mots distinctifs de son nom, tous présents, ou son code comptent : « licence »
+    seul ne désigne pas la licence retirée.
+    """
+    publiees = {p.id for p in catalog.list_programs(session, ProgramFilters(), 0, 500)[0]}
+    cle, cherches = normalise(texte), mots(texte)
+    for p in session.scalars(select(Program)):
+        if p.id in publiees:
+            continue
+        nom = mots(p.name)
+        if normalise(p.code) in cle or normalise(p.name) in cle:
+            return True
+        if nom and proches(cherches, nom) == len(nom):
+            return True
+    return False
+
+
+# Les outils du catalogue dont une formation inconnue peut être cherchée dans les documents.
+LECTURES_PAR_FORMATION = frozenset({"conditions_admission", "frais_formation"})
+
+
+def repli_documents(session: Session, code: str, resultat: dict[str, Any], question: str) -> bool:
+    """Vrai seulement si aucune formation, publiée ou non, ne correspond à la demande.
+
+    `ambigu` demande laquelle ; `non_publie` est la décision du responsable du catalogue ; une
+    formation retirée ou en brouillon reste hors publication : aucun de ces cas ne passe par
+    les documents.
+    """
+    if code not in LECTURES_PAR_FORMATION or resultat.get("statut") != "introuvable":
+        return False
+    return not formation_non_publiee(session, f"{resultat.get('formation') or ''} {question}")
 
 
 def _resume(p: Program) -> dict[str, Any]:

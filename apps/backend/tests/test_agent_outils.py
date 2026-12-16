@@ -13,8 +13,10 @@ from app.agent.outils import (
     OUTILS,
     SOURCES,
     conditions_admission,
+    formation_non_publiee,
     frais_formation,
     rechercher_formations,
+    repli_documents,
     trouver_formation,
 )
 from tests.factories import insert
@@ -176,3 +178,43 @@ def test_sans_tarif_publie_l_outil_le_dit_au_lieu_d_inventer(session, catalog) -
         "formation": "Licence en gestion",
         "code": "ISB-LIC-GEST",
     }
+
+
+# SA-65 : le repli vers les documents ne s'ouvre que pour une formation que le catalogue ignore
+@pytest.mark.parametrize(
+    ("texte", "non_publiee"),
+    [
+        ("l'Ancienne formation", True),
+        ("ISB-OLD", True),
+        ("licence en droit", False),  # « licence » seul ne désigne pas la formation retirée
+        ("master en droit des affaires", False),
+        ("", False),
+    ],
+)
+def test_une_formation_retiree_n_est_reconnue_que_si_on_la_nomme(
+    session, catalog, texte, non_publiee
+) -> None:
+    assert formation_non_publiee(session, texte) is non_publiee
+
+
+@pytest.mark.parametrize(
+    ("code", "resultat", "attendu"),
+    [
+        ("conditions_admission", {"statut": "introuvable", "formation": "médecine"}, True),
+        ("frais_formation", {"statut": "introuvable", "formation": None}, True),
+        ("conditions_admission", {"statut": "non_publie", "formation": "x"}, False),
+        ("conditions_admission", {"statut": "ambigu", "formation": "licence"}, False),
+        ("conditions_admission", {"statut": "ok", "formation": "x"}, False),
+        (
+            "conditions_admission",
+            {"statut": "introuvable", "formation": "Ancienne formation"},
+            False,
+        ),
+        ("preinscrire", {"statut": "introuvable", "formation": "médecine"}, False),
+        ("rechercher_formations", {"statut": "introuvable"}, False),
+    ],
+)
+def test_le_repli_vers_les_documents_n_est_ouvert_que_pour_une_formation_inconnue(
+    session, catalog, code, resultat, attendu
+) -> None:
+    assert repli_documents(session, code, resultat, "Question ?") is attendu
