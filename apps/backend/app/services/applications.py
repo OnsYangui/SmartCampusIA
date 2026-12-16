@@ -2,15 +2,15 @@
 
 A candidate keeps one draft (status BROUILLON) that can stay incomplete. Submitting it checks
 the required fields, that the chosen programme is still offered (SA-96) and that its institution
-has an open admission campaign, records the consent (RM-03) and moves the application to
-PREINSCRIT, traced in state_transitions (RM-10). The academic manager's follow-up board (SA-97)
-reads these statuses and dates.
+has an open admission campaign (status open, today within its dates), records the consent
+(RM-03) and moves the application to PREINSCRIT, traced in state_transitions (RM-10). The
+academic manager's follow-up board (SA-97) reads these statuses and dates.
 """
 
 import hashlib
 import secrets
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -145,6 +145,24 @@ def _active_consent(session: Session, candidate: Candidate) -> Consent | None:
     )
 
 
+def open_campaign(
+    session: Session, institution_id: uuid.UUID, today: date | None = None
+) -> AdmissionCampaign | None:
+    """The institution's campaign that accepts submissions: status open AND today in its window.
+
+    Both days of the window are included, like the validity dates of the published data.
+    """
+    today = today or date.today()
+    return session.scalar(
+        select(AdmissionCampaign).where(
+            AdmissionCampaign.institution_id == institution_id,
+            AdmissionCampaign.status == "open",
+            AdmissionCampaign.starts_on <= today,
+            AdmissionCampaign.ends_on >= today,
+        )
+    )
+
+
 def submit(
     session: Session,
     principal: Principal,
@@ -165,12 +183,7 @@ def submit(
         raise IncompleteError(
             "Cette formation n'est plus proposée : choisissez-en une autre", ["program_id"]
         )
-    campaign = session.scalar(
-        select(AdmissionCampaign).where(
-            AdmissionCampaign.institution_id == program.institution_id,
-            AdmissionCampaign.status == "open",
-        )
-    )
+    campaign = open_campaign(session, program.institution_id)
     if campaign is None:
         raise ConflictError("Aucune campagne d'admission n'est ouverte pour cet établissement")
     if session.scalar(

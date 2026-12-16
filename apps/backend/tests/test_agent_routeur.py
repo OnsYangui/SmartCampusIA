@@ -29,7 +29,7 @@ from app.models import AgentToolCall, Application, Candidate, Conversation
 from app.schemas.chat import ChatTurn
 from app.services.answering import Citation, GroundedAnswer
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
-from tests.factories import insert, new_program
+from tests.factories import insert, new_program, open_campaign
 
 ENTRETIEN = GroundedAnswer(
     "answered",
@@ -93,6 +93,7 @@ def visiteur(conn, session, catalog) -> tuple[Candidate, uuid.UUID]:
 
 @pytest.fixture
 def connecte(conn, session, catalog) -> tuple[Candidate, uuid.UUID]:
+    open_campaign(conn, catalog["iit"])  # sans campagne ouverte, la préinscription est refusée
     return _candidat(conn, session, compte=True)
 
 
@@ -630,7 +631,8 @@ def test_le_chat_renvoie_les_outils_et_la_source_du_catalogue(agent, visiteur, m
     assert corps["confirmation"] is None
 
 
-def test_le_flux_sse_envoie_la_confirmation(agent, session, conn, monkeypatch) -> None:
+def test_le_flux_sse_envoie_la_confirmation(agent, session, conn, catalog, monkeypatch) -> None:
+    open_campaign(conn, catalog["iit"])
     candidat, conversation = _candidat(conn, session, compte=True)
     app.dependency_overrides[get_chat_owner] = lambda: candidat
     Faux(monkeypatch, route("preinscrire", formation="licence info"))

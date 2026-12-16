@@ -55,6 +55,9 @@ TEXTES = {
         "rappel": "Reprenons votre démarche :",
         "deja_preinscrit": "Votre préinscription est déjà envoyée (« {formation} »). Suivez-la "
         "depuis votre espace candidat.",
+        "campagne_fermee": "La préinscription n'est pas ouverte pour « {formation} » "
+        "({etablissement}) pour le moment : aucune campagne d'admission n'est en cours. "
+        "Revenez plus tard ou contactez l'établissement.",
         "rdv_ferme": "Les rendez-vous d'entretien s'ouvrent une fois votre orientation validée "
         "par l'établissement.",
         "aucun_creneau": "Aucun créneau d'entretien n'est libre pour le moment. Revenez un peu "
@@ -88,6 +91,9 @@ TEXTES = {
         "rappel": "Back to your request:",
         "deja_preinscrit": "Your pre-registration has already been sent (“{formation}”). Follow "
         "it from your candidate space.",
+        "campagne_fermee": "Pre-registration is not open for “{formation}” ({etablissement}) "
+        "right now: no admission campaign is running. Please come back later or contact the "
+        "institution.",
         "rdv_ferme": "Interview appointments open once the institution has validated your "
         "orientation.",
         "aucun_creneau": "No interview slot is free for now. Please come back later.",
@@ -118,6 +124,8 @@ TEXTES = {
         "choisir": "أجب برقم الموعد (مثلا « 2 ») أو بيومه وساعته.",
         "rappel": "لنواصل طلبك:",
         "deja_preinscrit": "تم إرسال تسجيلك المسبق (« {formation} »). تابعه من فضاء المترشح.",
+        "campagne_fermee": "التسجيل المسبق غير مفتوح حاليا في « {formation} » ({etablissement}): "
+        "لا توجد حملة قبول جارية. عد لاحقا أو اتصل بالمؤسسة.",
         "rdv_ferme": "تفتح مواعيد المقابلة بعد أن تصادق المؤسسة على توجيهك.",
         "aucun_creneau": "لا يوجد موعد مقابلة متاح حاليا. عد لاحقا.",
         "deja_reserve": "لديك موعد مقابلة يوم {date} على الساعة {heure} ({lieu}).",
@@ -140,7 +148,7 @@ TEXTES = {
 }
 STATUTS = frozenset(
     {"question", "creneaux", "deja_preinscrit", "rdv_ferme", "aucun_creneau", "deja_reserve",
-     "abandon"}
+     "abandon", "campagne_fermee"}
 )  # fmt: skip
 
 
@@ -207,6 +215,11 @@ def rediger(
         return texte, "answered", None
     if statut == "deja_preinscrit":
         return t[statut].format(formation=resultat.get("formation") or "—"), "answered", None
+    if statut == "campagne_fermee":
+        texte = t[statut].format(
+            formation=resultat.get("formation") or "—", etablissement=resultat.get("etablissement")
+        )
+        return texte, "no_evidence", None
     return t.get(statut, t["abandon"]), "no_evidence", None
 
 

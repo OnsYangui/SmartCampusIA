@@ -18,7 +18,7 @@ from app.core.config import get_settings
 from app.core.db import get_session
 from app.main import app
 from app.models import AgentConfirmation, AgentToolCall, Application, Candidate
-from tests.factories import insert
+from tests.factories import insert, open_campaign
 
 
 @pytest.fixture
@@ -64,6 +64,7 @@ def visiteur(conn: Connection, session: Session, catalog) -> securite.Acteur:
 
 @pytest.fixture
 def candidat(conn: Connection, session: Session, catalog) -> securite.Acteur:
+    open_campaign(conn, catalog["iit"])  # sans campagne ouverte, la préinscription est refusée
     candidat, conversation = _candidat(conn, compte=True)
     return securite.Acteur(session.get_one(Candidate, candidat), conversation)
 
@@ -343,10 +344,15 @@ def _url(acteur, confirmation) -> str:
     return URL.format(conversation=acteur.conversation_id, confirmation=confirmation)
 
 
+def _campagne_statut(conn: Connection, statut: str) -> None:
+    conn.execute(text("UPDATE admission_campaigns SET status = :s"), {"s": statut})
+
+
 def test_confirmer_enregistre_la_preinscription_une_seule_fois(
     client, session, conn, candidat, catalog
 ) -> None:
     confirmation = _proposer(session, candidat)
+    _campagne_statut(conn, "closed")  # la campagne se ferme entre la demande et le clic
     reponse = client.post(_url(candidat, confirmation), json={"accepted": True})
     assert reponse.status_code == 200
     corps = reponse.json()
@@ -369,10 +375,14 @@ def test_confirmer_enregistre_la_preinscription_une_seule_fois(
     assert len(_applications(session, candidat)) == 1
 
 
-def test_confirmer_remplace_la_formation_du_brouillon(client, session, candidat, catalog) -> None:
-    client.post(_url(candidat, _proposer(session, candidat)), json={"accepted": True})
-    confirmation = _proposer(session, candidat, "prépa")
-    client.post(_url(candidat, confirmation), json={"accepted": True})
+def test_confirmer_remplace_la_formation_du_brouillon(
+    client, session, conn, candidat, catalog
+) -> None:
+    for formation in ("licence info", "prépa"):
+        _campagne_statut(conn, "open")
+        confirmation = _proposer(session, candidat, formation)
+        _campagne_statut(conn, "closed")  # le brouillon reste, la préinscription ne part pas
+        client.post(_url(candidat, confirmation), json={"accepted": True})
     (application,) = _applications(session, candidat)
     assert application.program_id == catalog["prepa"]
 

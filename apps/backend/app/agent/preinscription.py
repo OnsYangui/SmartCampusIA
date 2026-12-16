@@ -191,6 +191,24 @@ def lignes(valeurs: dict[str, str]) -> list[dict[str, str]]:
     return [{"champ": champ, "valeur": affiche[champ]} for champ in CHAMPS]
 
 
+def campagne_fermee(session: Session, valeurs: dict[str, str]) -> dict[str, Any] | None:
+    """La formation choisie n'a pas de campagne ouverte : inutile de poser les questions.
+
+    Refait à chaque étape, donc aussi au récapitulatif ; le clic « Confirmer » la refait encore
+    (`applications.submit`).
+    """
+    if not valeurs.get("program_id"):
+        return None
+    programme = get_active_program(session, uuid.UUID(valeurs["program_id"]))
+    if programme is None or applications.open_campaign(session, programme.institution_id):
+        return None  # une formation retirée est dite à la confirmation, comme avant
+    return {
+        "statut": "campagne_fermee",
+        "formation": programme.name,
+        "etablissement": programme.institution.code,
+    }
+
+
 def preparer(session: Session, acteur: Any, arguments: dict[str, Any]) -> dict[str, Any]:
     """La question suivante, ou le récapitulatif à confirmer. N'écrit rien dans le dossier."""
     candidat, conversation_id = acteur.candidat, acteur.conversation_id
@@ -230,6 +248,10 @@ def preparer(session: Session, acteur: Any, arguments: dict[str, Any]) -> dict[s
             return lu
         else:
             invalide = champ
+
+    if fermee := campagne_fermee(session, valeurs):
+        demarches.effacer(session, conversation_id)  # rien à reprendre, rien à confirmer
+        return fermee
 
     manquant = invalide or next((c for c in CHAMPS if not valeurs.get(c)), None)
     etat["champ"] = manquant

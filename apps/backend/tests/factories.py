@@ -1,13 +1,28 @@
 """Rows shared by the catalogue tests."""
 
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from sqlalchemy import Connection, text
 
 UNKNOWN_ID = "00000000-0000-0000-0000-000000000000"
 CATALOG_ENTRIES = {"programs", "program_specialties", "subjects"}
+
+
+def open_campaign(conn: Connection, institution: uuid.UUID) -> uuid.UUID:
+    """An admission campaign that accepts submissions today (open, window around today)."""
+    today = date.today()
+    return insert(
+        conn,
+        "admission_campaigns",
+        institution_id=institution,
+        name="Admissions test",
+        academic_year="2026-2027",
+        starts_on=today - timedelta(days=30),
+        ends_on=today + timedelta(days=300),
+        status="open",
+    )
 
 
 def insert(conn: Connection, table: str, **values: Any) -> uuid.UUID:
