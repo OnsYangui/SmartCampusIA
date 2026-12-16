@@ -18,13 +18,15 @@ export type ChatSource = {
   label: string
   href?: string | null
 }
+/** SA-76 — one line of the summary: the field (translated by the card) and its value. */
+export type SummaryLine = { champ: string; valeur: string }
 /** SA-63 — a write the agent prepared: nothing is saved before the candidate's click. */
 export type PendingAction = {
   id: string
-  /** The tool that writes, e.g. `preinscrire`. */
+  /** The tool that writes: `preinscrire` or `reserver_entretien` (SA-76). */
   outil: string
-  /** What will be saved: `action` (enregistrer, remplacer), `formation`, `code`, `etablissement`. */
-  recapitulatif: Record<string, string | null>
+  /** What will be done (`soumettre`, `reserver`) and the summary to check, line by line. */
+  recapitulatif: { action: string; lignes: SummaryLine[] }
   /** ISO time after which the server refuses the click. */
   expire_le: string
 }
@@ -72,7 +74,7 @@ type ChatContextValue = {
   decide: (
     index: number,
     accepted: boolean,
-    /** The assistant's reply to show once saved or cancelled, in the visitor's language. */
+    /** Fallback replies, when the server sends none (it writes them in the visitor's language). */
     replies: Partial<Record<Decision, string>>
   ) => Promise<Decision | "forbidden" | "failed">
 }
@@ -261,6 +263,16 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           ? "expiree"
           : null
       if (!decision) return "failed" as const
+      // SA-76 — the server's reply says what was really done (sent, kept as draft, booked…).
+      let serverReply: string | undefined
+      if (response.ok) {
+        try {
+          const body = (await response.json()) as { message?: unknown }
+          if (typeof body.message === "string") serverReply = body.message
+        } catch {
+          serverReply = undefined
+        }
+      }
       setMessages((current) => {
         const next = current.map((message, position) =>
           position === index ? { ...message, decision } : message
@@ -268,7 +280,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         window.sessionStorage.setItem(MESSAGES_KEY, JSON.stringify(next))
         return next
       })
-      const reply = replies[decision]
+      const reply = serverReply ?? replies[decision]
       if (reply)
         append({ role: "assistant", content: reply, status: "answered" })
       return decision

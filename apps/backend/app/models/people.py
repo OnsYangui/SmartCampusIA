@@ -131,6 +131,8 @@ class Conversation(Timestamped, Base):
     last_message_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # SA-66 : diplôme, niveau, domaine et objectifs donnés au fil du chat pour l'orientation.
     orientation_profile: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # SA-76 : la démarche que l'agent mène dans le chat (préinscription, rendez-vous).
+    agent_procedure: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
 
 class Message(Timestamped, Base):

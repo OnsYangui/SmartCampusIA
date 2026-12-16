@@ -22,7 +22,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.agent import orientation, preinscription
+from app.agent import demarches, orientation, preinscription, rendezvous
 from app.agent.configuration import Configuration
 from app.agent.outils import CANDIDAT, FONCTIONS, OUTILS, VISITEUR
 from app.core.config import Settings
@@ -30,8 +30,14 @@ from app.models import AgentConfirmation, AgentToolCall, Candidate
 
 logger = logging.getLogger(__name__)
 
-# Opérations d'écriture : préparer (sans rien écrire) puis appliquer (après confirmation).
-ECRITURES = {"preinscrire": (preinscription.preparer, preinscription.appliquer)}
+# Opérations d'écriture (SA-76) : préparer pas à pas, sans rien écrire dans le dossier, puis
+# appliquer après la confirmation du candidat.
+ECRITURES = {
+    "preinscrire": (preinscription.preparer, preinscription.appliquer),
+    "reserver_entretien": (rendezvous.preparer, rendezvous.appliquer),
+}
+# La trace d'un appel : une question d'une démarche (SA-76) est une « etape ».
+ISSUES = {"confirmation_requise": "confirmation_requise", "question": "etape", "creneaux": "etape"}
 
 
 @dataclass
@@ -75,8 +81,13 @@ def refus(
         return "limite_atteinte"
     maintenant = datetime.now(UTC)
     recents = select(func.count()).where(AgentToolCall.conversation_id == acteur.conversation_id)
+    # Les étapes d'une démarche (SA-76) ne comptent pas : une réponse au formulaire n'appelle
+    # pas le modèle et n'écrit rien ; seule la confirmation finale écrit.
     par_minute = session.scalar(
-        recents.where(AgentToolCall.created_at > maintenant - timedelta(minutes=1))
+        recents.where(
+            AgentToolCall.created_at > maintenant - timedelta(minutes=1),
+            AgentToolCall.outcome != "etape",
+        )
     )
     if par_minute >= settings.agent_max_tool_calls_per_minute:
         return "limite_atteinte"
@@ -154,7 +165,7 @@ def executer(
         logger.exception("Outil %s en échec", code)
         _tracer(session, acteur, code, arguments, h, "erreur")
         return {"statut": "erreur"}
-    issue = resultat["statut"] if resultat["statut"] == "confirmation_requise" else "ok"
+    issue = ISSUES.get(resultat["statut"], "ok")
     _tracer(session, acteur, code, arguments, h, issue)
     return resultat
 
@@ -164,9 +175,9 @@ def _mettre_en_attente(
 ) -> dict[str, Any]:
     """Écriture demandée : rien n'est écrit, le candidat reçoit un récapitulatif à confirmer."""
     preparer, _ = ECRITURES[code]
-    recapitulatif = preparer(session, acteur.candidat, arguments)
+    recapitulatif = preparer(session, acteur, arguments)
     if recapitulatif["statut"] != "ok":
-        return recapitulatif  # formation ambiguë, introuvable, information manquante…
+        return recapitulatif  # question suivante, créneaux à choisir, formation ambiguë…
     # Une seule demande en attente par opération et par conversation : la nouvelle remplace.
     for ancienne in session.scalars(
         select(AgentConfirmation).where(
@@ -180,7 +191,7 @@ def _mettre_en_attente(
         conversation_id=acteur.conversation_id,
         tool=code,
         arguments=recapitulatif,
-        summary={k: v for k, v in recapitulatif.items() if k not in ("statut", "program_id")},
+        summary={"action": recapitulatif["action"], "lignes": recapitulatif["lignes"]},
         expires_at=datetime.now(UTC) + timedelta(minutes=settings.agent_confirmation_minutes),
     )
     session.add(attente)
@@ -228,6 +239,8 @@ def decider(
         raise ConfirmationImpossible("Cette demande a expiré : redemandez-la dans le chat.")
     if not accepte:
         attente.status, attente.decided_at = "annulee", maintenant
+        if attente.tool == "reserver_entretien":  # la liste montrée n'est plus à jour
+            demarches.effacer(session, conversation_id)
         session.commit()
         return attente
     # Les droits sont vérifiés à nouveau au moment d'écrire, pas seulement à la demande.
@@ -240,6 +253,8 @@ def decider(
     _, appliquer = ECRITURES[attente.tool]
     resultat = appliquer(session, candidat, attente.arguments)
     attente.result = resultat
+    if resultat["statut"] in ("ok", "brouillon"):  # la démarche est terminée
+        demarches.effacer(session, conversation_id)
     session.add(
         AgentToolCall(
             conversation_id=conversation_id,

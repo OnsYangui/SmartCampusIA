@@ -13,23 +13,37 @@ Graphe fixe (docs/architecture-agentique.md) :
   leurs sources ; le RAG garde sa propre rédaction vérifiée. Le modèle n'écrit jamais un fait
   du catalogue lui-même.
 Salutations, remerciements et tentatives d'injection sont traités comme avant, sans le routeur.
+SA-76 : pendant une démarche (préinscription, rendez-vous), la réponse du candidat à la question
+posée va directement à l'outil, sans le modèle ; « annuler » l'arrête ; une autre question est
+traitée normalement, puis l'agent rappelle la question en attente.
 """
 
 import logging
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from typing import Any, Literal, TypedDict
 
 import httpx
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from app.agent import configuration, orientation, reponses, securite
+from app.agent import (
+    configuration,
+    demarches,
+    demarches_textes,
+    orientation,
+    preinscription,
+    rendezvous,
+    reponses,
+    securite,
+)
 from app.agent.outils import OUTILS, trouver_formation
 from app.core.config import Settings
-from app.models import Candidate
+from app.models import AgentConfirmation, Candidate
 from app.schemas.chat import ChatTurn
 from app.services.answering import SMALL_TALK, Citation, Emit, GroundedAnswer, answer, language_of
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
@@ -40,6 +54,8 @@ from app.services.llm_gate import gate
 
 logger = logging.getLogger(__name__)
 
+# SA-76 : les démarches menées pas à pas, et qui sait lire la réponse à leur question.
+DEMARCHES = {"preinscrire": preinscription, "reserver_entretien": rendezvous}
 DOCUMENTS = "rechercher_documents"
 AUCUN = "aucun"
 Code = Literal[
@@ -49,6 +65,7 @@ Code = Literal[
     "orienter_candidat",
     "rechercher_documents",
     "preinscrire",
+    "reserver_entretien",
     "aucun",
 ]
 
@@ -69,6 +86,7 @@ class Route(BaseModel):
     domaine: str | None = None
     objectifs: str | None = None
     moyenne: float | None = None
+    creneau: str | None = None
     question_documents: str | None = Field(
         default=None,
         description="si deux outils : la partie de la demande pour rechercher_documents, recopiée",
@@ -85,6 +103,9 @@ REGLES = """Règles :
 - Le déroulement de l'entretien, les procédures, le paiement, les dates, la vie de
   l'établissement : rechercher_documents.
 - « Inscris-moi », « je veux me préinscrire en ... », « je choisis ... » : preinscrire.
+- Prendre ou réserver un rendez-vous d'entretien, les créneaux disponibles :
+  reserver_entretien (argument creneau si le candidat en cite un, par exemple « vendredi 14h »).
+  Le déroulement de l'entretien reste rechercher_documents.
 - second_outil : seulement si la demande pose deux questions reliées par « et » qui relèvent
   de deux outils différents. Exemple : « Quelles sont les conditions d'admission en licence et
   comment se passe l'entretien ? » donne outil = conditions_admission, formation = « licence »,
@@ -160,6 +181,8 @@ class Etat(TypedDict, total=False):
     resultats: list[tuple[str, dict[str, Any]]]  # (outil, résultat), dans l'ordre
     documents: GroundedAnswer | None
     tour: Tour
+    reponse: str | None  # SA-76 : le message répond à la question de la démarche en cours
+    abandon: bool  # SA-76 : « annuler » pendant une démarche
 
 
 def _question_en_cours(historique: Sequence[ChatTurn]) -> str | None:
@@ -198,6 +221,7 @@ def construire(
     """Le graphe d'un tour de chat ; la configuration (SA-67) est lue une fois par question."""
     config = configuration.lire(session)
     acteur = securite.Acteur(candidat, conversation_id)
+    demarche = demarches.lire(session, conversation_id)
 
     async def rag(question: str) -> GroundedAnswer:
         return await answer(session, settings, embed, question, historique, resume, emit)
@@ -207,9 +231,33 @@ def construire(
             securite.autoriser, session, settings, config, acteur, DOCUMENTS, question
         )
 
+    def abandonner(code: str) -> None:
+        """« Annuler » : la démarche et sa demande en attente sont oubliées, rien n'est écrit."""
+        demarches.effacer(session, conversation_id)
+        for attente in session.scalars(
+            select(AgentConfirmation).where(
+                AgentConfirmation.conversation_id == conversation_id,
+                AgentConfirmation.tool == code,
+                AgentConfirmation.status == "en_attente",
+            )
+        ):
+            attente.status, attente.decided_at = "annulee", datetime.now(UTC)
+        session.commit()
+
     async def router(etat: Etat) -> Etat:
         question = etat["question"]
-        if is_injection(question) or intent_of(question) in (*SMALL_TALK, "unclear"):
+        if is_injection(question):
+            return {"direct": True, "route": Route(outil=AUCUN, second_outil=AUCUN)}
+        # SA-76 : pendant une démarche, la réponse attendue ne passe pas par le modèle.
+        if demarche and demarche.get("outil") in DEMARCHES:
+            code = demarche["outil"]
+            if demarches.veut_annuler(question):
+                return {"direct": False, "route": Route(outil=code, second_outil=AUCUN),
+                        "abandon": True}  # fmt: skip
+            if await run_in_threadpool(DEMARCHES[code].comprend, session, demarche, question):
+                route = Route(outil=code, second_outil=AUCUN)
+                return {"direct": False, "route": route, "reponse": question}
+        if intent_of(question) in (*SMALL_TALK, "unclear"):
             return {"direct": True, "route": Route(outil=AUCUN, second_outil=AUCUN)}
         if emit and gate.busy(settings):
             await emit("stage", {"name": "queued"})
@@ -237,6 +285,10 @@ def construire(
                 }
             )
         logger.info("Route : %s + %s", route.outil, route.second_outil)
+        # Une réponse mal écrite à la question de la démarche : la démarche la redemande.
+        if demarche and demarche.get("champ") and route.outil in (AUCUN, demarche["outil"]):
+            route = Route(outil=demarche["outil"], second_outil=AUCUN)
+            return {"direct": False, "route": route, "reponse": question}
         return {"direct": False, "route": route}
 
     def suite(etat: Etat) -> str:
@@ -260,6 +312,9 @@ def construire(
         resultats: list[tuple[str, dict[str, Any]]] = []
         documentaire = None
         codes = a_executer(route)
+        if etat.get("abandon"):
+            await run_in_threadpool(abandonner, route.outil)
+            return {"resultats": [(route.outil, {"statut": "abandon"})], "documents": None}
         # Question mixte (M1) : le RAG ne reçoit que sa partie, sinon il répond aussi à l'autre.
         partie = route.question_documents if len(codes) > 1 else None
         for code in codes:
@@ -269,8 +324,10 @@ def construire(
                     documentaire = await rag(partie or question)
                 resultats.append((DOCUMENTS, {"statut": refus or "ok"}))
                 continue
-            arguments = {cle: getattr(route, cle) for cle in OUTILS[code].arguments}
-            if "formation" in arguments and not arguments["formation"]:
+            arguments = {cle: getattr(route, cle, None) for cle in OUTILS[code].arguments}
+            if code in DEMARCHES:
+                arguments |= {"reponse": etat.get("reponse"), "langue": language_of(question)}
+            if "formation" in arguments and not arguments["formation"] and not etat.get("reponse"):
                 arguments["formation"] = await run_in_threadpool(formation_citee, session, question)
             resultat = await run_in_threadpool(
                 securite.executer, session, settings, config, acteur, code, arguments
@@ -350,5 +407,11 @@ async def repondre(
     graphe = construire(
         session, settings, embed, candidat, conversation_id, historique, resume, emit
     )
+    demarche = await run_in_threadpool(demarches.lire, session, conversation_id)
     etat = await graphe.ainvoke({"question": question})
-    return etat["tour"]
+    tour = etat["tour"]
+    # SA-76 : une autre question pendant une démarche ; l'agent rappelle où il en était.
+    rappel = demarches_textes.rappel(demarche, language_of(question)) if demarche else None
+    if rappel and demarche and demarche.get("outil") not in tour.outils:
+        tour.reponse = replace(tour.reponse, message=f"{tour.reponse.message}\n\n{rappel}")
+    return tour

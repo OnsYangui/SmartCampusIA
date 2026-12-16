@@ -45,7 +45,7 @@ class AgentToolCall(Timestamped, Base):
     arguments: Mapped[dict[str, Any]] = mapped_column(JSONB)
     arguments_hash: Mapped[str] = mapped_column(String(64))
     # ok, refuse_role, outil_desactive, source_desactivee, limite_atteinte, repetition,
-    # confirmation_requise, erreur
+    # confirmation_requise, erreur, etape (une question d'une démarche, SA-76)
     outcome: Mapped[str] = mapped_column(String(30))
 
 
