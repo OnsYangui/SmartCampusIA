@@ -29,7 +29,7 @@ from app.models import AgentToolCall, Application, Candidate, Conversation
 from app.schemas.chat import ChatTurn
 from app.services.answering import Citation, GroundedAnswer
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
-from tests.factories import insert
+from tests.factories import insert, new_program
 
 ENTRETIEN = GroundedAnswer(
     "answered",
@@ -105,6 +105,7 @@ class Faux:
         self.questions: list[str] = []
         self.contextes: list[tuple] = []  # ce que le RAG a reçu après la question
         self.reponse: GroundedAnswer | None = None  # remplace la réponse figée du RAG
+        self.par_question: dict[str, GroundedAnswer] = {}  # une réponse pour une question exacte
         monkeypatch.setattr(routeur, "choisir", self.choisir)
         monkeypatch.setattr(routeur, "answer", self.answer)
 
@@ -119,7 +120,7 @@ class Faux:
         self.contextes.append(_args)
         if question.startswith("Bonjour"):
             return GroundedAnswer("smalltalk", "Bonjour ! Comment puis-je vous aider ?")
-        return self.reponse or ENTRETIEN
+        return self.par_question.get(question) or self.reponse or ENTRETIEN
 
 
 def route(outil: str, second: str = "aucun", **arguments) -> Route:
@@ -327,7 +328,7 @@ def test_une_question_mixte_sans_source_ne_donne_qu_un_refus(
     faux = _mixte(monkeypatch)
     faux.reponse = SANS_SOURCE
     tour = _repondre(session, visiteur, MIXTE)
-    assert len(faux.questions) == 1
+    assert faux.questions == [MIXTE, "comment se passe l'entretien ?"]  # puis sa seule partie
     assert tour.reponse.status == "no_evidence" and tour.reponse.citations == []
     assert tour.reponse.message.count("Je ne trouve") == 1  # l'avis du catalogue seul
     assert SANS_SOURCE.message not in tour.reponse.message and NON_TROUVEE in tour.reponse.message
@@ -678,3 +679,169 @@ def test_choisir_refuse_une_sortie_hors_schema(monkeypatch) -> None:
     _modele(monkeypatch, httpx.Response(200, json={"message": {"content": contenu}}))
     with pytest.raises(LLMResponseError):
         asyncio.run(routeur.choisir(get_settings(), "systeme", "?"))
+
+
+# --- Phase 2A : les défauts relevés par les vrais essais de bout en bout ---
+
+PRECEDENT = [
+    ChatTurn(role="user", content="Quel bac faut-il pour la licence en informatique ?"),
+    ChatTurn(
+        role="assistant",
+        content="Conditions d'admission publiées pour « Licence en informatique » (IIT) :\n"
+        "- Sections du bac acceptées : Mathématiques [1]",
+    ),
+]
+
+
+@pytest.mark.parametrize("outil", ["frais_formation", "conditions_admission"])
+def test_une_question_de_suivi_reprend_la_formation_de_la_conversation(
+    session, visiteur, monkeypatch, outil
+) -> None:
+    """« Et les frais ? » : le modèle n'a rien extrait, la formation vient de la conversation."""
+    faux = Faux(monkeypatch, route(outil))
+    tour = _repondre(session, visiteur, "Et les frais ?", PRECEDENT)
+    assert "Licence en informatique" in tour.reponse.message
+    assert faux.questions == []  # ni repli vers les documents, ni frais d'autres formations
+    assert tour.outils == [outil]
+
+
+def test_sans_formation_connue_l_agent_demande_laquelle(session, visiteur, monkeypatch) -> None:
+    faux = Faux(monkeypatch, route("frais_formation"))
+    tour = _repondre(session, visiteur, "Et les frais ?")
+    assert tour.reponse.status == "clarification" and tour.reponse.citations == []
+    assert "Quelle formation" in tour.reponse.message and "None" not in tour.reponse.message
+    assert faux.questions == [] and tour.outils == ["frais_formation"]
+
+
+def test_une_formation_citee_dans_la_conversation_mais_ambigue_n_est_pas_devinee(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("frais_formation"))
+    historique = [ChatTurn(role="user", content="Je cherche une licence")]
+    tour = _repondre(session, visiteur, "Et les frais ?", historique)
+    assert tour.reponse.status == "clarification" and faux.questions == []
+
+
+def test_une_ecriture_ne_reprend_pas_la_formation_de_la_conversation(
+    session, connecte, monkeypatch
+) -> None:
+    """Seules les lectures déduisent la formation de l'historique : jamais une préinscription."""
+    Faux(monkeypatch, route("preinscrire"))
+    tour = _repondre(session, connecte, "Inscris-moi", PRECEDENT)
+    assert tour.confirmation is None and tour.reponse.status == "clarification"
+
+
+def test_l_arabe_garde_l_etablissement_nomme_et_ne_propose_pas_l_autre(
+    session, visiteur, monkeypatch
+) -> None:
+    """C7 : le modèle rend « licence » ; l'ISB n'est pas proposée, la question dit IIT."""
+    Faux(monkeypatch, route("conditions_admission", formation="licence", etablissement="IIT"))
+    tour = _repondre(session, visiteur, "ما هي شروط القبول في الإجازة في الإعلامية في IIT ؟")
+    assert "Licence en informatique" in tour.reponse.message
+    assert "gestion" not in tour.reponse.message and tour.reponse.status == "answered"
+
+
+def test_le_tunisien_se_depart_avec_le_niveau_et_l_etablissement_de_la_phrase(
+    session, conn, visiteur, catalog, monkeypatch
+) -> None:
+    """C8 : « الإعلامية » seul va à deux formations de l'IIT ; « إجازة » de la phrase tranche."""
+    new_program(
+        conn, catalog["iit"], "IIT-ING-INFO", name="Ingénieur en génie informatique",
+        type="ingenieur", field="Génie informatique",
+    )  # fmt: skip
+    Faux(monkeypatch, route("conditions_admission", formation="الإعلامية", etablissement="IIT"))
+    tour = _repondre(session, visiteur, "شنوة الشروط باش نقرا إجازة في الإعلامية في IIT ؟")
+    assert "Licence en informatique" in tour.reponse.message
+    assert tour.reponse.status == "answered"
+
+
+def test_une_ambiguite_reelle_reste_une_question_posee_au_candidat(
+    session, visiteur, monkeypatch
+) -> None:
+    Faux(monkeypatch, route("conditions_admission", formation="licence"))
+    tour = _repondre(session, visiteur, "Quelles conditions pour la licence ?")
+    assert tour.reponse.status == "clarification"
+    assert "Licence en informatique" in tour.reponse.message and "gestion" in tour.reponse.message
+
+
+def test_une_question_mixte_refusee_par_les_gardes_garde_la_partie_documentaire(
+    session, visiteur, monkeypatch
+) -> None:
+    """C5 : le RAG refuse la demande entière (valeur non sourcée) ; sa partie seule est sourcée."""
+    faux = _mixte(monkeypatch)
+    refus = GroundedAnswer("no_evidence", "Je ne trouve pas.", guard="unsupported_value")
+    faux.par_question = {MIXTE: refus}
+    tour = _repondre(session, visiteur, MIXTE)
+    assert faux.questions == [MIXTE, "comment se passe l'entretien ?"]
+    avis, reponse = tour.reponse.message.split("\n\n")
+    assert avis.startswith(NON_TROUVEE) and reponse == ENTRETIEN.message
+    assert tour.reponse.status == "answered" and tour.reponse.citations == ENTRETIEN.citations
+    assert tour.reponse.guard is None
+
+
+def test_une_partie_documentaire_elle_aussi_refusee_ne_donne_qu_un_refus(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = _mixte(monkeypatch)
+    faux.reponse = GroundedAnswer("no_evidence", "Je ne trouve pas.", guard="unsupported_value")
+    tour = _repondre(session, visiteur, MIXTE)
+    assert len(faux.questions) == 2  # la demande entière, puis sa seule partie : pas de boucle
+    assert tour.reponse.status == "no_evidence" and tour.reponse.citations == []
+    assert tour.reponse.message.count("Je ne trouve") == 1
+
+
+def test_une_formation_inconnue_seule_n_a_pas_de_seconde_tentative(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(monkeypatch, route("conditions_admission", formation=INCONNUE))
+    faux.reponse = GroundedAnswer("no_evidence", "Je ne trouve pas.", guard="ungrounded")
+    _repondre(session, visiteur, f"Conditions d'admission pour {INCONNUE} ?")
+    assert len(faux.questions) == 1
+
+
+def test_les_bourses_et_les_stages_sont_des_questions_de_documents() -> None:
+    """C9 : le modèle envoyait « المنح الدراسية » au catalogue ; la règle les nomme."""
+    documents = next(r for r in routeur.REGLES.split("\n- ") if "rechercher_documents" in r)
+    assert "bourses" in documents and "المنح" in documents
+
+
+@pytest.mark.parametrize(
+    ("question", "attendue"),
+    [
+        (f"Conditions pour {INCONNUE} et comment se passe l'entretien à l'IIT ?",
+         "comment se passe l'entretien ? (IIT)"),
+        (f"Conditions pour {INCONNUE} et comment se passe l'entretien à l'ISB ?",
+         "comment se passe l'entretien ? (ISB)"),
+        (MIXTE, "comment se passe l'entretien ?"),  # aucun établissement dit : aucun ajouté
+    ],
+)  # fmt: skip
+def test_la_reprise_documentaire_garde_l_etablissement_dit_par_le_candidat(
+    session, visiteur, monkeypatch, question, attendue
+) -> None:
+    """C5 : sans « IIT », la partie seule remonte des passages d'autres établissements."""
+    faux = _mixte(monkeypatch)
+    faux.par_question = {
+        question: GroundedAnswer("no_evidence", "Je ne trouve pas.", guard="unsupported_value")
+    }
+    tour = _repondre(session, visiteur, question)
+    assert faux.questions == [question, attendue]
+    assert tour.reponse.status == "answered" and tour.reponse.citations == ENTRETIEN.citations
+    assert tour.reponse.message.count(NON_TROUVEE) == 1  # l'avis du catalogue reste dit
+
+
+def test_la_reprise_documentaire_n_ajoute_pas_un_etablissement_deja_dans_la_partie(
+    session, visiteur, monkeypatch
+) -> None:
+    faux = Faux(
+        monkeypatch,
+        route(
+            "conditions_admission",
+            "rechercher_documents",
+            formation=INCONNUE,
+            question_documents="l'entretien à l'IIT ?",
+        ),
+    )
+    question = f"Conditions pour {INCONNUE} et l'entretien à l'IIT ?"
+    faux.par_question = {question: GroundedAnswer("no_evidence", "Non.", guard="off_question")}
+    _repondre(session, visiteur, question)
+    assert faux.questions == [question, "l'entretien à l'IIT ?"]

@@ -19,6 +19,7 @@ traitée normalement, puis l'agent rappelle la question en attente.
 """
 
 import logging
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -41,7 +42,13 @@ from app.agent import (
     reponses,
     securite,
 )
-from app.agent.outils import OUTILS, repli_documents, trouver_formation
+from app.agent.outils import (
+    LECTURES_PAR_FORMATION,
+    OUTILS,
+    preciser_formation,
+    repli_documents,
+    trouver_formation,
+)
 from app.core.config import Settings
 from app.models import AgentConfirmation, Candidate
 from app.schemas.chat import ChatTurn
@@ -49,7 +56,7 @@ from app.services.answering import SMALL_TALK, Citation, Emit, GroundedAnswer, a
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
 from app.services.guards import is_injection
 from app.services.indexing import Embedder
-from app.services.intent import intent_of
+from app.services.intent import institutions_in, intent_of
 from app.services.llm_gate import gate
 
 logger = logging.getLogger(__name__)
@@ -100,8 +107,9 @@ REGLES = """Règles :
 - La liste des formations, « quelles licences proposez-vous » : rechercher_formations.
 - orienter_candidat seulement si le candidat ne sait pas quoi choisir ou décrit son profil
   (bac, niveau, domaine, objectif) pour qu'on lui propose des formations.
-- Le déroulement de l'entretien, les procédures, le paiement, les dates, la vie de
-  l'établissement : rechercher_documents.
+- Le déroulement de l'entretien, les procédures, le paiement, les dates, les bourses
+  (المنح الدراسية), les stages, la mobilité internationale, la vie de l'établissement :
+  rechercher_documents.
 - « Inscris-moi », « je veux me préinscrire en ... », « je choisis ... » : preinscrire.
 - Prendre ou réserver un rendez-vous d'entretien, les créneaux disponibles :
   reserver_entretien (argument creneau si le candidat en cite un, par exemple « vendredi 14h »).
@@ -201,6 +209,34 @@ def formation_citee(session: Session, question: str) -> str | None:
     """Le modèle a oublié la formation : on la lit dans la phrase, si elle y est nette."""
     resolution = trouver_formation(session, question)
     return resolution.formation.code if resolution.statut == "ok" and resolution.formation else None
+
+
+_NOM_CITE = re.compile(r"«\s*([^»]{2,80}?)\s*»")
+
+
+def formation_du_contexte(session: Session, historique: Sequence[ChatTurn]) -> str | None:
+    """« Et les frais ? » : la formation dont on parlait, lue dans les derniers échanges.
+
+    Le candidat la dit en toutes lettres ; l'assistant la cite entre « ». Seule une formation
+    nette compte : deux formations possibles, ou aucune, et l'agent demande laquelle.
+    """
+    for tour in reversed(historique[-6:]):
+        textes = [tour.content] if tour.role == "user" else _NOM_CITE.findall(tour.content)
+        for texte in textes:
+            resolution = trouver_formation(session, texte)
+            if resolution.statut == "ok" and resolution.formation:
+                return resolution.formation.code
+    return None
+
+
+def partie_documentaire(question: str, partie: str) -> str:
+    """La partie documentaire d'une question mixte, avec l'établissement que le candidat a dit.
+
+    Recopiée seule, elle perd « à l'IIT » et le RAG remonte les passages des autres
+    établissements. Seuls les établissements écrits dans la question sont ajoutés.
+    """
+    manquants = [c for c in institutions_in(question) if c not in institutions_in(partie)]
+    return f"{partie} ({', '.join(manquants)})" if manquants else partie
 
 
 def a_executer(route: Route) -> list[str]:
@@ -326,6 +362,16 @@ def construire(
                 arguments |= {"reponse": etat.get("reponse"), "langue": language_of(question)}
             if "formation" in arguments and not arguments["formation"] and not etat.get("reponse"):
                 arguments["formation"] = await run_in_threadpool(formation_citee, session, question)
+                if not arguments["formation"] and code in LECTURES_PAR_FORMATION:
+                    # Une lecture seulement : une écriture ne devine jamais la formation.
+                    arguments["formation"] = await run_in_threadpool(
+                        formation_du_contexte, session, historique
+                    )
+            elif code in LECTURES_PAR_FORMATION and arguments.get("formation"):
+                arguments["formation"] = await run_in_threadpool(
+                    preciser_formation, session, arguments["formation"], route.etablissement,
+                    question,
+                )  # fmt: skip
             faits[code] = await run_in_threadpool(
                 securite.executer, session, settings, config, acteur, code, arguments
             )
@@ -342,6 +388,10 @@ def construire(
             if not refus:
                 # Repli : toute la demande, comme posée ; sinon la partie du RAG.
                 documentaire = await rag(question if repli else partie or question)
+                if repli and partie and documentaire.status == "no_evidence":
+                    # Question mixte : les passages de la demande entière ont servi la formation
+                    # inconnue, pas l'autre question. Ses propres passages, mêmes gardes.
+                    documentaire = await rag(partie_documentaire(question, partie))
         # Seule une question à un outil est remplacée par les documents : dans une question
         # mixte, le RAG peut ne répondre qu'à une partie, et l'avis du catalogue reste dit.
         seul = DOCUMENTS not in codes
