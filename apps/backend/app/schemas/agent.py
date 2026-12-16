@@ -53,6 +53,7 @@ class ConfirmationDecision(BaseModel):
 
 class ConfirmationOut(BaseModel):
     id: str
-    status: str  # confirmee, annulee
+    status: str  # la décision du candidat : confirmee, annulee (pas le résultat métier)
     message: str  # la réponse de l'assistant, ajoutée à la conversation
     result: dict | None = None
+    outcome: str | None = None  # le résultat métier (result.statut) : ok, brouillon, creneau_pris…

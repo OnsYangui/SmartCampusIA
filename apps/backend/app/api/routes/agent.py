@@ -122,5 +122,9 @@ def decide_confirmation(
     message = _message(attente)
     add_message(session, conversation, owner, "assistant", message, settings)
     return ConfirmationOut(
-        id=str(attente.id), status=attente.status, message=message, result=attente.result
+        id=str(attente.id),
+        status=attente.status,
+        message=message,
+        result=attente.result,
+        outcome=(attente.result or {}).get("statut"),
     )

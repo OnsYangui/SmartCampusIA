@@ -190,6 +190,46 @@ def executer(
     return resultat
 
 
+def _clore(attente: AgentConfirmation, statut: str, quand: datetime) -> None:
+    """Décision prise : la demande ne garde que l'action et la langue de la réponse.
+
+    Le dossier (arguments, récapitulatif) ne sert qu'à exécuter ce que le candidat a vu ;
+    ce qui a été fait reste dans `result`, dans les tables métier et dans la trace HMAC.
+    """
+    attente.status, attente.decided_at = statut, quand
+    attente.arguments = {
+        cle: attente.arguments[cle] for cle in ("action", "langue") if cle in attente.arguments
+    }
+    attente.summary = {"action": attente.summary.get("action")}
+
+
+def annuler_demandes(session: Session, conversation_id: uuid.UUID, code: str) -> None:
+    """Les demandes en attente de cette opération sont annulées et ne gardent plus le dossier."""
+    maintenant = datetime.now(UTC)
+    for ancienne in session.scalars(
+        select(AgentConfirmation).where(
+            AgentConfirmation.conversation_id == conversation_id,
+            AgentConfirmation.tool == code,
+            AgentConfirmation.status == "en_attente",
+        )
+    ):
+        _clore(ancienne, "annulee", maintenant)
+    session.flush()
+
+
+def _expirer_perimees(session: Session, conversation_id: uuid.UUID) -> None:
+    """Les demandes dont le délai est passé sont closes, quelle que soit l'opération."""
+    maintenant = datetime.now(UTC)
+    for perimee in session.scalars(
+        select(AgentConfirmation).where(
+            AgentConfirmation.conversation_id == conversation_id,
+            AgentConfirmation.status == "en_attente",
+            AgentConfirmation.expires_at <= maintenant,
+        )
+    ):
+        _clore(perimee, "expiree", maintenant)
+
+
 def _mettre_en_attente(
     session: Session, settings: Settings, acteur: Acteur, code: str, arguments: dict[str, Any]
 ) -> dict[str, Any]:
@@ -199,14 +239,8 @@ def _mettre_en_attente(
     if recapitulatif["statut"] != "ok":
         return recapitulatif  # question suivante, créneaux à choisir, formation ambiguë…
     # Une seule demande en attente par opération et par conversation : la nouvelle remplace.
-    for ancienne in session.scalars(
-        select(AgentConfirmation).where(
-            AgentConfirmation.conversation_id == acteur.conversation_id,
-            AgentConfirmation.tool == code,
-            AgentConfirmation.status == "en_attente",
-        )
-    ):
-        ancienne.status, ancienne.decided_at = "annulee", datetime.now(UTC)
+    _expirer_perimees(session, acteur.conversation_id)
+    annuler_demandes(session, acteur.conversation_id, code)
     attente = AgentConfirmation(
         conversation_id=acteur.conversation_id,
         tool=code,
@@ -229,6 +263,19 @@ def _mettre_en_attente(
 
 class ConfirmationImpossible(Exception):
     """Déjà utilisée, annulée, expirée, ou plus autorisée : rien n'est écrit (409)."""
+
+
+def _echec(session: Session, confirmation_id: uuid.UUID) -> None:
+    """L'opération a levé une erreur. Ce qu'elle n'a pas validé est annulé ; si le service avait
+    déjà validé sa transaction, la demande est close (jamais rejouée) et n'garde pas le dossier."""
+    session.rollback()
+    attente = session.scalar(
+        select(AgentConfirmation).where(AgentConfirmation.id == confirmation_id).with_for_update()
+    )
+    if attente is not None and attente.status == "confirmee" and attente.result is None:
+        attente.result = {"statut": "erreur"}
+        _clore(attente, "confirmee", attente.decided_at or datetime.now(UTC))
+        session.commit()
 
 
 def decider(
@@ -254,11 +301,11 @@ def decider(
         raise ConfirmationImpossible("Cette demande a déjà été traitée.")
     maintenant = datetime.now(UTC)
     if attente.expires_at <= maintenant:
-        attente.status, attente.decided_at = "expiree", maintenant
+        _clore(attente, "expiree", maintenant)
         session.commit()
         raise ConfirmationImpossible("Cette demande a expiré : redemandez-la dans le chat.")
     if not accepte:
-        attente.status, attente.decided_at = "annulee", maintenant
+        _clore(attente, "annulee", maintenant)
         if attente.tool == "reserver_entretien":  # la liste montrée n'est plus à jour
             demarches.effacer(session, conversation_id)
         session.commit()
@@ -271,7 +318,12 @@ def decider(
     attente.status, attente.decided_at = "confirmee", maintenant
     session.flush()
     _, appliquer = ECRITURES[attente.tool]
-    resultat = appliquer(session, candidat, attente.arguments)
+    dossier = attente.arguments  # la demande est effacée plus bas : trace et langue d'abord
+    try:
+        resultat = appliquer(session, candidat, dossier)
+    except Exception:
+        _echec(session, attente.id)
+        raise
     attente.result = resultat
     if resultat["statut"] in ("ok", "brouillon"):  # la démarche est terminée
         demarches.effacer(session, conversation_id)
@@ -279,10 +331,11 @@ def decider(
         AgentToolCall(
             conversation_id=conversation_id,
             tool=attente.tool,
-            arguments=_champs(attente.arguments),  # pas le dossier : il reste dans la demande
-            arguments_hash=empreinte(attente.arguments),
+            arguments=_champs(dossier),  # les noms des champs, jamais leurs valeurs
+            arguments_hash=empreinte(dossier),
             outcome="ok" if resultat["statut"] == "ok" else resultat["statut"],
         )
     )
+    _clore(attente, "confirmee", maintenant)  # après l'écriture : le dossier a été consommé
     session.commit()
     return attente

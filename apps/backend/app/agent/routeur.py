@@ -22,13 +22,11 @@ import logging
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
 from typing import Any, Literal, TypedDict
 
 import httpx
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -50,7 +48,7 @@ from app.agent.outils import (
     trouver_formation,
 )
 from app.core.config import Settings
-from app.models import AgentConfirmation, Candidate
+from app.models import Candidate
 from app.schemas.chat import ChatTurn
 from app.services.answering import SMALL_TALK, Citation, Emit, GroundedAnswer, answer, language_of
 from app.services.chat import LLMResponseError, LLMTimeoutError, LLMUnavailableError
@@ -270,14 +268,7 @@ def construire(
     def abandonner(code: str) -> None:
         """« Annuler » : la démarche et sa demande en attente sont oubliées, rien n'est écrit."""
         demarches.effacer(session, conversation_id)
-        for attente in session.scalars(
-            select(AgentConfirmation).where(
-                AgentConfirmation.conversation_id == conversation_id,
-                AgentConfirmation.tool == code,
-                AgentConfirmation.status == "en_attente",
-            )
-        ):
-            attente.status, attente.decided_at = "annulee", datetime.now(UTC)
+        securite.annuler_demandes(session, conversation_id, code)
         session.commit()
 
     async def router(etat: Etat) -> Etat:
