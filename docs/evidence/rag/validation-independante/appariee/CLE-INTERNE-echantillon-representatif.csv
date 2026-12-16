@@ -1,0 +1,78 @@
+﻿rep_id;question_id;type;ref_pair_id;langue;question;historique;reponse;citations;population;population_difference
+R01;d003;identique;;FR;Quels types de bourses l'IIT accorde-t-il ?;;"L'IIT accorde quatre types de bourses : Excellence, Performance, Notoriété, Aide sociale et Besoins spéciaux [1].
+Information en attente de vérification : cette page officielle n'est pas confirmée comme à jour. Ne vous y fiez pas pour les frais ou l'admission sans confirmation de l'établissement.";iit.tn__test__bourse;90;29
+R02;d004;difference;P27;FR;En combien d'années obtient-on le diplôme d'architecte à l'IIT ?;;;;90;29
+R03;d005;difference;P03;FR;Quels métiers prépare la licence transport et logistique de l'ISB ?;;;;90;29
+R04;d008;difference;P14;FR;Que permet la licence en droit des affaires à l'ISB ?;;;;90;29
+R05;d009;difference;P32;EN;Is there a business administration degree taught in English in Sfax?;;;;90;29
+R06;d012;difference;P33;EN;What will I learn in the networks and cybersecurity bachelor?;;;;90;29
+R07;d013;identique;;EN;Where can I do an MBA in Sfax?;;You can do an MBA in Sfax at the International School of Business (ISB), which offers a two-year program taught in English [1].;isb.tn__program-mba;90;29
+R08;d014;identique;;EN;How many international students does IIT host?;;The IIT hosts more than 1,000 international students.;iit.tn__international-iit__partenaires;90;29
+R09;d016;identique;;EN;Is there a bachelor in big data and artificial intelligence?;;Yes, the IIT offers a Bachelor's degree in Big Data & Artificial Intelligence [1].;iit.tn__big-data-et-analyse-de-donnees;90;29
+R10;d019;difference;P25;AR;ما هو هدف الإجازة في المالية؟;;;;90;29
+R11;d020;identique;;AR;هل يوجد ماجستير مهني في المحاسبة بصفاقس؟;;نعم، تقدم جامعة الأعمال الدولية (ISB) في صفاقس ماجستير محترف في المحاسبة.;isb.tn__program-mpc;90;29
+R12;d021;identique;;AR;ما هي شعب البكالوريا المقبولة في إجازة الميكاترونيك؟;;القبول في إجازة الميكاترونيك يتطلب الحصول على شهادة البكالوريا العلمية (رياضيات، علوم تجريبية، حاسوب، أو تقنية) [1].;iit.tn__licence-en-mecatronique-systemes-intelligents;90;29
+R13;d022;identique;;AR;هل يمكن للطلبة قضاء سداسي دراسي في الخارج؟;;نعم، يمكن للطلاب قضاء سداسي دراسي في الخارج عبر برنامج تبادل ISB [2] أو متابعة دراسات عليا في شراكات مثل ESC Clermont و Montpellier Business School [1].;isb.tn__program-minf isb.tn__international;90;29
+R14;d025;difference;P15;DERJA;قداش يتكلف العام في البريبا متاع IIT؟;;;;90;29
+R15;d027;identique;;DERJA;فما ماستر في الماركتينغ الديجيتال؟;;"هاذم الشعب المنشورة في المواقع الرسمية (بالأسامي الرسمية بالفرنسية):
+ISB · Mastères :
+- Digital Marketing [1]
+- Marketing Digital [2]
+- Master Marketing Digital en anglais [3]";isb.tn__digital-marketing isb.tn__mmd isb.tn__mmd-en;90;29
+R16;d038;identique;;ARABIZI;n7eb na9ra big data w IA, chnouwa el bac li yet9bel ?;;"Hedhom les formations elli menchourin fel sites officiels:
+IIT · Licences :
+- Big Data [1]";iit.tn__big-data-et-analyse-de-donnees;90;29
+R17;d042;identique;;MIX;Nheb na3mel MBA, est-ce que ISB propose ça ?;;"Hedhi el ma3louma mel site officiel (bel français):
+Oui, l'ISB Sfax propose un MBA enseigné en anglais [1].";isb.tn__program-mba;90;29
+R18;d043;identique;;MIX;Est-ce que فما bourse d'excellence في IIT ?;;"هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:
+نعم، يمنح IIT Sfax بourses d'Excellence ضمن أنواع البورصات الأربعة المتاحة [1].
+المعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة.";iit.tn__test__bourse;90;29
+R19;d044;identique;;MIX;LBA mta3 ISB, is it taught in English ?;;"Hedhi el ma3louma mel site officiel (bel français):
+Oui, la Licence Business Administration (LBA) de l'ISB Sfax est enseignée intégralement en anglais [1].";isb.tn__programme-lba;90;29
+R20;d055;identique;;DERJA;وقداش مدة الستاج فيها؟;عندكم إجازة في إدارة الأنظمة الصناعية؟;"هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:
+مدة الـ Stage في التكوين الأولى هي شهر واحد [1].";iit.tn__licences__licence-en-management-des-systemes-industriels;90;29
+R21;d057;identique;;ARABIZI;w 9addeh tsawem ?;a7kili 3la licence big data;"El frais kima mektoubin fel pages officielles (bel français):
+- IIT · Big Data — Frais national : 667DT/9 mois ; Frais international : 189€/9 mois [1]
+« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]
+« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]
+« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]
+Montants mouch mou2akkdin, el année universitaire mouch mektouba. El page ma twadda7ch ken « /9 mois » bel chhar wala el jomla: es2al l'établissement.";iit.tn__big-data-et-analyse-de-donnees;90;29
+R22;d058;difference;P13;ARABIZI;w yet9ara bel anglais zeda ?;famma master marketing digital ?;;;90;29
+R23;d059;identique;;MIX;وفيها échange ?;C'est quoi la LBA ?;"هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:
+نعم، ISB Sfax تقدم برنامج تبادل جامعي دولي للطلاب المسجلين في السنة الثانية من LBA أو LNG مع متوسط أعلى من 12/20 [1].";isb.tn__international;90;29
+R24;h012;difference;P30;FR;Que peut-on faire après le mastère professionnel en audit interne à l'ISB ?;;;;90;29
+R25;h015;identique;;EN;What does the Master of Science in Finance at ISB cover?;;The MSc in Finance covers corporate finance, financial markets, financial engineering, risk management, and digital finance.;isb.tn__program-msf;90;29
+R26;h018;difference;P21;FR;Quel est le contenu de la licence en mécatronique à l'IIT ?;;;;90;29
+R27;h019;difference;P31;FR;Qu'est-ce que le mastère Industrie 4.0 de l'IIT ?;;;;90;29
+R28;h020;identique;;FR;Que propose la licence systèmes embarqués et IoT à l'IIT ?;;La Licence Systèmes Embarqués à Sfax forme des ingénieurs techniciens spécialisés dans la conception de systèmes embarqués et d'objets connectés [1]. Elle couvre des domaines comme l'électronique, la programmation temps réel et l'intelligence artificielle embarquée [1].;iit.tn__systemes-embarques-internet-des-objets-iot;90;29
+R29;h023;difference;P23;FR;Quels sont les parcours de la licence nationale en gestion à l'ISB ?;;;;90;29
+R30;h025;difference;P19;FR;Je veux devenir ingénieur en informatique, que propose l'IIT ?;;;;90;29
+R31;h030;identique;;EN;What is the finance programme at ISB?;;"Programmes published on the official websites (official French names):
+ISB · Licences :
+- Finance [1]
+- Ingénierie Économique et Financière [2]
+ISB · Mastères :
+- Finance & Ingénierie Financière [3]
+- Finance Islamique en Tunisi [4]
+- Finance d’Entreprise & Ingénierie Financière [5]
+- Master of Science in Finance [6]";isb.tn__finance isb.tn__ingenierie-economique-et-financiere isb.tn__finance-dentreprise-et-ingenierie-financiere isb.tn__finance-islamique isb.tn__program-minf isb.tn__program-msf;90;29
+R32;h033;identique;;ARABIZI;nheb na9ra finance fil ISB, chnowa el options ?;;"Hedhi el ma3louma mel site officiel (bel français):
+L'ISB propose une option Finance Digitale dans son Mastère Finance d'Entreprise et Ingénierie Financière. Cette option intègre le Big Data, l'intelligence artificielle, la blockchain et Python [1].";isb.tn__program-minf;90;29
+R33;h044;identique;;FR;Et les débouchés ?;Que propose l'IIT en génie civil ? | L'IIT propose un cycle ingénieur en génie civil.;L'ingénieur Génie Civil contribue à la création d'emploi dans d'autres secteurs, au niveau national et international [1].;iit.tn__filieres-ingenieur__genie-civil;90;29
+R34;h045;identique;;FR;Combien de temps dure-t-il ?;Parlez-moi du MBA de l'ISB. | L'ISB propose un Master in Business Administration (MBA) en anglais.;La durée dépend du programme : 3 ans pour la Licence Business Intelligence [1] et 6 ans pour le Diplôme National d'Architecte [2].;isb.tn__business-intelligence iit.tn__architecture-2;90;29
+R35;h050;identique;;ARABIZI;w el frais ?;ne7eb na3ref 3la el genie mecanique fil IIT | L'IIT propose un cycle ingénieur en génie mécanique.;"El frais kima mektoubin fel pages officielles (bel français):
+- IIT · Génie Mécanique — Frais national : 611DT/9 mois ; Frais international : 234€/9 mois [1]
+« Les frais indiqués ci-dessus sont donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. donnés à titre indicatif. Pour obtenir des informations précises et à jour, veuillez contacter directement l’Institut International de Technologie. » [1]
+« Les frais indiqués ci-dessus ne s’appliquent qu’à la première année. Une majoration annuelle de 5 % est appliquée à partir de la deuxième année. » [1]
+« Un droit d’inscription de 800 DT est exigé pour les étudiants tunisiens, et de 800 € pour les étudiants internationaux, en supplément des frais de scolarité mentionnés ci-dessus. » [1]
+Montants mouch mou2akkdin, el année universitaire mouch mektouba. El page ma twadda7ch ken « /9 mois » bel chhar wala el jomla: es2al l'établissement.";iit.tn__filieres-ingenieur__genie-mecanique-2;90;29
+R36;h051;identique;;DERJA;شنوة الشروط باش نقرا هندسة مدنية في IIT؟;;"هاذي المعلومة من الموقع الرسمي، بالعربية الفصحى:
+شروط القبول تعتمد على نوع الطالب: يجب أن يكون لديك شهادة تحضيرية (MP/PC/PT) أو رخصة في تخصصات محددة مثل الرياضيات أو الهندسة الميكانيكية [1].
+العملية تتطلب تسجيل إلكتروني مسبق، ثم تقديم طلب عبر الموقع الإلكتروني مع نسخ مصدقة للدرجات والديiplomas [2].
+في النهاية، يتم الاختيار عبر منافسة على الملفات (concours sur dossier) يليها مقابلة واختبار قبول [2].
+المعلومة مازالت ما تثبتتش: الصفحة الرسمية هاذي موش مأكد اللي هي محيّنة. ما تعتمدش عليها في المعاليم ولا القبول قبل ما تأكدلك المؤسسة.";iit.tn__filieres-ingenieur__genie-civil iit.tn__test__procedure-et-frais-dinscription;90;29
+R37;h054;difference;P20;AR;ما هو برنامج ماجستير التسويق الرقمي في ISB؟;;;;90;29
+R38;h056;difference;P11;ARABIZI;9addech el cycle ingenieur genie industriel fil IIT ?;;;;90;29
+R39;h059;difference;P07;MIX;Licence en big data w el admission conditions fil IIT ?;;;;90;29
+R40;h060;identique;;ARABIZI;chnowa el MBA fil ISB ?;;"Hedhi el ma3louma mel site officiel (bel français):
+Oui, le MBA de l'ISB Sfax existe. Il se déroule en anglais et demande une licence ou un diplôme équivalent [1].";isb.tn__program-mba;90;29

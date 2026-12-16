@@ -1,0 +1,28 @@
+{
+ "pages": 93,
+ "fragments": 495,
+ "pages_par_statut": {
+  "institution": 41,
+  "apparie": 32,
+  "doublon_probable": 10,
+  "ambigu": 10
+ },
+ "fragments_par_statut": {
+  "institution": 192,
+  "apparie": 201,
+  "doublon_probable": 62,
+  "ambigu": 40
+ },
+ "noeuds_canoniques": 36,
+ "noeuds_formation_sans_page_canonique": [
+  "ISB/mas/droit-affaires-en",
+  "ISB/lic/lien-incoherent"
+ ],
+ "programmes_catalogue": 4,
+ "noeuds_avec_code_catalogue": [
+  "IIT-ING-GL",
+  "IIT-LIC-INFO",
+  "IIT-PREPA",
+  "ISB-LIC-GEST"
+ ]
+}

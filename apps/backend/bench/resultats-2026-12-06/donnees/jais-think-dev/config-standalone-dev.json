@@ -1,0 +1,33 @@
+{
+ "started": "2026-12-06T19:02:23",
+ "args": {
+  "phase": "standalone",
+  "split": "dev",
+  "models": "None",
+  "reps": "1",
+  "run_dir": "bench\\results\\jais-think-dev",
+  "base_url": "http://127.0.0.1:11435",
+  "container": "smartcampus-bench-llm",
+  "limit": "None",
+  "keep_models": "True",
+  "think_variant": "True",
+  "final": "False"
+ },
+ "options": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 4096
+ },
+ "system_prompt_standalone": "You are SmartCampus AI, an assistant for university students in Tunisia. Reply in the language and style of the user's message (French, English, Modern Standard Arabic, Tunisian Derja in Arabic script, or Arabizi in Latin letters with digits). Be concise. If you do not know a specific fact, say so; never invent it.",
+ "app_system_prompt_sha256": "94d5fb8f02cdb0e9",
+ "sha256": {
+  "standalone.json": "3f4e748ae96463d4",
+  "questions.json": "d9bfaeef8ca9e918",
+  "llm_eval.py": "1baa5822258dd003"
+ },
+ "host": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.16"
+ },
+ "git": "1d18bdf"
+}

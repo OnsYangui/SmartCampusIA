@@ -1,0 +1,18 @@
+{
+ "parametres": {
+  "chunk_max_chars": 1200,
+  "overlap": 150
+ },
+ "verdicts": {
+  "A024": "RÉCUPÉRÉE mais écartée au regroupement (hors des 2 fragments gardés pour le document)",
+  "A037": "PRÉSENTE mais NON RÉCUPÉRÉE (hors des 16 premiers fragments)",
+  "A093": "RÉCUPÉRÉE mais écartée au regroupement (hors des 2 fragments gardés pour le document)",
+  "A110": "RÉCUPÉRÉE mais écartée au regroupement (hors des 2 fragments gardés pour le document)",
+  "B067": "PRÉSENTE mais NON RÉCUPÉRÉE (hors des 16 premiers fragments)",
+  "B154": "PRÉSENTE mais NON RÉCUPÉRÉE (hors des 16 premiers fragments)",
+  "B177": "RÉCUPÉRÉE mais écartée au regroupement (hors des 2 fragments gardés pour le document)",
+  "B183": "PRÉSENTE mais NON RÉCUPÉRÉE (hors des 16 premiers fragments)",
+  "B198": "PRÉSENTE mais NON RÉCUPÉRÉE (hors des 16 premiers fragments)",
+  "B216": "RÉCUPÉRÉE mais écartée au regroupement (hors des 2 fragments gardés pour le document)"
+ }
+}

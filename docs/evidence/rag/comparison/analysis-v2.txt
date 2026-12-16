@@ -1,0 +1,26 @@
+== rang de la page attendue (0 = absente), statut, mode
+d005 Quels métiers prépare la licence transport et  B0 3 answer | strict v1 0 answer scoped | strict v2 3 answer fallback- | prob v1 0 answer scoped | prob v2 3 answer scoped
+d006 Quel est l'objectif du mastère en finance isla B0 1 answer | strict v1 0 no_evi scoped | strict v2 1 answer fallback- | prob v1 1 answer scoped | prob v2 1 answer scoped
+d046 Le stage industriel في licence management indu B0 1 answer | strict v1 0 answer scoped | strict v2 1 answer fallback- | prob v1 0 answer scoped | prob v2 1 answer scoped
+d047 الماستر finance islamique, what skills does it B0 1 answer | strict v1 0 no_evi scoped | strict v2 1 answer fallback- | prob v1 1 answer scoped | prob v2 1 answer scoped
+h011 Quelles sont les conditions d'admission du mas B0 5 no_evi | strict v1 0 no_evi scoped | strict v2 5 no_evi fallback- | prob v1 3 no_evi scoped | prob v2 3 no_evi scoped
+h047 C'est quel niveau de diplôme ?                 B0 7 answer | strict v1 0 answer scoped | strict v2 0 answer scoped | prob v1 6 answer scoped | prob v2 6 answer scoped
+h052 chnowa el debouches mta3 el master finance isl B0 3 answer | strict v1 0 no_evi scoped | strict v2 3 answer fallback- | prob v1 3 answer scoped | prob v2 3 answer scoped
+
+strict v2  toutes (96)                    n= 96 dMRR +0.024 [+0.003;+0.051]  dHit@3 +0.021 [+0.000;+0.052]
+strict v2  sans les 7 motivantes          n= 89 dMRR +0.027 [+0.004;+0.057]  dHit@3 +0.022 [+0.000;+0.056]
+strict v2  dev80 seul (non circulaire)    n= 55 dMRR +0.022 [+0.000;+0.056]  dHit@3 +0.000 [+0.000;+0.000]
+strict v2  sondes seules (circulaire)     n= 41 dMRR +0.026 [-0.007;+0.078]  dHit@3 +0.049 [+0.000;+0.122]
+prob v2    toutes (96)                    n= 96 dMRR +0.032 [+0.009;+0.061]  dHit@3 +0.031 [+0.000;+0.073]
+prob v2    sans les 7 motivantes          n= 89 dMRR +0.033 [+0.006;+0.065]  dHit@3 +0.022 [+0.000;+0.056]
+prob v2    dev80 seul (non circulaire)    n= 55 dMRR +0.022 [+0.000;+0.056]  dHit@3 +0.000 [+0.000;+0.000]
+prob v2    sondes seules (circulaire)     n= 41 dMRR +0.046 [+0.004;+0.099]  dHit@3 +0.073 [+0.000;+0.171]
+
+strict v2 contre B0 : 5 gains [('d019', 2, 1), ('d021', 6, 5), ('d029', 3, 1), ('h025', 7, 1), ('h055', 7, 2)]
+   1 pertes [('h047', 7, 0)]
+
+prob v2 contre B0 : 8 gains [('d019', 2, 1), ('d021', 6, 5), ('d029', 3, 1), ('h011', 5, 3), ('h012', 2, 1), ('h025', 7, 1), ('h047', 7, 6), ('h055', 7, 2)]
+   0 pertes []
+
+écart-type des écarts appariés de MRR (prob v2) : 0.134 ; questions avec réponse nécessaires pour un IC de ±0,02 : 173 ; pour détecter +0,03 à 80 % de puissance : 157 (hypothèse : même effet et même variance)
+questions qui n'appellent jamais la recherche (réponse structurée) : 24/140

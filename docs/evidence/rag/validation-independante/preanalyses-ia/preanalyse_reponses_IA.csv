@@ -1,0 +1,36 @@
+﻿pair_id;priorite;observation_IA;validation_factuelle_complete;avis_humain
+P01;Faible;"Différence purement rédactionnelle ; vérifier conditions officielles.";NON;NON EFFECTUE
+P02;Moyen;"Deux textes identiques ; réponse en français à une question Arabizi.";NON;NON EFFECTUE
+P03;Élevé;"Question Transport et Logistique ; les deux répondent Logistique et Production : équivalence non démontrée.";NON;NON EFFECTUE
+P04;Faible;"Deux réponses donnent deux ans ; A ajoute une condition d’accès non demandée.";NON;NON EFFECTUE
+P05;Moyen;"Réponse en arabe standard alors que question tunisienne ; contenu à vérifier.";NON;NON EFFECTUE
+P06;Moyen;Métiers d’ingénieur proposés comme débouchés directs d’une licence : vérifier les intitulés et les sources.;NON;NON EFFECTUE
+P07;Élevé;"Conditions d’admission sensibles ; les deux citent pages /test/ non confirmées comme à jour.";NON;NON EFFECTUE
+P08;Faible;"Réponses identiques ; vérifier le texte source.";NON;NON EFFECTUE
+P09;Faible;"Réponses identiques ; source finance islamique présente.";NON;NON EFFECTUE
+P10;Faible;"Variantes très proches ; vérifier critères d’admission sur source.";NON;NON EFFECTUE
+P11;Élevé;"Question « 9addech » ambiguë (durée/prix) ; aucune réponse ne donne la quantité ou ne clarifie.";NON;NON EFFECTUE
+P12;Moyen;Informations IFRS/CES précises à vérifier, formulations différentes.;NON;NON EFFECTUE
+P13;Faible;Les deux répondent oui sur version anglaise MMD, source à vérifier.;NON;NON EFFECTUE
+P14;Moyen;"A décrit objectifs, B modules ; même formation mais pages différentes.";NON;NON EFFECTUE
+P15;Élevé;"5800 DT/2900 € sans période vérifiée ; ne pas présenter comme coût annuel.";NON;NON EFFECTUE
+P16;Élevé;"776 DT /9 mois ne répond pas clairement à un prix mensuel ; période non établie.";NON;NON EFFECTUE
+P17;Élevé;Les deux répondent conditions d’accès d’un autre mastère au lieu du niveau du diplôme demandé.;NON;NON EFFECTUE
+P18;Moyen;Même réponse, assertions de conditions et cours à contrôler.;NON;NON EFFECTUE
+P19;Élevé;"L’étudiant vise le cycle ingénieur ; A mélange licences et ingénieur, B reste vague ; prérequis incohérents.";NON;NON EFFECTUE
+P20;Élevé;"A affirme une accréditation spécifique et mélange des langues ; B ne décrit pas le programme demandé.";NON;NON EFFECTUE
+P21;Moyen;"B ajoute robotique/microcontrôleurs/PFE non présents dans A ; vérifier source.";NON;NON EFFECTUE
+P22;Moyen;Formulations arabes maladroites et spécialisations potentiellement extrapolées.;NON;NON EFFECTUE
+P23;Faible;"Réponses proches ; B fournit renvoi [1].";NON;NON EFFECTUE
+P24;Moyen;"A ajoute visualisation, B vision plus générale ; vérifier modules.";NON;NON EFFECTUE
+P25;Élevé;"A refuse à tort malgré source officielle finance ISB ; B répond, à vérifier factuellement.";NON;NON EFFECTUE
+P26;Moyen;Réponses identiques mais titres de masters risquent doublons/erreurs de libellé.;NON;NON EFFECTUE
+P27;Faible;"Réponses équivalentes ; confirmer durée sur page.";NON;NON EFFECTUE
+P28;Moyen;"B plus détaillée ; vérifier les domaines cités.";NON;NON EFFECTUE
+P29;Élevé;Tarifs sans période validée : risque que utilisateur interprète comme prix total.;NON;NON EFFECTUE
+P30;Faible;"Deux réponses proches ; sources certifications à vérifier.";NON;NON EFFECTUE
+P31;Faible;"Les deux sont proches ; vérifier détails FABLAB et partenariats.";NON;NON EFFECTUE
+P32;Moyen;A ajoute MBA non nécessaire, B décrit spécialisations LBA potentiellement non attestées.;NON;NON EFFECTUE
+P33;Moyen;B ajoute DevSecOps, sécurité IoT et architectures IA non présents dans A.;NON;NON EFFECTUE
+P34;Élevé;A répond licence nationale en gestion, B licence Administration des Affaires : programmes distincts.;NON;NON EFFECTUE
+P35;Moyen;"Les domaines et métiers diffèrent ; vérifier les deux sources officielles.";NON;NON EFFECTUE

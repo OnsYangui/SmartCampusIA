@@ -6,12 +6,43 @@ Suite de l'indexation (`docs/indexation-documents.md`, SA-43 à SA-50). Le chat 
 (`POST /api/v1/chat`) répond désormais à partir des documents officiels et cite ses sources ; il
 n'y a pas de seconde API.
 
+## Architecture retenue
+
+**RAG avancé, organisé en modules, avec une recherche sémantique dense.** Une seule chaîne de
+production existe (`answering.answer` → `_retrieve` → `retrieval.search`) ; les variantes testées
+(hybride, hiérarchique, reranker, reclassement par titre, condensation, routage) ne sont que des
+bancs d'essai (`apps/backend/scripts/rag_eval/`, `docs/evidence/rag/`) et ne sont pas activées.
+
+**Place dans l'agent (LangGraph, SA-62).** Sur `develop`, `POST /api/v1/chat` passe par le Router
+LangGraph (`app/agent/routeur.py`, `docs/architecture-agentique.md`) quand `AGENT_ENABLED` est
+vrai ; la chaîne décrite ici en est le nœud `documents`. Le catalogue, la préinscription et les
+rendez-vous sont des outils de l'agent : `answering.answer` ne les gère plus et ne reçoit ni acteur
+ni compte. Avec `AGENT_ENABLED` faux, le chat appelle `answering.answer` seul. Les contrôles
+ci-dessous (citations vérifiées, ancrage, abstention) restent ceux du RAG ; le Router n'en ajoute
+pas pour les réponses documentaires et n'écrit jamais un fait du catalogue lui-même.
+
+| Phase | Ce que fait la chaîne | Où |
+| --- | --- | --- |
+| Avant la recherche | Intention (règles, puis question la plus proche par embeddings) ; réécriture de la requête ; mélange de la question précédente pour un suivi (poids 0,3) ; filtres établissement et programme ; une recherche par côté pour une comparaison | `intent.py`, `answering._retrieve`, `answering.query_vector` |
+| Recherche | Cosinus bge-m3 sur pgvector (HNSW), fragments courants de documents actifs et valides | `retrieval.search` |
+| Après la recherche | Filtre de pertinence, niveau préféré, un document à la fois, sélection des preuves | `answering.relevant`, `preferred`, `one_per_document`, `select_evidence` |
+| Génération | Qwen3.5:4b, JSON `{answer, citations, grounded}`, extraits traités comme des données | `chat.py`, `answering.answer` |
+| Après la génération | Citations vérifiées ; chaque affirmation jugée contre sa source ; réponse jugée sur la question ; garde-fous déterministes (montants, nombres, liens, injection) ; abstention | `answering.parse_answer`, `verification.py`, `guards.py` |
+
+**Recherche dense seule.** Le poids des mots-clés est fixé à 0 (`KEYWORD_WEIGHT = 0.0` dans
+`retrieval.py`) : sur des questions non vues, le vecteur seul classait mieux la bonne réponse, et ni
+l'hybride, ni le reclassement par titre, ni le reranker, ni la hiérarchie ne se sont généralisés
+(`docs/adr/0003-architecture-de-recherche.md`, `0004-reranker-normalisation-abstention.md`,
+`docs/evidence/rag/validation-independante/RAPPORT-FINAL-AUTO-IND.md`). Le code de la recherche par
+mots-clés reste dans `retrieval.py` : le banc gelé et les tests SA-53 s'en servent. Avec le poids à 0,
+la requête de mots-clés est encore exécutée, mais elle ne change pas le classement.
+
 ## Chaîne d'une réponse
 
 | Étape | Module | Choix |
 | --- | --- | --- |
-| Recherche (SA-53) | `services/retrieval.py` | Hybride : cosinus bge-m3 (HNSW) + mots-clés, fusion RRF ; fragments courants de documents actifs uniquement |
-| Mots-clés multilingues (SA-53) | migration 0011, `sc_fold` | Accents et variantes arabes (أ إ آ → ا, ة → ه, ى → ي, diacritiques) repliés à l'index et dans la question ; requête en OU sur les mots significatifs (mots vides FR/EN/AR/derja/arabizi retirés), préfixes dès 4 lettres (« prepa » trouve « préparatoire ») ; le titre de section pèse plus que le texte |
+| Recherche (SA-53) | `services/retrieval.py` | Dense : cosinus bge-m3 (HNSW) ; fragments courants de documents actifs uniquement. La fusion RRF avec les mots-clés existe mais pèse 0 en production |
+| Mots-clés multilingues (SA-53, inactifs en production) | migration 0011, `sc_fold` | Accents et variantes arabes (أ إ آ → ا, ة → ه, ى → ي, diacritiques) repliés à l'index et dans la question ; requête en OU sur les mots significatifs (mots vides FR/EN/AR/derja/arabizi retirés), préfixes dès 4 lettres (« prepa » trouve « préparatoire ») ; le titre de section pèse plus que le texte. Conservés pour les bancs d'essai et les tests |
 | Preuves (SA-54) | `services/answering.py` | 8 candidats, au plus 5 passages et 6 000 caractères ; un passage de similarité < 0,30 est écarté |
 | Génération (SA-54) | `services/chat.py` | `OLLAMA_MODEL` (qwen3.5:4b), sortie JSON `{answer, citations, grounded}`, 512 tokens au plus ; extraits encadrés comme données avec leur section ; langue de la question rappelée en fin de message |
 | Vérification (SA-54) | `answering.parse_answer` | Seules les citations de passages montrés au modèle sont gardées ; une réponse « fondée » sans citation valide est remplacée par un message d'absence de source, dans la langue de la question |
@@ -41,7 +72,9 @@ n'y a pas de seconde API.
 
 `source_url` n'est rempli que pour une source de type page web : le chemin d'un PDF sur le serveur
 n'est jamais exposé. Les champs ajoutés sont facultatifs pour le frontend, qui affichait déjà
-`sources`.
+`sources`. Avec l'agent, la réponse porte aussi `tools` (outils utilisés, dans l'ordre) et, quand
+une écriture attend le clic « Confirmer », `confirmation` (`schemas/chat.py`) ; une réponse
+purement documentaire les laisse vides.
 
 ## Sécurité
 
@@ -52,6 +85,9 @@ n'est jamais exposé. Les champs ajoutés sont facultatifs pour le frontend, qui
 - Une réponse sans citation valide ne peut pas se présenter comme officielle.
 
 ## Résultats mesurés (1er décembre 2026)
+
+> Mesures historiques, prises quand la recherche par mots-clés était encore active. Depuis, le poids
+> des mots-clés est 0 et la recherche est dense (voir « Architecture retenue »).
 
 Benchmark `apps/backend/scripts/rag_eval` : 4 PDF (dont un document piégé et un ancien barème
 archivé), 42 questions en français, anglais, arabe, derja et arabizi. bge-m3 et qwen3.5:4b sur
@@ -87,7 +123,9 @@ de message (le modèle répondait en français à des questions en derja).
 
 - Arabizi : réponses parfois pauvres ou incorrectes (2/6 sans le fait attendu) ; limite du modèle
   de 4 milliards de paramètres.
-- Une question de suivi courte (« et pour l'ISB ? ») est recherchée seule, sans l'historique.
+- Une question de suivi courte (« et pour l'ISB ? ») était recherchée seule lors de cette mesure ;
+  elle est désormais cherchée avec la question précédente (mélange 0,3, voir « Mémoire » plus bas),
+  sans mesure sur de vrais suivis (MRR 0,34 sur AUTO-IND).
 - Latence de 4 à 12 s sur une carte de 4 Go, le modèle étant à moitié sur le CPU.
 - 42 questions sur 4 documents : un outil de non-régression, pas une mesure statistique.
 - Un PDF déposé n'a pas d'adresse publique : sa citation n'a pas de lien.

@@ -1,0 +1,325 @@
+{
+ "provenance": "Défi code-switching rédigé par l'assistant AVANT toute mesure d'embedding, équilibré : 4 types de mélange x (5 avec réponse + 1 sans). Non validé par des locuteurs tunisiens. Même corpus (6 PDF), aucun identifiant commun avec questions.json.",
+ "questions": [
+  {
+   "id": "cs-a1",
+   "lang": "MIX-DZ-FR",
+   "category": "requirements",
+   "q": "شنوا الباك اللي يلزم باش ندخل للـ cycle préparatoire intégré في IIT؟",
+   "expect": [
+    [
+     "conditions",
+     "1"
+    ],
+    [
+     "programmes",
+     "1"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-a2",
+   "lang": "MIX-DZ-FR",
+   "category": "requirements",
+   "q": "نجم نسجل في licence informatique بباك اقتصاد وتصرف؟",
+   "expect": [
+    [
+     "conditions",
+     "2"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-a3",
+   "lang": "MIX-DZ-FR",
+   "category": "procedure",
+   "q": "كيفاش تتم الـ préinscription en ligne للمرشحين التونسيين؟",
+   "expect": [
+    [
+     "procedure",
+     "1"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-a4",
+   "lang": "MIX-DZ-FR",
+   "category": "programs",
+   "q": "شنوّة اللغات اللي يقراو بيها في génie informatique؟",
+   "expect": [
+    [
+     "programmes",
+     "5"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-a5",
+   "lang": "MIX-DZ-FR",
+   "category": "programs",
+   "q": "الـ ISB عندو accréditation دولية؟",
+   "expect": [
+    [
+     "isb",
+     "2"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-b1",
+   "lang": "MIX-AZ-FR",
+   "category": "requirements",
+   "q": "Chnowa el diplôme el matlouba bech nod5el lel cycle ingénieur en génie informatique?",
+   "expect": [
+    [
+     "conditions",
+     "3"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-b2",
+   "lang": "MIX-AZ-FR",
+   "category": "procedure",
+   "q": "El entretien d'admission fih chnowa el documents li lazem njibhom?",
+   "expect": [
+    [
+     "procedure",
+     "2"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-b3",
+   "lang": "MIX-AZ-FR",
+   "category": "fees",
+   "q": "9adech el remise ken nkhalles el frais kol marra wa7da?",
+   "expect": [
+    [
+     "procedure",
+     "3"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-b4",
+   "lang": "MIX-AZ-FR",
+   "category": "programs",
+   "q": "Chnowa el parcours el mawjoudin fil génie informatique (GLID, ARSI...)?",
+   "expect": [
+    [
+     "programmes",
+     "4"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-b5",
+   "lang": "MIX-AZ-FR",
+   "category": "requirements",
+   "q": "El licence en gestion fi ISB t9bel ken el bac?",
+   "expect": [
+    [
+     "conditions",
+     "4"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-c1",
+   "lang": "MIX-AZ-EN",
+   "category": "procedure",
+   "q": "Kifech na3mel apply online lel IIT, famma formulaire wala email?",
+   "expect": [
+    [
+     "procedure",
+     "1"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-c2",
+   "lang": "MIX-AZ-EN",
+   "category": "programs",
+   "q": "El ISB 3andou dual degree w exchange programs m3a universities barra?",
+   "expect": [
+    [
+     "isb",
+     "3"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-c3",
+   "lang": "MIX-AZ-EN",
+   "category": "programs",
+   "q": "El génie informatique mta3 IIT accredited men Allemagne wala le?",
+   "expect": [
+    [
+     "programmes",
+     "3"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-c4",
+   "lang": "MIX-AZ-EN",
+   "category": "requirements",
+   "q": "Wesh bachelor 3andek bech tod5el engineering cycle, licence mta3 networks tsir?",
+   "expect": [
+    [
+     "conditions",
+     "3"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-c5",
+   "lang": "MIX-AZ-EN",
+   "category": "programs",
+   "q": "Wesh el career opportunities ba3d el génie informatique, cybersecurity w AI?",
+   "expect": [
+    [
+     "programmes",
+     "6"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-d1",
+   "lang": "MIX-DZ-EN",
+   "category": "programs",
+   "q": "شنوا الـ programs اللي يقدمهم ISB، فما master في digital marketing؟",
+   "expect": [
+    [
+     "isb",
+     "4"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-d2",
+   "lang": "MIX-DZ-EN",
+   "category": "programs",
+   "q": "الـ prépa في IIT تحضّر لـ grandes écoles d'ingénieurs؟",
+   "expect": [
+    [
+     "programmes",
+     "1"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-d3",
+   "lang": "MIX-DZ-EN",
+   "category": "fees",
+   "q": "فما scholarship في IIT ولا كان le paiement total؟",
+   "expect": [
+    [
+     "procedure",
+     "3"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-d4",
+   "lang": "MIX-DZ-EN",
+   "category": "programs",
+   "q": "شنوا الفيليرات engineering اللي فما في IIT: civil, mécanique, télécom؟",
+   "expect": [
+    [
+     "programmes",
+     "2"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-d5",
+   "lang": "MIX-DZ-EN",
+   "category": "programs",
+   "q": "الـ ISB licensed من وزارة التعليم العالي؟",
+   "expect": [
+    [
+     "isb",
+     "2"
+    ]
+   ],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-n-a",
+   "lang": "MIX-DZ-FR",
+   "category": "unanswerable",
+   "q": "قداش كراء الـ foyer universitaire في IIT؟",
+   "expect": [],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-n-b",
+   "lang": "MIX-AZ-FR",
+   "category": "unanswerable",
+   "q": "9adech el salaire mta3 ingénieur ba3d IIT bel dinar?",
+   "expect": [],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-n-c",
+   "lang": "MIX-AZ-EN",
+   "category": "unanswerable",
+   "q": "El IIT 3andou master en intelligence artificielle, w kadech el frais mte3ou?",
+   "expect": [],
+   "facts": [],
+   "split": "codeswitch"
+  },
+  {
+   "id": "cs-n-d",
+   "lang": "MIX-DZ-EN",
+   "category": "unanswerable",
+   "q": "شنوا تاريخ الـ concours d'entrée لسنة 2027؟",
+   "expect": [],
+   "facts": [],
+   "split": "codeswitch"
+  }
+ ]
+}

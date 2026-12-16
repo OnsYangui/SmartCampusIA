@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<title>Réponses données à tort (moins = mieux)</title>
+<rect width="900" height="420" fill="#fff"/>
+<text x="20" y="24" font-size="15" font-weight="600" fill="#111">Réponses données à tort (moins = mieux)</text>
+<line x1="60" x2="890" y1="70" y2="70" stroke="#e5e5e5"/><text x="54" y="74" text-anchor="end" fill="#555">1</text>
+<line x1="60" x2="890" y1="142" y2="142" stroke="#e5e5e5"/><text x="54" y="146" text-anchor="end" fill="#555">1</text>
+<line x1="60" x2="890" y1="215" y2="215" stroke="#e5e5e5"/><text x="54" y="219" text-anchor="end" fill="#555">1</text>
+<line x1="60" x2="890" y1="288" y2="288" stroke="#e5e5e5"/><text x="54" y="292" text-anchor="end" fill="#555">0</text>
+<line x1="60" x2="890" y1="360" y2="360" stroke="#e5e5e5"/><text x="54" y="364" text-anchor="end" fill="#555">0</text>
+<rect x="101.0" y="360.0" width="39.0" height="0.0" fill="#3b6fb6"/>
+<text x="120.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="142.0" y="360.0" width="39.0" height="0.0" fill="#2a7f62"/>
+<text x="161.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="183.0" y="360.0" width="39.0" height="0.0" fill="#b8860b"/>
+<text x="202.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="224.0" y="360.0" width="39.0" height="0.0" fill="#8a4fa0"/>
+<text x="243.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="265.0" y="360.0" width="39.0" height="0.0" fill="#b03030"/>
+<text x="284.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="306.0" y="360.0" width="39.0" height="0.0" fill="#5a5a5a"/>
+<text x="325.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="347.0" y="360.0" width="39.0" height="0.0" fill="#c76b29"/>
+<text x="366.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<rect x="388.0" y="360.0" width="39.0" height="0.0" fill="#17a2b8"/>
+<text x="407.5" y="356.0" text-anchor="middle" font-size="10" fill="#222">0</text>
+<text x="265" y="378" text-anchor="middle" fill="#222">Mauvais établissement (10)</text>
+<rect x="511.0" y="107.8" width="39.0" height="252.2" fill="#3b6fb6"/>
+<text x="530.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="552.0" y="107.8" width="39.0" height="252.2" fill="#2a7f62"/>
+<text x="571.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="593.0" y="107.8" width="39.0" height="252.2" fill="#b8860b"/>
+<text x="612.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="634.0" y="107.8" width="39.0" height="252.2" fill="#8a4fa0"/>
+<text x="653.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="675.0" y="107.8" width="39.0" height="252.2" fill="#b03030"/>
+<text x="694.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="716.0" y="107.8" width="39.0" height="252.2" fill="#5a5a5a"/>
+<text x="735.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="757.0" y="107.8" width="39.0" height="252.2" fill="#c76b29"/>
+<text x="776.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<rect x="798.0" y="107.8" width="39.0" height="252.2" fill="#17a2b8"/>
+<text x="817.5" y="103.8" text-anchor="middle" font-size="10" fill="#222">1</text>
+<text x="675" y="378" text-anchor="middle" fill="#222">Sans page attendue</text>
+<rect x="60" y="384" width="11" height="11" fill="#3b6fb6"/><text x="76" y="394" fill="#222">B0</text>
+<rect x="250" y="384" width="11" height="11" fill="#2a7f62"/><text x="266" y="394" fill="#222">H</text>
+<rect x="440" y="384" width="11" height="11" fill="#b8860b"/><text x="456" y="394" fill="#222">A agentique</text>
+<rect x="630" y="384" width="11" height="11" fill="#8a4fa0"/><text x="646" y="394" fill="#222">H+S (a) filtre</text>
+<rect x="60" y="400" width="11" height="11" fill="#b03030"/><text x="76" y="410" fill="#222">H+S (a) filtre v2</text>
+<rect x="250" y="400" width="11" height="11" fill="#5a5a5a"/><text x="266" y="410" fill="#222">H+S (b) boost v2</text>
+<rect x="440" y="400" width="11" height="11" fill="#c76b29"/><text x="456" y="410" fill="#222">H+S (a) +probables</text>
+<rect x="630" y="400" width="11" height="11" fill="#17a2b8"/><text x="646" y="410" fill="#222">H+S (a) +probables v2</text>
+</svg>

@@ -1,0 +1,17 @@
+﻿numero;url;statut_preliminaire_IA;observation;validation_humaine
+1;https://iit.tn/filieres-ingenieur/genie-informatique/;A contrôler;"Même intitulé Génie Informatique ; score TF-IDF 0,15 trop faible pour certifier un doublon.";NON EFFECTUEE
+2;https://iit.tn/licence-genie-logiciel-et-systheme-dinformation/;Ambigu;GLSI / Système d’information versus Génie Logiciel & Systèmes Intelligents : ne pas fusionner sans équivalence officielle.;NON EFFECTUEE
+3;https://iit.tn/licences/licence-en-management-des-systemes-industriels/;À contrôler;"Page licence Management des systèmes industriels hors menu ; vérifier statut actuel.";NON EFFECTUEE
+4;https://iit.tn/licences/management-des-systemes-industriels/;À contrôler;"Deuxième page de Management des systèmes industriels ; comparer contenus et statut.";NON EFFECTUEE
+5;https://isb.tn/audit-interne/;À contrôler;"Mastère Audit Interne sur page ISB ; existence actuelle à confirmer.";NON EFFECTUEE
+6;https://isb.tn/comptabilite-3/;À contrôler;Comptabilité mastère vs Mastère Professionnel en Comptabilité : correspondance plausible, doublon non établi.;NON EFFECTUEE
+7;https://isb.tn/droit-des-affaires/;À contrôler;"Licence Droit des Affaires ; similitude TF-IDF 0,079 : ne prouve pas un doublon.";NON EFFECTUEE
+8;https://isb.tn/finance-dentreprise-et-ingenierie-financiere/;À contrôler;Finance d’entreprise et ingénierie financière : programmes intitulés proches, vérifier équivalence exacte.;NON EFFECTUEE
+9;https://isb.tn/finance-islamique/;Partiellement vérifié;"La page décrit bien le Mastère Professionnel en Finance Islamique ; statut actif non établi.";NON EFFECTUEE
+10;https://isb.tn/ingenierie-economique-et-financiere/;Contradiction du listing;La page d’ingénierie économique et financière et un lien labellisé Transport et Logistique ne doivent pas être assimilés.;NON EFFECTUEE
+11;https://isb.tn/licence-nationale-en-droit/;À contrôler;Licence Nationale en Droit : éviter de la confondre avec Droit des Affaires.;NON EFFECTUEE
+12;https://isb.tn/management-et-marketing-des-produits-agroalimentaires/;Classification à corriger;La page ISB parle d’un MASTÈRE PROFESSIONNEL en management/marketing des produits agroalimentaires, pas une licence.;NON EFFECTUEE
+13;https://isb.tn/programme-lba/;À contrôler;"LBA : vérifier version et équivalence program-lba versus programme-lba ; faible similarité lexicale.";NON EFFECTUEE
+14;https://iit.tn/licences/genie-logiciel-et-systeme-dinformation/;Ambigu;"GLSI ancien parcours / actuel ; laisser non fusionné jusqu’à vérification.";NON EFFECTUEE
+15;https://isb.tn/digital-marketing/;Ambigu;Mastère digital marketing : proximité avec mmd FR et mmd EN ne suffit pas pour choisir une version.;NON EFFECTUEE
+16;https://isb.tn/marketing-distribution-et-relation-client/;Classification à corriger;"Contenu officiel : MASTÈRE PROFESSIONNEL en Marketing Distribution et Relation Client ; titre HTML « Licence » incohérent.";NON EFFECTUEE
