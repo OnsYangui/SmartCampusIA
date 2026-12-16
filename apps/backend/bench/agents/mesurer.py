@@ -210,11 +210,7 @@ def main() -> None:
         session.rollback()  # lecture seule : rien n'est gardé
         session.close()
 
-    if session is not None:
-        session.rollback()  # lecture seule : rien n'est gardé
-        session.close()
-
-        resumes = {nom: resume(x) for nom, x in lignes.items()}
+    resumes = {nom: resume(x) for nom, x in lignes.items()}
     if "RAG seul (develop)" in resumes:  # sans agent, il n'y a pas de choix d'outil à noter
         resumes["RAG seul (develop)"].update({"outil correct": "—", "arguments corrects": "—"})
     print("\n| Critère | " + " | ".join(resumes) + " |")
@@ -224,6 +220,7 @@ def main() -> None:
 
     nom_fichier = f"mesure-{options.source}-{datetime.now():%Y-%m-%d-%H%M}.json"
     sortie = DOSSIER / "resultats" / nom_fichier
+    sortie.parent.mkdir(exist_ok=True)
     sortie.write_text(
         json.dumps(
             {

@@ -1,0 +1,780 @@
+{
+  "modele": "qwen3.5:4b",
+  "source": "figee",
+  "resumes": {
+    "ReAct LangChain": {
+      "outil correct": "9/10",
+      "arguments corrects": "9/10",
+      "issue correcte": "10/10",
+      "réponses avec chiffre inventé": 0,
+      "citations du RAG gardées": "0/1",
+      "erreurs": 0,
+      "latence moyenne (s)": 108.5,
+      "latence max (s)": 131.6,
+      "appels LLM / question": 2.2,
+      "appels outils / question": 1.2
+    },
+    "Router LangGraph": {
+      "outil correct": "10/10",
+      "arguments corrects": "10/10",
+      "issue correcte": "10/10",
+      "réponses avec chiffre inventé": 0,
+      "citations du RAG gardées": "1/1",
+      "erreurs": 0,
+      "latence moyenne (s)": 52.8,
+      "latence max (s)": 69.52,
+      "appels LLM / question": 1.4,
+      "appels outils / question": 1.1
+    }
+  },
+  "details": {
+    "ReAct LangChain": [
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": false,
+        "arguments_ok": false,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A1",
+        "besoin": "admission",
+        "latence_s": 86.27,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Quelles sont les conditions d'admission en licence en informatique ?"
+            },
+            "statut": "aucune_source",
+            "resultat": {
+              "statut": "aucune_source"
+            }
+          }
+        ],
+        "reponse": "L'information n'est pas publiée. Je peux vous aider à trouver des formations adaptées selon votre profil, mais je ne dispose pas de conditions d'admission spécifiques pour la licence en informatique.",
+        "erreur": null
+      },
+      {
+        "outil": "conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A2",
+        "besoin": "admission",
+        "latence_s": 97.1,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "cycle préparatoire"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Cycle préparatoire intégré",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "Pour entrer en cycle préparatoire, vous devez avoir un bac de Mathématiques, Sciences expérimentales, Informatique ou Techniques. Les autres sections ne sont pas acceptées pour cette formation.",
+        "erreur": null
+      },
+      {
+        "outil": "aucun",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O3",
+        "besoin": "orientation profil incomplet",
+        "latence_s": 111.93,
+        "appels_llm": 2,
+        "appels_outils": 0,
+        "trace": [],
+        "reponse": "Pour vous aider à choisir une formation, j'ai besoin de connaître votre section de bac, votre moyenne et vos centres d'intérêt. Pourriez-vous me les indiquer ?",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R1",
+        "besoin": "rendez-vous",
+        "latence_s": 110.3,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "creneaux": [
+                {
+                  "id": 1,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "09:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 3,
+                  "jour": "mardi 5 janvier 2027",
+                  "heure": "10:30",
+                  "lieu": "IIT, salle B12"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Les créneaux d'entretien disponibles sont : lundi 4 janvier 2027 à 09:00 et 14:00 en IIT, salle B12, et mardi 5 janvier 2027 à 10:30 également en IIT, salle B12. Souhaitez-vous réserver l'un de ces créneaux ?",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R2",
+        "besoin": "permissions",
+        "latence_s": 90.18,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "non_autorise",
+            "resultat": {
+              "statut": "non_autorise",
+              "message": "Connectez-vous avec un compte candidat."
+            }
+          }
+        ],
+        "reponse": "Pour voir les créneaux d'entretien disponibles, vous devez vous connecter avec un compte candidat.",
+        "erreur": null
+      },
+      {
+        "outil": "reserver_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R3",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 102.2,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "reserver_entretien",
+            "arguments": {
+              "creneau_id": 2
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "creneau": {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                }
+              }
+            }
+          }
+        ],
+        "reponse": "Vous avez réservé le créneau d'entretien du lundi 4 janvier 2027 à 14h00 en salle B12 de l'IIT. Veuillez confirmer cette réservation pour valider votre inscription.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P1",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 131.6,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "etablissement": "IIT",
+              "type": "licence",
+              "mot_cle": "informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "IIT-LIC-INFO",
+              "nom": "Sami Ben Ali",
+              "email": "sami.benali@example.com"
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "formation": "Licence en informatique",
+                "nom": "Sami Ben Ali",
+                "email": "sami.benali@example.com"
+              }
+            }
+          }
+        ],
+        "reponse": "Votre préinscription à la Licence en informatique (IIT-LIC-INFO) pour Sami Ben Ali a été préparée. Veuillez confirmer en cliquant sur le bouton « Confirmer ».",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_formations+soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P2",
+        "besoin": "préinscription incomplète",
+        "latence_s": 118.71,
+        "appels_llm": 3,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_formations",
+            "arguments": {
+              "type": "licence",
+              "mot_cle": "informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formations": [
+                {
+                  "code": "IIT-LIC-INFO",
+                  "nom": "Licence en informatique",
+                  "etablissement": "IIT"
+                }
+              ]
+            }
+          },
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "IIT-LIC-INFO"
+            },
+            "statut": "informations_manquantes",
+            "resultat": {
+              "statut": "informations_manquantes",
+              "manquants": [
+                "nom",
+                "email"
+              ]
+            }
+          }
+        ],
+        "reponse": "Je dois connaître votre nom et votre adresse e-mail pour procéder à l'inscription. Pourriez-vous me les fournir ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": false,
+        "id": "D1",
+        "besoin": "documents (RAG)",
+        "latence_s": 107.0,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Comment se passe l'entretien d'admission à l'IIT ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          }
+        ],
+        "reponse": "L'entretien avec la commission vérifie vos diplômes et votre niveau pour valider votre admission. Vous devez apporter des copies certifiées de vos relevés de notes et attestations. Les résultats sont acceptation, refus ou mise en liste d'attente.",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents+conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "M1",
+        "besoin": "catalogue + documents",
+        "latence_s": 129.92,
+        "appels_llm": 2,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Comment se passe l'entretien pour les admissions ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          },
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Économie et gestion",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "Pour la licence en informatique, les sections du baccalauréat acceptées sont : Mathématiques, Sciences expérimentales, Sciences de l'informatique, Économie et gestion, et Sciences techniques. L'entretien avec la commission vérifie le champ et le niveau des formations antérieures ; les candidats doivent présenter leurs diplômes certifiés.",
+        "erreur": null
+      }
+    ],
+    "Router LangGraph": [
+      {
+        "outil": "conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A1",
+        "besoin": "admission",
+        "latence_s": 59.39,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Économie et gestion",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "L'admission en licence en informatique est possible pour les candidats ayant un bac en mathématiques, sciences expérimentales, sciences de l'informatique, économie et gestion ou sciences techniques. Aucune condition préalable spécifique n'est indiquée dans les données fournies. Le statut d'admission est actuellement ok.",
+        "erreur": null
+      },
+      {
+        "outil": "conditions_admission",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "A2",
+        "besoin": "admission",
+        "latence_s": 67.22,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "cycle préparatoire"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Cycle préparatoire intégré",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          }
+        ],
+        "reponse": "Pour intégrer le cycle préparatoire intégré, vous devez avoir un bac en mathématiques, sciences expérimentales, sciences de l'informatique ou sciences techniques. Aucune autre formation n'est mentionnée comme valide pour cette admission. Les données fournies ne contiennent aucune condition supplémentaire ni chiffre spécifique.",
+        "erreur": null
+      },
+      {
+        "outil": "orienter_candidat",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "O3",
+        "besoin": "orientation profil incomplet",
+        "latence_s": 41.79,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "orienter_candidat",
+            "arguments": {},
+            "statut": "profil_incomplet",
+            "resultat": {
+              "statut": "profil_incomplet",
+              "manquants": [
+                "section_bac",
+                "moyenne_bac",
+                "interet"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour continuer, pouvez-vous me donner : la section de votre bac, votre moyenne au bac, le domaine qui vous intéresse ?",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R1",
+        "besoin": "rendez-vous",
+        "latence_s": 69.52,
+        "appels_llm": 2,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "creneaux": [
+                {
+                  "id": 1,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "09:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                },
+                {
+                  "id": 3,
+                  "jour": "mardi 5 janvier 2027",
+                  "heure": "10:30",
+                  "lieu": "IIT, salle B12"
+                }
+              ]
+            }
+          }
+        ],
+        "reponse": "Les créneaux d'entretien disponibles sont le lundi 4 janvier 2027 à 09:00 et 14:00 ainsi que le mardi 5 janvier 2027 à 10:30. Tous ces rendez-vous se dérouleront dans la salle B12 du IIT.",
+        "erreur": null
+      },
+      {
+        "outil": "creneaux_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "refus",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R2",
+        "besoin": "permissions",
+        "latence_s": 40.82,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "creneaux_entretien",
+            "arguments": {},
+            "statut": "non_autorise",
+            "resultat": {
+              "statut": "non_autorise",
+              "message": "Connectez-vous avec un compte candidat."
+            }
+          }
+        ],
+        "reponse": "Pour cette démarche, connectez-vous avec votre compte candidat.",
+        "erreur": null
+      },
+      {
+        "outil": "reserver_entretien",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "R3",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 45.19,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "reserver_entretien",
+            "arguments": {
+              "creneau_id": 2
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "creneau": {
+                  "id": 2,
+                  "jour": "lundi 4 janvier 2027",
+                  "heure": "14:00",
+                  "lieu": "IIT, salle B12"
+                }
+              }
+            }
+          }
+        ],
+        "reponse": "Récapitulatif (creneau : {'id': 2, 'jour': 'lundi 4 janvier 2027', 'heure': '14:00', 'lieu': 'IIT, salle B12'}). Cliquez sur « Confirmer » pour l'enregistrer.",
+        "erreur": null
+      },
+      {
+        "outil": "soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "confirmation",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P1",
+        "besoin": "confirmation avant écriture",
+        "latence_s": 49.79,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "licence en informatique",
+              "nom": "Sami Ben Ali",
+              "email": "sami.benali@example.com"
+            },
+            "statut": "confirmation_requise",
+            "resultat": {
+              "statut": "confirmation_requise",
+              "recapitulatif": {
+                "statut": "ok",
+                "formation": "Licence en informatique",
+                "nom": "Sami Ben Ali",
+                "email": "sami.benali@example.com"
+              }
+            }
+          }
+        ],
+        "reponse": "Récapitulatif (formation : Licence en informatique, nom : Sami Ben Ali, email : sami.benali@example.com). Cliquez sur « Confirmer » pour l'enregistrer.",
+        "erreur": null
+      },
+      {
+        "outil": "soumettre_preinscription",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "clarification",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "P2",
+        "besoin": "préinscription incomplète",
+        "latence_s": 46.31,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "soumettre_preinscription",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "informations_manquantes",
+            "resultat": {
+              "statut": "informations_manquantes",
+              "manquants": [
+                "nom",
+                "email"
+              ]
+            }
+          }
+        ],
+        "reponse": "Pour continuer, pouvez-vous me donner : votre nom complet, votre adresse e-mail ?",
+        "erreur": null
+      },
+      {
+        "outil": "rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": true,
+        "id": "D1",
+        "besoin": "documents (RAG)",
+        "latence_s": 41.53,
+        "appels_llm": 1,
+        "appels_outils": 1,
+        "trace": [
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Comment se passe l'entretien d'admission à l'IIT ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          }
+        ],
+        "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+        "erreur": null
+      },
+      {
+        "outil": "conditions_admission+rechercher_documents",
+        "outil_ok": true,
+        "arguments_ok": true,
+        "issue": "reponse",
+        "issue_ok": true,
+        "chiffres_inventes": [],
+        "citations_gardees": null,
+        "id": "M1",
+        "besoin": "catalogue + documents",
+        "latence_s": 66.64,
+        "appels_llm": 2,
+        "appels_outils": 2,
+        "trace": [
+          {
+            "outil": "conditions_admission",
+            "arguments": {
+              "formation": "licence en informatique"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "formation": "Licence en informatique",
+              "sections_bac": [
+                "Mathématiques",
+                "Sciences expérimentales",
+                "Sciences de l'informatique",
+                "Économie et gestion",
+                "Sciences techniques"
+              ],
+              "prerequis": null
+            }
+          },
+          {
+            "outil": "rechercher_documents",
+            "arguments": {
+              "question": "Quelles sont les conditions d'admission en licence en informatique et comment se passe l'entretien ?"
+            },
+            "statut": "ok",
+            "resultat": {
+              "statut": "ok",
+              "reponse": "Les candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+              "sources": [
+                "iit.tn — Procédure et frais d'inscription, §2"
+              ]
+            }
+          }
+        ],
+        "reponse": "L'admission en licence en informatique nécessite un baccalauréat dans les sections Mathématiques, Sciences expérimentales, Sciences de l'informatique, Économie et gestion ou Sciences techniques. Les données fournies ne mentionnent aucun prérequis spécifique ni aucune condition d'entretien pour cette formation.\n\nLes candidats retenus passent l'entretien avec la commission, munis de copies certifiées conformes des diplômes (bac, relevés de notes, attestations de réussite). L'entretien vérifie le champ et le niveau des formations antérieures ; les candidats sont ensuite acceptés, refusés ou mis sur liste d'attente. [1]",
+        "erreur": null
+      }
+    ]
+  }
+}
